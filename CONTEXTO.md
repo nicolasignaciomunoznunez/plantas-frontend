@@ -30,8 +30,7 @@ El backend es una API REST separada (no está en este repo), en `https://api.inf
 
 ```
 frontend/
-├── index.html              # Metadatos SEO + contenido oculto para bots
-├── render-for-bots.js      # Servidor Node que entrega HTML distinto a buscadores
+├── index.html              # Metadatos SEO, Open Graph y datos estructurados (JSON-LD)
 ├── vite.config.js          # Proxy /api -> localhost:8080 en dev; elimina console.* en build
 ├── .env                    # VITE_API_URL de producción (versionado en git)
 ├── .env.development        # VITE_API_URL=/api (usa el proxy de Vite)
@@ -126,11 +125,11 @@ Bugs detectados:
 1. **Redirección rota con HashRouter**: `api.js` (401), `ProtectedRoute.jsx` y `Profile.jsx` usan `window.location.href = '/login'` o `'/dashboard'`, que no existen con HashRouter (deben ser `/#/...` o `navigate()`).
 2. **`generarReportePDF` no está definida** en `ModalIncidencia.jsx:444`: falla al pedir el PDF al crear una incidencia.
 3. **`useCallback` sin importar** en el hook `useLayout` de `Layout.jsx`.
-4. **`render-for-bots.js` usa `require`** en un paquete con `"type": "module"`, por lo que no arranca tal cual.
+4. ~~`render-for-bots.js` usa `require` en un paquete ESM~~ (archivo eliminado, ver SEO).
 
 Riesgos para producción:
 - **Sesión**: token en localStorage (expuesto a XSS) combinado con cookies; la sesión se restaura desde localStorage sin validar con el backend.
-- **SEO**: HashRouter impide indexar rutas; `index.html` tiene un `<div>` oculto dentro de `<head>` (HTML inválido) y `render-for-bots.js` entrega contenido distinto a los buscadores (cloaking, penalizable por Google). `robots.txt` bloquea `/dashboard/`, que con HashRouter no aplica.
+- **SEO** (resuelto 2026-12-05): se quitó el contenido oculto de `index.html` y `render-for-bots.js` (cloaking). Se mantiene HashRouter: la landing vive en `/`, que es lo único que necesita indexarse. `sitemap.xml` solo lista la raíz y usa el mismo dominio que el canonical (`https://infraexpert.cl/`).
 - **Logs**: muchos `console.log` con datos de usuario (se eliminan en el build por `esbuild.drop`, pero siguen en desarrollo).
 - **Mantenibilidad**: componentes muy grandes (`ModalIncidencia.jsx` 37 KB, `ModalMantenimiento.jsx` 35 KB, `Profile.jsx` 31 KB); README es la plantilla de Vite.
 - **Sin ErrorBoundary**: un error de render deja la pantalla en blanco.
