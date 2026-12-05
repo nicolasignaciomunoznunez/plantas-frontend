@@ -1,0 +1,142 @@
+# CONTEXTO DEL PROYECTO: InfraExpert Frontend
+
+> Documento vivo con el contexto técnico del frontend. Última revisión: 2026-12-05.
+
+## 1. Qué es
+
+InfraExpert (https://infraexpert.cl) es una empresa chilena de mantención integral: plantas de agua, electricidad, climatización, gas y automatización. Este repositorio contiene **dos productos en una sola SPA**:
+
+1. **Landing pública** (`/`): página comercial con servicios, proyectos, FAQ y contacto.
+2. **Plataforma de gestión** (rutas protegidas): administra plantas, incidencias, mantenimientos, reportes y usuarios, con permisos por rol.
+
+El backend es una API REST separada (no está en este repo), en `https://api.infraexpert.cl/api`.
+
+## 2. Stack
+
+| Área | Tecnología |
+|---|---|
+| UI | React 19, JSX (sin TypeScript) |
+| Build | Vite 7 (`@vitejs/plugin-react`) |
+| Estilos | Tailwind CSS 3, Headless UI, Heroicons |
+| Estado | Zustand 5 (con `persist` para la sesión) |
+| Routing | React Router 7 con **HashRouter** (URLs `/#/ruta`) |
+| HTTP | Axios (`src/services/api.js`) |
+| Formularios | react-hook-form |
+| Gráficos | Recharts |
+| Notificaciones | react-hot-toast |
+| Fechas | date-fns |
+
+## 3. Estructura
+
+```
+frontend/
+├── index.html              # Metadatos SEO + contenido oculto para bots
+├── render-for-bots.js      # Servidor Node que entrega HTML distinto a buscadores
+├── vite.config.js          # Proxy /api -> localhost:8080 en dev; elimina console.* en build
+├── .env                    # VITE_API_URL de producción (versionado en git)
+├── .env.development        # VITE_API_URL=/api (usa el proxy de Vite)
+├── public/                 # robots.txt, sitemap.xml, imágenes, verificación Google
+└── src/
+    ├── main.jsx / App.jsx  # Entrada y definición de rutas
+    ├── components/
+    │   ├── ProtectedRoute.jsx
+    │   ├── layout/         # Layout, Sidebar, Header de la plataforma
+    │   ├── landing/        # Hero, Services, Projects, About, FAQ, Contact, Footer...
+    │   ├── dashboard/      # Gráficos, resumen de actividad, badges
+    │   ├── plantas/        # Lista, tarjeta y modal de planta
+    │   ├── incidencias/    # Lista, tarjeta y modal de incidencia
+    │   ├── mantenimiento/  # Listas, modal, checklist, métricas
+    │   ├── reportes/       # Lista, tarjeta y modal de reporte
+    │   └── administracion/ # Gestión de usuarios y asignación de plantas
+    ├── pages/              # Una página por ruta
+    ├── services/           # Un servicio por recurso de la API (axios)
+    ├── stores/             # Un store Zustand por dominio
+    └── utils/              # roles.js (permisos), cache.js (caché de sesión en memoria)
+```
+
+Patrón general: **página → store (Zustand) → service (axios) → API**.
+
+## 4. Rutas y permisos
+
+| Ruta | Página | Roles |
+|---|---|---|
+| `/` | LandingPage | público |
+| `/login`, `/register` | Login, Register | público (redirige a `/dashboard` si hay sesión) |
+| `/dashboard` | Dashboard | cualquier usuario autenticado |
+| `/plantas`, `/plantas/:id` | Plantas, PlantaDetalle | superadmin, admin, tecnico |
+| `/incidencias` | Incidencias | superadmin, admin, tecnico, cliente |
+| `/mantenimientos` | Mantenimiento | superadmin, admin, tecnico |
+| `/reportes` | Reportes | superadmin, admin, tecnico |
+| `/perfil` | Profile | todos los roles |
+| `/administracion` | Administracion | superadmin, admin |
+
+`VerifyEmail.jsx` existe pero **no está conectada a ninguna ruta**.
+
+Roles (`src/utils/roles.js`):
+- **superadmin**: acceso total; único que gestiona usuarios y ve todas las plantas.
+- **admin**: administra y asigna técnicos; ve sus plantas asignadas.
+- **tecnico**: gestiona plantas, incidencias y mantenimientos asignados.
+- **cliente**: ve sus incidencias y su planta.
+
+Los permisos del frontend son solo de interfaz; la seguridad real debe aplicarse en el backend.
+
+## 5. Autenticación
+
+- Login: `POST /auth/iniciar-sesion` devuelve `usuario` y `token`.
+- El token se guarda en `localStorage` (clave `auth-storage`, vía Zustand `persist`) y se envía como `Authorization: Bearer`. Axios además usa `withCredentials: true` (cookies).
+- Al iniciar, `App.jsx` restaura la sesión desde la caché/localStorage y, si no hay, llama a `GET /auth/verificar-autenticacion`.
+- `utils/cache.js` guarda el usuario en memoria por 10 minutos.
+- Ante un 401, `api.js` borra la sesión y redirige.
+
+## 6. API consumida (resumen)
+
+| Recurso | Endpoints principales |
+|---|---|
+| auth | iniciar-sesion, registrar, cerrar-sesion, verificar-autenticacion, verificar-email, perfil, cambiar-password, olvide-contraseña, restablecer-contraseña/:token, usuarios, usuarios/:id/rol |
+| plantas | CRUD, completas, /:id/completa, cliente/:id, usuario/:id, asignar, /:id/asignar-tecnicos, /:id/asignar-clientes |
+| incidencias | CRUD, estado, completar, fotos, materiales, estadisticas, resumen/dashboard, reporte-pdf |
+| mantenimientos | CRUD, estado, iniciar, completar, checklist, fotos, materiales, resumen/dashboard, reporte-pdf |
+| reportes | CRUD, planta/:id, descargar |
+| datos-planta | crear, ultimos, planta/:id, rango de fechas |
+| dashboard | metricas, completo |
+
+## 7. Cómo correrlo
+
+```bash
+cd frontend
+npm ci
+npm run dev       # http://localhost:5173, proxy /api -> http://localhost:8080
+npm run build     # genera dist/
+npm run preview
+npm run lint
+```
+
+Variables de entorno: `VITE_API_URL` (si falta, usa `https://api.infraexpert.cl/api`).
+
+## 8. Estado actual y deuda técnica (revisión 2026-12-05)
+
+Resultados medidos:
+- `npm run build`: **compila**, pero en un solo bundle de JS de **670 KB** (162 KB gzip), sin carga diferida por ruta.
+- `npm run lint`: **60 problemas** (54 errores, 6 advertencias): 36 variables sin usar, 12 `no-undef`, 6 `exhaustive-deps`.
+- `npm audit --omit=dev`: **18 vulnerabilidades** (1 crítica, 14 altas). Dependencias directas afectadas: axios, postcss, react-router-dom, react-use.
+- No hay tests.
+
+Bugs detectados:
+1. **Redirección rota con HashRouter**: `api.js` (401), `ProtectedRoute.jsx` y `Profile.jsx` usan `window.location.href = '/login'` o `'/dashboard'`, que no existen con HashRouter (deben ser `/#/...` o `navigate()`).
+2. **`generarReportePDF` no está definida** en `ModalIncidencia.jsx:444`: falla al pedir el PDF al crear una incidencia.
+3. **`useCallback` sin importar** en el hook `useLayout` de `Layout.jsx`.
+4. **`render-for-bots.js` usa `require`** en un paquete con `"type": "module"`, por lo que no arranca tal cual.
+
+Riesgos para producción:
+- **Sesión**: token en localStorage (expuesto a XSS) combinado con cookies; la sesión se restaura desde localStorage sin validar con el backend.
+- **SEO**: HashRouter impide indexar rutas; `index.html` tiene un `<div>` oculto dentro de `<head>` (HTML inválido) y `render-for-bots.js` entrega contenido distinto a los buscadores (cloaking, penalizable por Google). `robots.txt` bloquea `/dashboard/`, que con HashRouter no aplica.
+- **Logs**: muchos `console.log` con datos de usuario (se eliminan en el build por `esbuild.drop`, pero siguen en desarrollo).
+- **Mantenibilidad**: componentes muy grandes (`ModalIncidencia.jsx` 37 KB, `ModalMantenimiento.jsx` 35 KB, `Profile.jsx` 31 KB); README es la plantilla de Vite.
+- **Sin ErrorBoundary**: un error de render deja la pantalla en blanco.
+
+## 9. Plan para producción
+
+1. **Documentar** (este archivo).
+2. **Seguridad y sesión**: arreglar redirecciones y bugs de `no-undef`, unificar la autenticación, validar sesión con el backend, actualizar dependencias vulnerables.
+3. **Build de producción**: carga diferida por ruta, ErrorBoundary, limpieza de lint, revisar SEO (BrowserRouter o prerender de la landing, quitar cloaking), README real.
+4. **Calidad**: tests básicos (login, permisos) y dividir componentes grandes.
