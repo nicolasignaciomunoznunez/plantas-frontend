@@ -478,7 +478,7 @@ const handleSubmit = async (e) => {
         
     } catch (error) {
         console.error('❌ Error al guardar incidencia:', error);
-        setErrors({ submit: error.message });
+        setErrors({ submit: error.response?.data?.message || error.message });
     }
 };
 
@@ -801,6 +801,13 @@ const handleSubmit = async (e) => {
               </div>
             </div>
           </div>
+
+          {/* Error al guardar (respuesta del backend o de red) */}
+          {errors.submit && (
+            <div role="alert" className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3">
+              No se pudo guardar la incidencia: {errors.submit}
+            </div>
+          )}
 
           {/* Botones de acción */}
           <div className="flex flex-col-reverse xs:flex-row justify-end gap-2 sm:gap-3 pt-4 border-t border-gray-100">

@@ -109,6 +109,7 @@ npm run dev       # http://localhost:5173, proxy /api -> http://localhost:8080
 npm run build     # genera dist/
 npm run preview
 npm run lint
+npm test          # Vitest + Testing Library
 ```
 
 Variables de entorno: `VITE_API_URL` (si falta, usa `https://api.infraexpert.cl/api`).
@@ -119,7 +120,7 @@ Resultados medidos:
 - `npm run build`: **compila**, pero en un solo bundle de JS de **670 KB** (162 KB gzip), sin carga diferida por ruta.
 - `npm run lint`: **60 problemas** (54 errores, 6 advertencias): 36 variables sin usar, 12 `no-undef`, 6 `exhaustive-deps`.
 - `npm audit --omit=dev`: **18 vulnerabilidades** (1 crítica, 14 altas). Dependencias directas afectadas: axios, postcss, react-router-dom, react-use.
-- No hay tests.
+- No había tests (agregados después: ver sección 10).
 
 Bugs detectados:
 1. **Redirección rota con HashRouter**: `api.js` (401), `ProtectedRoute.jsx` y `Profile.jsx` usan `window.location.href = '/login'` o `'/dashboard'`, que no existen con HashRouter (deben ser `/#/...` o `navigate()`).
@@ -140,3 +141,16 @@ Riesgos para producción:
 2. **Seguridad y sesión**: arreglar redirecciones y bugs de `no-undef`, unificar la autenticación, validar sesión con el backend, actualizar dependencias vulnerables.
 3. **Build de producción**: carga diferida por ruta, ErrorBoundary, limpieza de lint, revisar SEO (BrowserRouter o prerender de la landing, quitar cloaking), README real.
 4. **Calidad**: tests básicos (login, permisos) y dividir componentes grandes.
+
+## 10. Pruebas
+
+`npm test` corre Vitest con jsdom. Los archivos `*.test.js(x)` viven junto al código que prueban; `src/test/` tiene el setup y un mock de `api`.
+
+| Área | Archivos | Qué cubre |
+|---|---|---|
+| Utilidades | `utils/roles.test.js`, `utils/cache.test.js` | Permisos por rol, TTL de la caché de sesión |
+| Servicios | `services/api.test.js`, `services/authService.test.js`, `services/services.test.js` | Token Bearer, manejo de 401, endpoints y validaciones de cada servicio |
+| Stores | `stores/stores.test.js`, `stores/authStore.test.js`, `stores/contrato.test.js` | Estado tras cada acción, errores, cachés; el test de contrato falla si un store llama un método que no existe en su servicio |
+| Componentes | `ProtectedRoute`, `ErrorBoundary`, `Sidebar`, `Login`, `ModalIncidencia`, `ModalMantenimiento` | Permisos por rol, menú por rol, login, validaciones y envío de los formularios grandes |
+
+GitHub Actions (`.github/workflows/ci.yml`) corre `npm test` y `npm run build` en cada PR.
