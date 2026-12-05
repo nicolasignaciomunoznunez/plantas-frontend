@@ -46,7 +46,7 @@ export default function VerifyEmail() {
       <div className="min-h-screen bg-gradient-to-br from-secondary-50 to-white flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
         <div className="mx-auto w-full max-w-md">
           <div className="bg-white rounded-2xl shadow-soft border border-secondary-100 p-8 text-center animate-fade-in-up">
-            <div className="text-success-500 text-6xl mb-4">✓</div>
+            <div className="text-success-600 text-6xl mb-4">✓</div>
             <h2 className="text-2xl font-bold text-secondary-900 mb-2 font-heading">
               ¡Cuenta Verificada!
             </h2>
@@ -152,7 +152,7 @@ export default function VerifyEmail() {
                       maxLength={6}
                     />
                     <div className="absolute inset-y-0 right-0 pr-3 flex items-center">
-                      <svg className="h-5 w-5 text-secondary-400" fill="currentColor" viewBox="0 0 20 20">
+                      <svg className="h-5 w-5 text-secondary-500" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
                       </svg>
                     </div>

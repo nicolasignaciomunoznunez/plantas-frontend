@@ -10,13 +10,42 @@
  *   secondary -> grises azulados (texto, bordes, fondos)
  *   success / warning / error -> estados
  * Tipografía: Inter para el texto y Poppins (font-heading) para los títulos.
- * Las clases de componentes de abajo (btn, card, input, badge) son la forma
- * recomendada de construir pantallas nuevas.
+ * Las clases de componentes de abajo (btn, card, input, badge, modal) son la forma
+ * recomendada de construir pantallas nuevas. Ver docs/COMPONENTES.md.
+ *
+ * Móvil: se diseña primero para pantallas de 360-430 px y se amplía con sm:/lg:.
+ * Las zonas táctiles miden al menos 44 px y los campos usan 16 px de letra en
+ * móvil para que iOS no haga zoom al enfocarlos.
  */
 
 @layer base {
   html {
     @apply font-sans text-secondary-800 antialiased;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  button, a, [role='button'] {
+    touch-action: manipulation;
+  }
+
+  /* iOS hace zoom en campos con letra menor a 16 px */
+  @media (max-width: 639px) {
+    input:not([type='checkbox']):not([type='radio']), select, textarea {
+      font-size: 16px;
+    }
+  }
+
+  /* Pantallas táctiles: campos y botones de solo icono con área mínima de 44 px */
+  @media (pointer: coarse) {
+    select,
+    input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']) {
+      min-height: 44px;
+    }
+    button:has(> svg:only-child) {
+      min-width: 40px;
+      min-height: 40px;
+    }
   }
 
   body {
@@ -35,7 +64,7 @@
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
     @apply btn bg-primary-600 text-white shadow-sm hover:bg-primary-700 focus-visible:ring-primary-500;
@@ -53,6 +82,25 @@
 
   .input {
     @apply w-full rounded-xl border border-secondary-300 bg-white px-4 py-2.5 text-sm text-secondary-800 placeholder-secondary-400 transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20;
+  }
+
+  /* Modal: hoja inferior en móvil, ventana centrada desde sm */
+  .modal-backdrop {
+    @apply fixed inset-0 z-50 flex items-end justify-center bg-secondary-900/60 backdrop-blur-sm sm:items-center sm:p-4;
+  }
+  .modal-panel {
+    @apply w-full max-h-[92dvh] overflow-y-auto rounded-t-2xl bg-white shadow-xl sm:max-h-[90vh] sm:rounded-2xl;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Tarjeta de métrica (número grande + etiqueta), pensada para grillas de 2 columnas en móvil */
+  .stat-card {
+    @apply card p-4 sm:p-6;
+  }
+
+  /* Encabezado de página: título arriba y acciones a ancho completo en móvil */
+  .page-header {
+    @apply card flex flex-col gap-4 p-4 sm:p-6 lg:flex-row lg:items-center lg:justify-between;
   }
 
   .badge {

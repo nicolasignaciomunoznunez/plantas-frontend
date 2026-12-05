@@ -139,7 +139,7 @@ export default function Reportes() {
   // Loading state
   if (loading && reportes.length === 0) {
     return (
-      <div className="min-h-screen bg-secondary-50 p-4 sm:p-6">
+      <div className="w-full">
         <div className="animate-pulse space-y-4 sm:space-y-6">
           {/* Header skeleton */}
           <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-secondary-100">
@@ -148,7 +148,7 @@ export default function Reportes() {
           </div>
           
           {/* Métricas skeleton */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
             {[...Array(3)].map((_, i) => (
               <div key={i} className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-secondary-100">
                 <div className="h-4 sm:h-6 bg-secondary-200 rounded w-1/2 mb-3 sm:mb-4"></div>
@@ -172,7 +172,7 @@ export default function Reportes() {
   }
 
   return (
-    <div className="min-h-screen bg-secondary-50 p-4 sm:p-6 space-y-4 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header Mejorado - RESPONSIVE */}
       <div className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-sm border border-secondary-100">
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 sm:gap-4">
@@ -240,7 +240,7 @@ export default function Reportes() {
       )}
 
       {/* Estadísticas rápidas - RESPONSIVE */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
         <div className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-sm border border-secondary-100 hover:shadow-md transition-shadow duration-200">
           <div className="flex items-center justify-between">
             <div className="min-w-0">

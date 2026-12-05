@@ -364,7 +364,7 @@ function UsuarioItem({ usuario, onCambiarRol, actualizando, puedeEditar }) {
           </div>
           <div className="bg-secondary-50 rounded-lg p-2 md:p-3">
             <strong className="text-secondary-700">🎯 Estado:</strong> 
-            <span className={usuario.estaVerificado ? 'text-success-600 font-medium' : 'text-warning-600 font-medium'}>
+            <span className={usuario.estaVerificado ? 'text-success-600 font-medium' : 'text-warning-700 font-medium'}>
               {usuario.estaVerificado ? ' Activo' : ' Pendiente'}
             </span>
           </div>

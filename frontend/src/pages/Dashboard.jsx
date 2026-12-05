@@ -169,7 +169,7 @@ export default function Dashboard() {
 
   // ✅ Componente de Acceso Denegado
   const AccesoDenegado = () => (
-    <div className="min-h-screen bg-gradient-light p-4 sm:p-6 flex items-center justify-center animate-fade-in">
+    <div className="min-h-[50vh] flex items-center justify-center animate-fade-in">
       <div className="bg-white rounded-2xl p-6 sm:p-8 text-center max-w-md w-full shadow-soft border border-secondary-100">
         <div className="text-6xl mb-4">🚫</div>
         <h2 className="text-xl sm:text-2xl font-bold text-secondary-800 mb-2 font-heading">
@@ -190,7 +190,7 @@ export default function Dashboard() {
 
   // ✅ Componente de Loading Mejorado
   const SkeletonLoading = () => (
-    <div className="min-h-screen bg-gradient-light p-4 sm:p-6 animate-fade-in">
+    <div className="animate-fade-in">
       <div className="space-y-6">
         {/* Header Skeleton */}
         <div className="flex justify-between items-center animate-pulse">
@@ -201,7 +201,7 @@ export default function Dashboard() {
         </div>
         
         {/* Grid de Tarjetas Skeleton */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
           {[...Array(4)].map((_, i) => (
             <div key={i} className="bg-white rounded-2xl p-6 shadow-soft border border-secondary-100 animate-pulse">
               <div className="h-4 bg-secondary-200 rounded-xl w-1/2 mb-4"></div>
@@ -252,7 +252,7 @@ export default function Dashboard() {
         valor: datosOptimizados.metricasRapidas.mantenimientosAtrasados,
         titulo: "Atrasados",
         descripcion: "Resolver urgentemente",
-        color: "bg-warning-50 border-warning-200 text-warning-600",
+        color: "bg-warning-50 border-warning-200 text-warning-700",
         icono: "⏰"
       },
       {
@@ -265,11 +265,11 @@ export default function Dashboard() {
     ];
 
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
         {tarjetas.map((tarjeta, index) => (
           <div 
             key={index}
-            className={`${tarjeta.color} rounded-2xl p-4 sm:p-6 shadow-soft border-2 transition-all duration-300 hover:shadow-medium hover:scale-105 animate-fade-in-up`}
+            className={`${tarjeta.color} rounded-2xl p-4 sm:p-6 shadow-soft border-2 transition-all duration-300 hover:shadow-medium sm:hover:scale-105 animate-fade-in-up`}
             style={{ animationDelay: `${index * 100}ms` }}
           >
             <div className="flex items-center justify-between mb-3">
@@ -289,7 +289,7 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-light p-4 sm:p-6 space-y-6 sm:space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* ✅ HEADER MEJORADO CON BOTÓN REFRESCAR */}
       <div className="bg-white rounded-2xl p-6 shadow-soft border border-secondary-100 animate-fade-in-down">
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">

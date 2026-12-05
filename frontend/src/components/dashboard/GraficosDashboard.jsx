@@ -18,7 +18,7 @@ const GRAFICO_CONFIG = {
     },
     attention: {
       bg: 'bg-warning-50 border-warning-200',
-      text: 'text-warning-600',
+      text: 'text-warning-700',
       bar: 'bg-warning-500',
       indicator: 'bg-warning-400'
     },
@@ -382,7 +382,7 @@ export default function GraficosDashboard({ datosCompletos }) {
           <div className="text-center py-8 text-secondary-500 bg-secondary-50 rounded-xl">
             <div className="text-4xl mb-3">📊</div>
             <p className="text-sm">No hay incidencias en la última semana</p>
-            <p className="text-xs text-secondary-400 mt-1">
+            <p className="text-xs text-secondary-500 mt-1">
               Las nuevas incidencias aparecerán aquí automáticamente
             </p>
           </div>

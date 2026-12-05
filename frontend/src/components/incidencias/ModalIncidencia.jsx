@@ -50,7 +50,7 @@ const SubidaFotos = ({ tipo, onFotosChange, fotosExistentes = [] }) => {
         )}
         onClick={() => fileInputRef.current?.click()}
       >
-        <svg className="mx-auto h-12 w-12 text-secondary-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+        <svg className="mx-auto h-12 w-12 text-secondary-500" stroke="currentColor" fill="none" viewBox="0 0 48 48">
           <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         <div className="mt-2">
@@ -147,7 +147,7 @@ const FormularioMateriales = ({ onMaterialesChange, materialesIniciales = [] }) 
 
       {materiales.length === 0 ? (
         <div className="text-center py-6 bg-secondary-50 rounded-lg border border-dashed border-secondary-300">
-          <svg className="mx-auto h-8 w-8 text-secondary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="mx-auto h-8 w-8 text-secondary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
           </svg>
           <p className="mt-2 text-sm text-secondary-500">No hay materiales agregados</p>
@@ -498,7 +498,7 @@ const handleSubmit = async (e) => {
   const esEdicion = !!incidencia;
 
   const estados = {
-    pendiente: { label: 'Pendiente', color: 'text-warning-600 bg-warning-50 border-warning-200' },
+    pendiente: { label: 'Pendiente', color: 'text-warning-700 bg-warning-50 border-warning-200' },
     en_progreso: { label: 'En Progreso', color: 'text-primary-600 bg-primary-50 border-primary-200' },
     resuelto: { label: 'Resuelto', color: 'text-success-600 bg-success-50 border-success-200' }
   };
@@ -507,9 +507,9 @@ const handleSubmit = async (e) => {
   const plantaSeleccionada = plantasPermitidas.find(p => p.id === formData.plantId);
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-2 sm:p-4 z-50 backdrop-blur-sm">
+    <div className="modal-backdrop">
       <div 
-        className="bg-white rounded-xl sm:rounded-2xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto transform transition-all duration-300 scale-100 mx-2"
+        className="modal-panel max-w-4xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -540,7 +540,7 @@ const handleSubmit = async (e) => {
           </div>
           <button
             onClick={handleClose}
-            className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center text-secondary-400 hover:text-secondary-600 hover:bg-secondary-100 rounded-lg transition-all duration-200 flex-shrink-0 ml-2"
+            className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center text-secondary-500 hover:text-secondary-600 hover:bg-secondary-100 rounded-lg transition-all duration-200 flex-shrink-0 ml-2"
           >
             <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

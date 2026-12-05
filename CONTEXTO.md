@@ -166,4 +166,4 @@ Landing y plataforma comparten una sola paleta, definida en `frontend/tailwind.c
 
 No uses `gray`, `blue`, `green`, `red` ni `yellow` de Tailwind directamente: usa los tokens de arriba.
 Tipografía: Inter para texto y Poppins para títulos (h1 a h4 la usan automáticamente), cargadas en `index.html`.
-`frontend/src/index.css` define clases base para pantallas nuevas: `btn-primary`, `btn-secondary`, `btn-danger`, `card`, `input`, `badge`.
+`frontend/src/index.css` define clases base para pantallas nuevas (`btn-*`, `card`, `stat-card`, `page-header`, `input`, `badge`, `modal-*`). Guía de uso y reglas para móvil: `docs/COMPONENTES.md`.

@@ -24,7 +24,7 @@ export default function Layout() {
       zIndex: 'z-40'
     },
     main: {
-      padding: 'p-4 sm:p-6',
+      padding: 'px-3 py-4 sm:p-6 pb-[max(1rem,env(safe-area-inset-bottom))]',
       maxWidth: 'max-w-full'
     },
     transitions: {

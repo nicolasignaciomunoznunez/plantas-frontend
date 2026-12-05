@@ -201,7 +201,7 @@ export default function ProfilePage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-secondary-50 p-4 sm:p-6 flex items-center justify-center">
+      <div className="min-h-[50vh] flex items-center justify-center">
         <div className="bg-white rounded-2xl p-6 sm:p-8 text-center shadow-lg border border-secondary-100 max-w-md w-full">
           <div className="text-4xl sm:text-6xl mb-4">🔒</div>
           <h2 className="text-xl sm:text-2xl font-bold text-secondary-900 mb-2">No autenticado</h2>
@@ -218,7 +218,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-secondary-50 p-4 sm:p-6">
+    <div className="w-full">
       <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6">
         
         {/* ✅ HEADER MEJORADO - RESPONSIVE */}
@@ -280,7 +280,7 @@ export default function ProfilePage() {
                 mensaje.tipo === 'success' ? 'bg-success-100' : 'bg-error-100'
               }`}>
                 <span className={`text-xs sm:text-sm font-bold ${
-                  mensaje.tipo === 'success' ? 'text-success-500' : 'text-error-500'
+                  mensaje.tipo === 'success' ? 'text-success-600' : 'text-error-500'
                 }`}>
                   {mensaje.tipo === 'success' ? '✓' : '!'}
                 </span>
@@ -364,7 +364,7 @@ export default function ProfilePage() {
                   <div className="min-w-0">
                     <span className="text-secondary-700 font-medium block text-sm sm:text-base">Estado:</span>
                     <span className={`flex items-center gap-2 text-base sm:text-lg font-semibold ${
-                      user.estaVerificado ? 'text-success-600' : 'text-warning-600'
+                      user.estaVerificado ? 'text-success-600' : 'text-warning-700'
                     }`}>
                       <span className={`w-2 h-2 sm:w-3 sm:h-3 rounded-full ${
                         user.estaVerificado ? 'bg-success-400' : 'bg-warning-400'
@@ -374,11 +374,11 @@ export default function ProfilePage() {
                   </div>
                   <div className="w-6 h-6 sm:w-8 sm:h-8 bg-warning-100 rounded-lg flex items-center justify-center flex-shrink-0 ml-2">
                     {user.estaVerificado ? (
-                      <svg className="w-3 h-3 sm:w-4 sm:h-4 text-warning-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-3 h-3 sm:w-4 sm:h-4 text-warning-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                       </svg>
                     ) : (
-                      <svg className="w-3 h-3 sm:w-4 sm:h-4 text-warning-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-3 h-3 sm:w-4 sm:h-4 text-warning-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                       </svg>
                     )}

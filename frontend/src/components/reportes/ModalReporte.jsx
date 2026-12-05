@@ -91,16 +91,16 @@ export default function ModalReporte({ isOpen, onClose, plantas }) {
     diario: { label: 'Diario', color: 'text-secondary-600 bg-secondary-50 border-secondary-200' },
     semanal: { label: 'Semanal', color: 'text-primary-600 bg-primary-50 border-primary-200' },
     mensual: { label: 'Mensual', color: 'text-purple-600 bg-purple-50 border-purple-200' },
-    trimestral: { label: 'Trimestral', color: 'text-warning-600 bg-warning-50 border-warning-200' },
+    trimestral: { label: 'Trimestral', color: 'text-warning-700 bg-warning-50 border-warning-200' },
     anual: { label: 'Anual', color: 'text-error-600 bg-error-50 border-error-200' }
   };
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-2 sm:p-4 z-50 backdrop-blur-sm overflow-y-auto">
+    <div className="modal-backdrop">
       <div 
-        className="bg-white rounded-xl sm:rounded-2xl shadow-xl w-full max-w-2xl mx-auto my-4 transform transition-all duration-300 scale-100 max-h-[90vh] overflow-y-auto"
+        className="modal-panel max-w-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -122,7 +122,7 @@ export default function ModalReporte({ isOpen, onClose, plantas }) {
           </div>
           <button
             onClick={handleClose}
-            className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center text-secondary-400 hover:text-secondary-600 hover:bg-secondary-100 rounded-lg transition-all duration-200 flex-shrink-0"
+            className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center text-secondary-500 hover:text-secondary-600 hover:bg-secondary-100 rounded-lg transition-all duration-200 flex-shrink-0"
             aria-label="Cerrar modal"
           >
             <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

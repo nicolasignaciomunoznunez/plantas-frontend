@@ -50,7 +50,7 @@ const eliminarFoto = (index) => {
         className="border-2 border-dashed border-secondary-300 rounded-lg p-6 text-center cursor-pointer transition-all duration-200 hover:border-primary-400 hover:bg-primary-50 bg-secondary-50"
         onClick={() => fileInputRef.current?.click()}
       >
-        <svg className="mx-auto h-12 w-12 text-secondary-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+        <svg className="mx-auto h-12 w-12 text-secondary-500" stroke="currentColor" fill="none" viewBox="0 0 48 48">
           <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         <div className="mt-2">
@@ -147,7 +147,7 @@ const FormularioMateriales = ({ onMaterialesChange, materialesIniciales = [] }) 
 
       {materiales.length === 0 ? (
         <div className="text-center py-6 bg-secondary-50 rounded-lg border border-dashed border-secondary-300">
-          <svg className="mx-auto h-8 w-8 text-secondary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="mx-auto h-8 w-8 text-secondary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
           </svg>
           <p className="mt-2 text-sm text-secondary-500">No hay materiales agregados</p>
@@ -501,9 +501,9 @@ const handleSubmit = async (e) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50 backdrop-blur-sm">
+    <div className="modal-backdrop">
       <div 
-        className="bg-white rounded-2xl shadow-xl w-full max-w-4xl transform transition-all duration-300 scale-100 max-h-[90vh] overflow-hidden"
+        className="modal-panel max-w-4xl overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -536,7 +536,7 @@ const handleSubmit = async (e) => {
           </div>
           <button
             onClick={handleClose}
-            className="w-8 h-8 flex items-center justify-center text-secondary-400 hover:text-secondary-600 hover:bg-secondary-100 rounded-lg transition-all duration-200"
+            className="w-8 h-8 flex items-center justify-center text-secondary-500 hover:text-secondary-600 hover:bg-secondary-100 rounded-lg transition-all duration-200"
             aria-label="Cerrar modal"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -546,7 +546,7 @@ const handleSubmit = async (e) => {
         </div>
 
         {/* Formulario */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-6 overflow-y-auto max-h-[calc(90vh-200px)]">
+        <form onSubmit={handleSubmit} className="flex-1 min-h-0 p-4 sm:p-6 space-y-6 overflow-y-auto">
           {/* Error general de submit */}
           {errors.submit && (
             <div className="bg-error-50 border border-error-200 text-error-700 px-4 py-3 rounded-xl flex items-center gap-2">
@@ -687,7 +687,7 @@ const handleSubmit = async (e) => {
             )}
             <div className="flex justify-between text-xs text-secondary-500">
               <span>Mínimo 10 caracteres</span>
-              <span className={formData.descripcion.length < 10 ? 'text-error-500' : 'text-success-500'}>
+              <span className={formData.descripcion.length < 10 ? 'text-error-500' : 'text-success-600'}>
                 {formData.descripcion.length}/10
               </span>
             </div>

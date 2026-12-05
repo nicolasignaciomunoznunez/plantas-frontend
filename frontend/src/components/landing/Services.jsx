@@ -135,7 +135,7 @@ const Services = () => {
               <div className="mt-4 pt-4 border-t border-secondary-100">
                 <span className={`text-xs font-medium uppercase tracking-wide ${
                   service.category === "agua" ? "text-primary-600" :
-                  service.category === "electricidad" ? "text-warning-600" :
+                  service.category === "electricidad" ? "text-warning-700" :
                   service.category === "climatización" ? "text-cyan-600" :
                   service.category === "gas" ? "text-orange-600" :
                   service.category === "edificios" ? "text-secondary-600" :

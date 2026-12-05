@@ -172,7 +172,7 @@ export default function Incidencias() {
 
   if (loading && incidencias.length === 0) {
     return (
-      <div className="min-h-screen bg-secondary-50 p-4 sm:p-6">
+      <div className="w-full">
         <div className="animate-pulse space-y-4 sm:space-y-6">
           {/* Header skeleton */}
           <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
@@ -184,7 +184,7 @@ export default function Incidencias() {
           </div>
           
           {/* Stats skeleton */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6">
             {[...Array(5)].map((_, i) => (
               <div key={i} className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-sm">
                 <div className="h-4 bg-secondary-200 rounded w-1/2 mb-3 sm:mb-4"></div>
@@ -211,7 +211,7 @@ export default function Incidencias() {
   }
 
   return (
-    <div className="min-h-screen bg-secondary-50 p-4 sm:p-6 space-y-4 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header Mejorado - RESPONSIVE */}
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 sm:gap-4 bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-sm border border-secondary-100">
         <div className="space-y-1 sm:space-y-2 flex-1 min-w-0">
@@ -295,7 +295,7 @@ export default function Incidencias() {
       {successMessage && (
         <div className="bg-success-50 border border-success-200 text-success-700 px-4 sm:px-6 py-3 sm:py-4 rounded-xl sm:rounded-2xl flex items-center gap-2 sm:gap-3 shadow-sm">
           <div className="w-5 h-5 sm:w-6 sm:h-6 bg-success-100 rounded-full flex items-center justify-center flex-shrink-0">
-            <svg className="w-3 h-3 sm:w-4 sm:h-4 text-success-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-3 h-3 sm:w-4 sm:h-4 text-success-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
           </div>
@@ -313,7 +313,7 @@ export default function Incidencias() {
       )}
 
       {/* Tarjetas de Estadísticas Mejoradas - RESPONSIVE */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6">
         <div 
           className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-sm border border-secondary-100 hover:shadow-md transition-shadow duration-200 cursor-pointer"
           onClick={() => setFiltroEstado('todos')}
@@ -338,10 +338,10 @@ export default function Incidencias() {
           <div className="flex items-center justify-between">
             <div className="min-w-0">
               <p className="text-sm font-medium text-secondary-600">Pendientes</p>
-              <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-warning-600 mt-1 sm:mt-2">{estadisticas.pendientes}</p>
+              <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-warning-700 mt-1 sm:mt-2">{estadisticas.pendientes}</p>
             </div>
             <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-warning-100 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0 ml-2">
-              <svg className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-warning-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-warning-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
@@ -405,7 +405,7 @@ export default function Incidencias() {
             {/* Búsqueda */}
             <div className="relative flex-1 min-w-0">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <svg className="h-4 w-4 sm:h-5 sm:w-5 text-secondary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="h-4 w-4 sm:h-5 sm:w-5 text-secondary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
               </div>
@@ -430,7 +430,7 @@ export default function Incidencias() {
                 <option value="en_progreso">En Progreso</option>
                 <option value="resuelto">Resueltos</option>
               </select>
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-secondary-400">
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-secondary-500">
                 <svg className="h-3 w-3 sm:h-4 sm:w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
@@ -483,7 +483,7 @@ export default function Incidencias() {
       {incidenciasFiltradas.length === 0 && incidencias.length > 0 && (
         <div className="text-center py-12 sm:py-16 bg-white rounded-xl sm:rounded-2xl shadow-sm border border-secondary-100">
           <div className="w-16 h-16 sm:w-20 sm:h-20 bg-secondary-100 rounded-xl sm:rounded-2xl flex items-center justify-center mx-auto mb-3 sm:mb-4">
-            <svg className="w-8 h-8 sm:w-10 sm:h-10 text-secondary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-8 h-8 sm:w-10 sm:h-10 text-secondary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>

@@ -117,7 +117,7 @@ const Projects = () => {
                     <span className="text-xs bg-primary-100 text-primary-600 px-2 py-1 rounded-lg">💧 Agua</span>
                   )}
                   {project.category === "Energía y Electricidad" && (
-                    <span className="text-xs bg-warning-100 text-warning-600 px-2 py-1 rounded-lg">⚡ Electricidad</span>
+                    <span className="text-xs bg-warning-100 text-warning-700 px-2 py-1 rounded-lg">⚡ Electricidad</span>
                   )}
                   {project.category === "Confort Térmico" && (
                     <span className="text-xs bg-cyan-100 text-cyan-600 px-2 py-1 rounded-lg">❄️ Climatización</span>

@@ -80,9 +80,9 @@ export default function TarjetaReporte({ reporte, plantas, onDescargarReporte, o
   const tipoConfig = tiposReporte[reporte.tipo] || tiposReporte.general;
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-secondary-100 p-6 hover:shadow-md transition-all duration-300">
-      <div className="flex justify-between items-start mb-4">
-        <div className="flex-1">
+    <div className="bg-white rounded-2xl shadow-sm border border-secondary-100 p-4 sm:p-6 hover:shadow-md transition-all duration-300">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 mb-4">
+        <div className="flex-1 min-w-0">
           <div className="flex items-center gap-3 mb-3">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 bg-gradient-to-br from-primary-500 to-primary-600 rounded-lg flex items-center justify-center">
@@ -105,20 +105,20 @@ export default function TarjetaReporte({ reporte, plantas, onDescargarReporte, o
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
             <div className="flex items-center gap-2 text-secondary-600">
-              <svg className="w-4 h-4 text-secondary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 text-secondary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
               <span>{formatearFecha(reporte.fecha)}</span>
             </div>
             <div className="flex items-center gap-2 text-secondary-600">
-              <svg className="w-4 h-4 text-secondary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 text-secondary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
               <span className="truncate">{obtenerNombreArchivo()}</span>
             </div>
             {reporte.generadoPorNombre && (
               <div className="flex items-center gap-2 text-secondary-600 md:col-span-2">
-                <svg className="w-4 h-4 text-secondary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-4 h-4 text-secondary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                 </svg>
                 <span>Generado por: {reporte.generadoPorNombre}</span>
@@ -127,12 +127,12 @@ export default function TarjetaReporte({ reporte, plantas, onDescargarReporte, o
           </div>
         </div>
         
-        <div className="flex gap-2">
+        <div className="flex gap-2 sm:flex-none">
           {/* BOTÓN DESCARGAR */}
           <button
             onClick={handleDescargar}
             disabled={descargando || !reporte.id}
-            className="flex items-center gap-2 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white px-4 py-2 rounded-xl text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-sm hover:shadow-md"
+            className="flex flex-1 sm:flex-none items-center justify-center gap-2 min-h-[44px] bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white px-4 py-2 rounded-xl text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-sm hover:shadow-md"
           >
             {descargando ? (
               <>
@@ -157,7 +157,7 @@ export default function TarjetaReporte({ reporte, plantas, onDescargarReporte, o
             <button
               onClick={handleEliminar}
               disabled={eliminando}
-              className="w-10 h-10 flex items-center justify-center text-secondary-400 hover:text-error-600 hover:bg-error-50 rounded-xl transition-all duration-200 border border-transparent hover:border-error-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-10 h-10 flex items-center justify-center text-secondary-500 hover:text-error-600 hover:bg-error-50 rounded-xl transition-all duration-200 border border-transparent hover:border-error-200 disabled:opacity-50 disabled:cursor-not-allowed"
               title="Eliminar reporte"
             >
               {eliminando ? (
@@ -179,7 +179,7 @@ export default function TarjetaReporte({ reporte, plantas, onDescargarReporte, o
       {reporte.descripcion && (
         <div className="border-t border-secondary-100 pt-4">
           <div className="flex items-start gap-2 text-sm text-secondary-600">
-            <svg className="w-4 h-4 text-secondary-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 text-secondary-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <p className="leading-relaxed">{reporte.descripcion}</p>

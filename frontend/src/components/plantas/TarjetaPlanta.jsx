@@ -64,7 +64,7 @@ export default function TarjetaPlanta({ planta, onEditar, onEliminar }) {
           <div className="flex space-x-1 ml-3">
             <button
               onClick={onEditar}
-              className="p-2 text-secondary-400 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-all duration-200 group/btn"
+              className="p-2 text-secondary-500 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-all duration-200 group/btn"
               title="Editar infraestructura"
             >
               <svg className="w-4 h-4 group-hover/btn:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -73,7 +73,7 @@ export default function TarjetaPlanta({ planta, onEditar, onEliminar }) {
             </button>
             <button
               onClick={onEliminar}
-              className="p-2 text-secondary-400 hover:text-error-600 hover:bg-error-50 rounded-lg transition-all duration-200 group/btn"
+              className="p-2 text-secondary-500 hover:text-error-600 hover:bg-error-50 rounded-lg transition-all duration-200 group/btn"
               title="Eliminar infraestructura"
             >
               <svg className="w-4 h-4 group-hover/btn:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">

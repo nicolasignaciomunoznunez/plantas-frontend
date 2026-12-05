@@ -71,7 +71,7 @@ export default function TarjetasMetricasMantenimiento({ metricas }) {
         border: 'border-warning-200',
         text: 'text-warning-700',
         accent: 'bg-warning-500',
-        icon: 'text-warning-600',
+        icon: 'text-warning-700',
         critico: 'border-warning-300 ring-2 ring-warning-100'
       },
       orange: {
@@ -104,7 +104,7 @@ export default function TarjetasMetricasMantenimiento({ metricas }) {
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
       {tarjetas.map((tarjeta, index) => {
         const colors = getColorClasses(tarjeta.color);
         const porcentaje = calcularPorcentaje(tarjeta);
@@ -112,7 +112,7 @@ export default function TarjetasMetricasMantenimiento({ metricas }) {
         return (
           <div
             key={index}
-            className={`bg-white rounded-2xl p-6 shadow-sm border ${colors.border} ${
+            className={`bg-white rounded-2xl p-4 sm:p-6 shadow-sm border ${colors.border} ${
               tarjeta.esCritico ? colors.critico : ''
             } hover:shadow-md transition-all duration-300 group cursor-pointer`}
           >
@@ -130,7 +130,7 @@ export default function TarjetasMetricasMantenimiento({ metricas }) {
                   <p className="text-sm text-secondary-500">{tarjeta.descripcion}</p>
                 </div>
               </div>
-              <div className={`w-12 h-12 ${colors.bg} rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-200`}>
+              <div className={`hidden sm:flex w-12 h-12 ${colors.bg} rounded-xl items-center justify-center group-hover:scale-110 transition-transform duration-200`}>
                 <div className={colors.icon}>
                   {tarjeta.icono}
                 </div>

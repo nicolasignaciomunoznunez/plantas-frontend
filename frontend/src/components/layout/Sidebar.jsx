@@ -257,7 +257,7 @@ export default function Sidebar({ isCollapsed, onToggleCollapse, className = '' 
               {/* Botón colapsar (solo desktop) */}
               <button
                 onClick={handleToggleCollapse}
-                className="hidden lg:flex p-2 text-secondary-400 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition-all duration-200"
+                className="hidden lg:flex p-2 text-secondary-500 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition-all duration-200"
                 aria-label={isCollapsed ? "Expandir sidebar" : "Colapsar sidebar"}
               >
                 <svg 
@@ -360,7 +360,7 @@ export default function Sidebar({ isCollapsed, onToggleCollapse, className = '' 
                     <div className="truncate text-secondary-600">
                       {permisos.esSuperAdmin ? 'Super Admin' : user.nombre}
                       {user?.rol && (
-                        <span className="text-secondary-400 ml-1">
+                        <span className="text-secondary-500 ml-1">
                           • {permisos.nombreRol}
                         </span>
                       )}

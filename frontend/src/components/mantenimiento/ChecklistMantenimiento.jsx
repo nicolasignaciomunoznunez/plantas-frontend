@@ -113,7 +113,7 @@ export default function ChecklistMantenimiento({ mantenimientoId, readonly = fal
           <span>0%</span>
           <span className={`font-medium ${
             progreso === 100 ? 'text-success-600' : 
-            progreso >= 50 ? 'text-primary-600' : 'text-warning-600'
+            progreso >= 50 ? 'text-primary-600' : 'text-warning-700'
           }`}>
             {Math.round(progreso)}%
           </span>
@@ -199,7 +199,7 @@ export default function ChecklistMantenimiento({ mantenimientoId, readonly = fal
                 <button
                   onClick={() => handleEliminarItem(item.id)}
                   disabled={estaActualizando}
-                  className="p-2 text-secondary-400 hover:text-error-600 hover:bg-error-50 rounded-lg transition-all duration-200 disabled:opacity-50"
+                  className="p-2 text-secondary-500 hover:text-error-600 hover:bg-error-50 rounded-lg transition-all duration-200 disabled:opacity-50"
                   title="Eliminar item"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -216,7 +216,7 @@ export default function ChecklistMantenimiento({ mantenimientoId, readonly = fal
       {checklist.length === 0 && !loading && (
         <div className="text-center py-8 bg-white rounded-xl border border-secondary-100">
           <div className="w-12 h-12 bg-secondary-100 rounded-xl flex items-center justify-center mx-auto mb-3">
-            <svg className="w-6 h-6 text-secondary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-6 h-6 text-secondary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
             </svg>
           </div>
