@@ -195,6 +195,8 @@ describe('domain/mantenimientos: lista', () => {
     expect(f({ estado: 'pendiente' })).toEqual([1, 3]);
     expect(f({ tipo: 'correctivo' })).toEqual([2]);
     expect(f({ busqueda: 'sur' })).toEqual([2]);
+    expect(f({ planta: '1' })).toEqual([1, 3, 4]);
+    expect(f({ planta: '2' })).toEqual([2]);
     expect(hayFiltrosMantenimientoActivos(FILTROS_MANTENIMIENTO_VACIOS)).toBe(false);
     expect(hayFiltrosMantenimientoActivos({ ...FILTROS_MANTENIMIENTO_VACIOS, busqueda: 'x' })).toBe(true);
   });

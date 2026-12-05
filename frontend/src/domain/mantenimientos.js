@@ -142,7 +142,8 @@ export function filtrarMantenimientos(mantenimientos, plantas, filtros) {
 
     if (filtros.planta !== 'todas') {
       const planta = plantas.find(p => p.id === mantenimiento.plantId);
-      if (!planta || planta.id !== filtros.planta) return false;
+      // El select entrega el id como texto; se compara como texto para que el filtro funcione
+      if (!planta || String(planta.id) !== String(filtros.planta)) return false;
     }
 
     if (filtros.busqueda) {
