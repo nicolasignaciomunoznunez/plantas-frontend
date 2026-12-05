@@ -11,6 +11,12 @@ import {
   tecnicosConNuevo, mensajeErrorAsignacionCliente
 } from './asignaciones';
 
+import { validarRegistro, datosRegistroParaEnviar } from './registro';
+import {
+  calcularMetricasMantenimiento, filtrarMantenimientos, enriquecerMantenimientos,
+  hayFiltrosMantenimientoActivos, FILTROS_MANTENIMIENTO_VACIOS, diasHasta
+} from './mantenimientos';
+
 const incidenciaValida = { plantId: 1, titulo: 'Bomba con fallas', descripcion: 'Se detiene cada hora', estado: 'pendiente' };
 
 describe('domain/incidencias', () => {
@@ -153,5 +159,49 @@ describe('domain/asignaciones', () => {
     expect(tecnicosConNuevo(undefined, 7)).toEqual([7]);
     expect(mensajeErrorAsignacionCliente('El cliente ya tiene una planta asignada')).toBe('❌ Este cliente ya tiene una planta asignada');
     expect(mensajeErrorAsignacionCliente('Otro')).toBe('❌ Error: Otro');
+  });
+});
+
+describe('domain/registro', () => {
+  it('reutiliza las reglas de contraseña y no envía la confirmación', () => {
+    expect(validarRegistro({ password: 'abcdef', confirmPassword: 'x' })).toBe('Las contraseñas no coinciden');
+    expect(validarRegistro({ password: 'abcdef', confirmPassword: 'abcdef' })).toBeNull();
+    expect(datosRegistroParaEnviar({ nombre: 'A', email: 'a@x', password: 'p', confirmPassword: 'p', rol: 'cliente' }))
+      .toEqual({ nombre: 'A', email: 'a@x', password: 'p', rol: 'cliente' });
+  });
+});
+
+describe('domain/mantenimientos: lista', () => {
+  const hoy = new Date(2026, 11, 5, 12, 0);
+  const enDias = (d) => new Date(2026, 11, 5 + d, 18, 0).toISOString();
+  const LISTA = [
+    { id: 1, plantId: 1, descripcion: 'Filtros', tipo: 'preventivo', estado: 'pendiente', fechaProgramada: enDias(2) },
+    { id: 2, plantId: 2, descripcion: 'Tablero', tipo: 'correctivo', estado: 'en_progreso', fechaProgramada: enDias(-1) },
+    { id: 3, plantId: 1, descripcion: 'Bomba', tipo: 'preventivo', estado: 'pendiente', fechaProgramada: enDias(6) },
+    { id: 4, plantId: 1, descripcion: 'Limpieza', tipo: 'preventivo', estado: 'completado', fechaProgramada: enDias(-9) }
+  ];
+  const PLANTAS = [{ id: 1, nombre: 'Norte', ubicacion: 'A' }, { id: 2, nombre: 'Sur' }];
+
+  it('calcula métricas y vencimientos', () => {
+    expect(diasHasta(enDias(2), hoy)).toBe(3);
+    expect(calcularMetricasMantenimiento(LISTA, hoy)).toEqual({
+      total: 4, pendientes: 2, enProgreso: 1, completados: 1, proximosVencimientos: 2, criticos: 1
+    });
+    expect(calcularMetricasMantenimiento([], hoy).total).toBe(0);
+  });
+
+  it('filtra por estado, tipo y texto (incluido el nombre de la planta)', () => {
+    const f = (cambios) => filtrarMantenimientos(LISTA, PLANTAS, { ...FILTROS_MANTENIMIENTO_VACIOS, ...cambios }).map(m => m.id);
+    expect(f({ estado: 'pendiente' })).toEqual([1, 3]);
+    expect(f({ tipo: 'correctivo' })).toEqual([2]);
+    expect(f({ busqueda: 'sur' })).toEqual([2]);
+    expect(hayFiltrosMantenimientoActivos(FILTROS_MANTENIMIENTO_VACIOS)).toBe(false);
+    expect(hayFiltrosMantenimientoActivos({ ...FILTROS_MANTENIMIENTO_VACIOS, busqueda: 'x' })).toBe(true);
+  });
+
+  it('agrega la planta y los días restantes', () => {
+    const [m1, m2] = enriquecerMantenimientos(LISTA.slice(0, 2), [PLANTAS[0]], hoy);
+    expect(m1).toMatchObject({ plantaNombre: 'Norte', plantaUbicacion: 'A', diasRestantes: 3 });
+    expect(m2).toMatchObject({ plantaNombre: 'Planta no encontrada', diasRestantes: null });
   });
 });
