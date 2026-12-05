@@ -1,7 +1,7 @@
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Header from './Header';
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, Suspense } from 'react';
 import { clsx } from 'clsx';
 
 export default function Layout() {
@@ -100,7 +100,7 @@ export default function Layout() {
             layoutConfig.main.padding,
             layoutConfig.main.maxWidth
           )}>
-            <Outlet />
+            <Suspense fallback={<div className="min-h-[50vh] flex items-center justify-center"><div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div></div>}><Outlet /></Suspense>
           </div>
         </main>
       </div>

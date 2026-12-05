@@ -1,16 +1,47 @@
-# React + Vite
+# InfraExpert Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Landing pública y plataforma de gestión (plantas, incidencias, mantenimientos, reportes y usuarios) de InfraExpert. Hecho con React 19, Vite, Zustand y Tailwind CSS.
 
-Currently, two official plugins are available:
+Para la arquitectura, rutas, roles y estado del proyecto, ver [`CONTEXTO.md`](../CONTEXTO.md).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Requisitos
 
-## React Compiler
+- Node.js 20 o superior
+- El backend corriendo en `http://localhost:8080` para desarrollo
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Desarrollo
 
-## Expanding the ESLint configuration
+```bash
+npm ci
+npm run dev       # http://localhost:5173 (las llamadas a /api van al backend local)
+npm run lint
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Variables de entorno
+
+| Variable | Descripción | Ejemplo |
+|---|---|---|
+| `VITE_API_URL` | URL base de la API | `https://api.infraexpert.cl/api` |
+
+- `.env.development` usa `/api` (proxy de Vite).
+- `.env` define la URL de producción. Ver `.env.example`.
+- Las variables `VITE_*` quedan visibles en el navegador: no pongas secretos aquí.
+
+## Build de producción
+
+```bash
+npm ci
+npm run build     # genera dist/
+npm run preview   # sirve dist/ en http://localhost:4173 para probar
+```
+
+`dist/` es un sitio estático. Se puede servir desde cualquier hosting estático o Nginx. La app usa HashRouter (`/#/ruta`), así que no requiere reglas de reescritura en el servidor.
+
+El build elimina `console.*` y `debugger` (ver `vite.config.js`). Las páginas de la plataforma se cargan bajo demanda; la landing y el login van en el bundle inicial.
+
+## Checklist antes de desplegar
+
+- [ ] `npm run build` sin errores
+- [ ] `VITE_API_URL` apunta a la API de producción
+- [ ] El backend permite CORS y cookies desde el dominio del frontend
+- [ ] Probar login, cierre de sesión y sesión vencida con un usuario de prueba

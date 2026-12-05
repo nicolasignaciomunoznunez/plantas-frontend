@@ -1,20 +1,32 @@
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, lazy, Suspense } from 'react';
 import { useAuthStore } from './stores/authStore';
 import { authService } from './services/authService';
-import Layout from './components/layout/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
+import ErrorBoundary from './components/ErrorBoundary';
+import LandingPage from './pages/LandingPage';
 import Login from './pages/Login';
-import Register from './pages/Register';
-import Dashboard from './pages/Dashboard';
-import Plantas from './pages/Plantas';
-import PlantaDetalle from './pages/PlantaDetalle';
-import Incidencias from './pages/Incidencias';
-import Mantenimiento from './pages/Mantenimiento';
-import Reportes from './pages/Reportes';
-import LandingPage from './pages/LandingPage'; 
-import ProfilePage from './pages/Profile'; 
-import Administracion from './pages/Administracion';
+
+// La landing y el login se cargan de inmediato; la plataforma se carga bajo demanda
+// para que los visitantes de la landing no descarguen el código de gestión.
+const Layout = lazy(() => import('./components/layout/Layout'));
+const Register = lazy(() => import('./pages/Register'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Plantas = lazy(() => import('./pages/Plantas'));
+const PlantaDetalle = lazy(() => import('./pages/PlantaDetalle'));
+const Incidencias = lazy(() => import('./pages/Incidencias'));
+const Mantenimiento = lazy(() => import('./pages/Mantenimiento'));
+const Reportes = lazy(() => import('./pages/Reportes'));
+const ProfilePage = lazy(() => import('./pages/Profile'));
+const Administracion = lazy(() => import('./pages/Administracion'));
+
+function CargandoPagina() {
+  return (
+    <div className="min-h-[50vh] flex items-center justify-center">
+      <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div>
+    </div>
+  );
+}
 
 function App() {
   const { 
@@ -81,7 +93,9 @@ function App() {
   console.log('✅ [APP] Renderizando aplicación - isAuthenticated:', isAuthenticated);
 
   return (
+    <ErrorBoundary>
     <HashRouter>
+      <Suspense fallback={<CargandoPagina />}>
       <Routes>
         {/* ✅ RUTA PÚBLICA PRINCIPAL: Landing Page */}
         <Route path="/" element={<LandingPage />} />
@@ -148,7 +162,9 @@ function App() {
           <Navigate to={isAuthenticated ? "/dashboard" : "/"} replace />
         } />
       </Routes>
+      </Suspense>
     </HashRouter>
+    </ErrorBoundary>
   );
 }
 
