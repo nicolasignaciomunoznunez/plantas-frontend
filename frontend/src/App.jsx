@@ -6,6 +6,8 @@ import Layout from './components/layout/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 import Dashboard from './pages/Dashboard';
 import Plantas from './pages/Plantas';
 import PlantaDetalle from './pages/PlantaDetalle';
@@ -87,6 +89,9 @@ function App() {
         {/* ✅ RUTAS PÚBLICAS: Login y Register */}
         <Route path="/login" element={!isAuthenticated ? <Login /> : <Navigate to="/dashboard" replace />} />
         <Route path="/register" element={!isAuthenticated ? <Register /> : <Navigate to="/dashboard" replace />} />
+        <Route path="/olvide-contrasena" element={!isAuthenticated ? <ForgotPassword /> : <Navigate to="/dashboard" replace />} />
+        {/* Link del email de restablecimiento: accesible aunque haya sesión abierta */}
+        <Route path="/restablecer-contrasena/:token" element={<ResetPassword />} />
         
         {/* ✅ RUTAS PROTEGIDAS CON LAYOUT (SIDEBAR) - ESTRUCTURA CORREGIDA */}
         <Route element={
