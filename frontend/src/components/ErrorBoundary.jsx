@@ -1,4 +1,5 @@
 import { Component } from 'react';
+import { reportarError } from '../services/monitoreo';
 
 // Evita la pantalla en blanco si un componente falla al renderizar.
 // También cubre el caso de un deploy nuevo: si un chunk lazy ya no existe
@@ -14,6 +15,8 @@ export default class ErrorBoundary extends Component {
   }
 
   componentDidCatch(error, info) {
+    // Se envía a Sentry solo si VITE_SENTRY_DSN está configurado
+    reportarError(error, { componentStack: info?.componentStack });
     if (import.meta.env.DEV) {
       console.error('[ErrorBoundary]', error, info?.componentStack);
     }
