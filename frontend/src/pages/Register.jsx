@@ -1,12 +1,17 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { authService } from '../services/authService';
 
+const SEGUNDOS_ENTRE_REENVIOS = 60;
+
 export default function Register() {
+  const location = useLocation();
+  // Desde el login con una cuenta sin verificar llega { verificarEmail: email }
+  const emailPorVerificar = location.state?.verificarEmail || '';
   const [formData, setFormData] = useState({
     nombre: '',
-    email: '',
+    email: emailPorVerificar,
     password: '',
     confirmPassword: '',
     rol: 'cliente'
@@ -14,8 +19,34 @@ export default function Register() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
-  const [showVerification, setShowVerification] = useState(false); // FALTABA ESTE ESTADO
+  const [showVerification, setShowVerification] = useState(Boolean(emailPorVerificar));
   const [verificationCode, setVerificationCode] = useState('');
+  const [resendInfo, setResendInfo] = useState(
+    emailPorVerificar ? 'Tu cuenta aún no está verificada. Pide un código nuevo si no tienes uno vigente.' : ''
+  );
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [isResending, setIsResending] = useState(false);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setTimeout(() => setResendCooldown((s) => s - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [resendCooldown]);
+
+  const handleResend = async () => {
+    if (!formData.email || resendCooldown > 0) return;
+    setIsResending(true);
+    setError('');
+    try {
+      const response = await authService.resendVerificationCode(formData.email);
+      setResendInfo(response.message || 'Si la cuenta existe y no está verificada, enviamos un nuevo código.');
+      setResendCooldown(SEGUNDOS_ENTRE_REENVIOS);
+    } catch (error) {
+      setError(error.response?.data?.message || 'No se pudo reenviar el código. Intenta nuevamente.');
+    } finally {
+      setIsResending(false);
+    }
+  };
 
   const { login } = useAuthStore();
   const navigate = useNavigate();
@@ -39,8 +70,8 @@ export default function Register() {
       return;
     }
 
-    if (formData.password.length < 6) {
-      setError('La contraseña debe tener al menos 6 caracteres');
+    if (formData.password.length < 8) {
+      setError('La contraseña debe tener al menos 8 caracteres');
       setIsLoading(false);
       return;
     }
@@ -54,10 +85,21 @@ export default function Register() {
       });
       
       if (response.success) {
-        setSuccessMessage('Cuenta creada exitosamente. Revisa tu email para el código de verificación.');
-        setShowVerification(true); // ESTA LÍNEA FALTABA - MUY IMPORTANTE
+        if (response.emailEnviado === false) {
+          setResendInfo('Tu cuenta fue creada, pero no pudimos enviar el código. Pulsa "Reenviar código".');
+        } else {
+          setSuccessMessage('Cuenta creada exitosamente. Revisa tu email para el código de verificación.');
+          setResendCooldown(SEGUNDOS_ENTRE_REENVIOS);
+        }
+        setShowVerification(true);
       }
     } catch (error) {
+      // Cuenta ya creada pero sin verificar: ir directo a la verificación
+      if (error.response?.data?.code === 'EMAIL_NO_VERIFICADO') {
+        setResendInfo(error.response.data.message);
+        setShowVerification(true);
+        return;
+      }
       setError(error.response?.data?.message || 'Error al crear la cuenta');
     } finally {
       setIsLoading(false);
@@ -71,7 +113,7 @@ export default function Register() {
     setError('');
 
     try {
-      const response = await authService.verifyEmail(verificationCode);
+      const response = await authService.verifyEmail(verificationCode, formData.email);
       
       if (response.success) {
         // Si la verificación fue exitosa, hacer login automáticamente
@@ -218,6 +260,25 @@ export default function Register() {
                     )}
                   </button>
                 </form>
+
+                {resendInfo && (
+                  <p className="mt-4 text-sm text-secondary-600 text-center">{resendInfo}</p>
+                )}
+                <p className="mt-4 text-center text-secondary-600">
+                  ¿No recibiste el código?{' '}
+                  <button
+                    type="button"
+                    onClick={handleResend}
+                    disabled={isResending || resendCooldown > 0 || !formData.email}
+                    className="font-medium text-primary-600 hover:text-primary-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isResending
+                      ? 'Enviando...'
+                      : resendCooldown > 0
+                        ? `Reenviar código (${resendCooldown}s)`
+                        : 'Reenviar código'}
+                  </button>
+                </p>
               </div>
 
               <div className="bg-secondary-50 px-6 py-6 border-t border-secondary-200 sm:px-8">

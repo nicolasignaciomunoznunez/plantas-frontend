@@ -28,6 +28,11 @@ export default function Login() {
       }
     } catch (error) {
       console.error('❌ [LOGIN] Error:', error);
+      // Cuenta sin verificar: llevar a la pantalla de verificación para pedir un código
+      if (error.response?.data?.code === 'EMAIL_NO_VERIFICADO') {
+        navigate('/register', { state: { verificarEmail: email } });
+        return;
+      }
       setError(error.response?.data?.message || 'Error al iniciar sesión');
     } finally {
       setIsLoading(false);

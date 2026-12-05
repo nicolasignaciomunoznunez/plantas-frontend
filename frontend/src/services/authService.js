@@ -129,15 +129,23 @@ export const authService = {
   },
 
   // Verificar email
-  verifyEmail: async (code) => {
+  // Se envía el email cuando se conoce: no depende de la cookie del registro
+  verifyEmail: async (code, email) => {
     console.log('📧 [AUTH SERVICE] Verificando email...');
     
     const response = await api.post('/auth/verificar-email', {
       code,
+      ...(email ? { email } : {}),
     });
     
     console.log('📥 [AUTH SERVICE] Respuesta verificación email:', response.data);
     
+    return response.data;
+  },
+
+  // Reenviar código de verificación (el backend responde siempre lo mismo)
+  resendVerificationCode: async (email) => {
+    const response = await api.post('/auth/reenviar-codigo', { email });
     return response.data;
   },
 
