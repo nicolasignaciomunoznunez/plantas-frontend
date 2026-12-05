@@ -25,6 +25,7 @@ export default function FiltrosIncidencias({
             <input
               type="text"
               placeholder="Buscar incidencias..."
+              aria-label="Buscar incidencias"
               value={filtroBusqueda}
               onChange={(e) => onCambiarBusqueda(e.target.value)}
               className="block w-full pl-9 sm:pl-10 pr-4 py-2 sm:py-3 border border-secondary-200 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-secondary-50/50 transition-colors hover:border-secondary-300 text-sm sm:text-base"
@@ -35,6 +36,7 @@ export default function FiltrosIncidencias({
           <div className="relative min-w-[140px] sm:min-w-[180px]">
             <select
               value={filtroEstado}
+              aria-label="Filtrar por estado"
               onChange={(e) => onCambiarEstado(e.target.value)}
               className="appearance-none bg-white border border-secondary-200 rounded-lg sm:rounded-xl px-3 sm:px-4 py-2 sm:py-3 pr-8 sm:pr-10 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent hover:border-secondary-300 transition-colors w-full text-sm sm:text-base"
             >

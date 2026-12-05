@@ -152,7 +152,8 @@ Riesgos para producción:
 - **Logs**: muchos `console.log` con datos de usuario (se eliminan en el build por `esbuild.drop`, pero siguen en desarrollo).
 - **Mantenibilidad** (2026-12-05): se dividieron los 7 archivos más grandes en `domain/`, `hooks/` y componentes pequeños, con el mismo HTML renderizado: `ModalIncidencia` (37 → 15 KB), `ModalMantenimiento` (35 → 17 KB), `Profile` (31 → 2 KB), `Incidencias` (28 → 4 KB), `AsignacionPlantas` (28 → 2 KB), `Register` (24 → 1 KB) y `Mantenimiento` (24 → 4 KB). Los más grandes que quedan son `GraficosDashboard.jsx` y `PlantaDetalle.jsx` (20 KB). README es la plantilla de Vite.
 - **Lint y dependencias** (2026-12-05): `npm run lint` sin errores ni advertencias; `npm audit` sin vulnerabilidades.
-- **Sin ErrorBoundary**: un error de render deja la pantalla en blanco.
+- ~~Sin ErrorBoundary~~ (resuelto): hay `ErrorBoundary` y, si se configura `VITE_SENTRY_DSN`, los errores se envían a Sentry (`services/monitoreo.js`, ver README).
+- **Accesibilidad** (2026-12-05): modales con foco atrapado, Escape y foco devuelto (`useDialogo`); etiquetas y `aria-label` en campos y botones de icono; foco visible con teclado; enlace "Saltar al contenido". Auditoría axe (WCAG 2.1 AA) en las pruebas. Pendiente: orden de encabezados (h2/h3) en tarjetas de listas.
 
 ## 9. Plan para producción
 
@@ -171,7 +172,9 @@ Riesgos para producción:
 | Servicios | `services/api.test.js`, `services/authService.test.js`, `services/services.test.js` | Token Bearer, manejo de 401, endpoints y validaciones de cada servicio |
 | Stores | `stores/stores.test.js`, `stores/authStore.test.js`, `stores/contrato.test.js` | Estado tras cada acción, errores, cachés; el test de contrato falla si un store llama un método que no existe en su servicio |
 | Dominio | `domain/domain.test.js` | Validaciones de incidencias, mantenimientos (incluida la fecha local) y contraseña/registro; filtros, estadísticas y CSV de incidencias; métricas y filtros de mantenimientos; reglas de asignación de plantas |
-| Componentes | `ProtectedRoute`, `ErrorBoundary`, `Sidebar`, `Login`, `ModalIncidencia`, `ModalMantenimiento` | Permisos por rol, menú por rol, login, validaciones y envío de los formularios grandes |
+| Componentes | `ProtectedRoute`, `ErrorBoundary`, `Sidebar`, `Login`, `ModalIncidencia`, `ModalMantenimiento`, `SubidaFotos` | Permisos por rol, menú por rol, login, validaciones y envío de los formularios grandes, reporte a Sentry, subida de fotos con teclado |
+| Accesibilidad | `a11y/accesibilidad.test.jsx`, `hooks/useDialogo.test.jsx` | axe (WCAG 2.1 AA) sobre 13 pantallas y modales con datos de prueba; foco atrapado, Escape y foco devuelto en modales |
+| Monitoreo | `services/monitoreo.test.js` | Sentry apagado sin DSN; con DSN se inicia sin datos personales y reporta errores |
 
 GitHub Actions (`.github/workflows/ci.yml`) corre `npm test` y `npm run build` en cada PR.
 

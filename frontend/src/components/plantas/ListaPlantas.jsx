@@ -18,7 +18,7 @@ export default function ListaPlantas({ plantas, onEditarPlanta, loading }) {
     return (
       <div className="bg-white rounded-lg shadow-md p-8 text-center">
         <div className="text-secondary-500 text-6xl mb-4">🏭</div>
-        <h3 className="text-lg font-medium text-secondary-900 mb-2">No hay infraestructuras registradas</h3>
+        <h2 className="text-lg font-medium text-secondary-900 mb-2">No hay infraestructuras registradas</h2>
         <p className="text-secondary-500">Comienza agregando tu primera infraestructura al sistema.</p>
       </div>
     );

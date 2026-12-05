@@ -20,10 +20,11 @@ export default function FormularioContraseña({ passwordData, onCambiarCampo, on
       <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
         <div className="space-y-3 sm:space-y-4">
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-secondary-700 mb-2">
+            <label htmlFor="perfil-password-actual" className="block text-sm font-medium text-secondary-700 mb-2">
               Contraseña Actual
             </label>
             <input
+              id="perfil-password-actual"
               type="password"
               name="contraseñaActual"
               value={passwordData.contraseñaActual}
@@ -34,10 +35,11 @@ export default function FormularioContraseña({ passwordData, onCambiarCampo, on
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-secondary-700 mb-2">
+            <label htmlFor="perfil-password-nueva" className="block text-sm font-medium text-secondary-700 mb-2">
               Nueva Contraseña
             </label>
             <input
+              id="perfil-password-nueva"
               type="password"
               name="nuevaContraseña"
               value={passwordData.nuevaContraseña}
@@ -50,10 +52,11 @@ export default function FormularioContraseña({ passwordData, onCambiarCampo, on
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-secondary-700 mb-2">
+            <label htmlFor="perfil-password-confirmar" className="block text-sm font-medium text-secondary-700 mb-2">
               Confirmar Nueva Contraseña
             </label>
             <input
+              id="perfil-password-confirmar"
               type="password"
               name="confirmarContraseña"
               value={passwordData.confirmarContraseña}

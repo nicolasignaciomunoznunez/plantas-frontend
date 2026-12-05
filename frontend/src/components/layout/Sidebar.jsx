@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom';
 import { useAuthStore } from '../../stores/authStore';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { clsx } from 'clsx';
+import { useDialogo } from '../../hooks/useDialogo';
 // ✅ IMPORTAR UTILIDADES DE ROLES
 import { 
   esSuperAdmin, 
@@ -188,6 +189,14 @@ export default function Sidebar({ isCollapsed, onToggleCollapse, className = '' 
     return 'Gestión Plantas';
   }, [user?.rol, permisos.esSuperAdmin]);
 
+  // En móvil el menú abierto se comporta como diálogo (foco atrapado, Escape cierra)
+  // y cerrado queda inerte para que Tab no recorra enlaces fuera de pantalla.
+  const menuMovilAbierto = isMobile && isMobileOpen;
+  const dialogo = useDialogo(menuMovilAbierto, handleCloseMobile);
+  const propsMenu = menuMovilAbierto
+    ? { ...dialogo.props, 'aria-labelledby': undefined, 'aria-label': 'Menú de navegación' }
+    : { ref: dialogo.ref };
+
   // ✅ Exportar función para abrir desde Header
   useEffect(() => {
     window.openSidebarMobile = handleOpenMobile;
@@ -207,7 +216,11 @@ export default function Sidebar({ isCollapsed, onToggleCollapse, className = '' 
       )}
 
       {/* ✅ Sidebar Principal */}
-      <div className={sidebarClasses}>
+      <div
+        {...propsMenu}
+        inert={isMobile && !isMobileOpen ? true : undefined}
+        className={sidebarClasses}
+      >
         <div className="flex flex-col h-full">
           {/* Header del Sidebar */}
           <div className="flex items-center justify-between h-16 px-4 border-b border-secondary-100 flex-shrink-0">
@@ -276,7 +289,7 @@ export default function Sidebar({ isCollapsed, onToggleCollapse, className = '' 
           </div>
 
           {/* Navegación - ACTUALIZADA */}
-          <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+          <nav aria-label="Navegación principal" className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
             {navigationFiltrada.length > 0 ? (
               navigationFiltrada.map((item) => (
                 <NavLink

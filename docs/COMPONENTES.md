@@ -42,7 +42,8 @@ Estas clases y tokens se pueden reutilizar tal cual si la app se hace con Capaci
 | `Alerta` | `components/ui/` | Aviso de error o éxito con botón Cerrar (`tipo`: 'error' o 'exito') |
 | `TarjetaEstadistica` | `components/ui/` | Tarjeta de métrica con icono; con `onClick` se puede pulsar para filtrar |
 | `LayoutAuth`, `TarjetaAuth`, `CampoAuth`, `BotonEnviarAuth` | `components/auth/` | Pantallas de acceso: panel de marca, tarjeta con error y pie, campos con icono y botón con carga |
-| `useEscapeKey(activo, fn)` | `hooks/` | Cerrar modales con Escape |
+| `useDialogo(activo, onCerrar)` | `hooks/` | Modales accesibles: rol de diálogo, foco atrapado, Escape y foco devuelto al cerrar. Se usa como `<div {...dialogo.props}>` y `<h2 id={dialogo.tituloId}>` |
+| `useEscapeKey(activo, fn)` | `hooks/` | Solo cerrar con Escape (lo usa `useDialogo`) |
 | `usePlantasPermitidas` | `hooks/` | Plantas elegibles según el rol del usuario |
 | `useFormularioIncidencia`, `useFormularioMantenimiento` | `hooks/` | Estado, validación y guardado de los formularios, sin DOM |
 | `useGestionIncidencias` | `hooks/` | Carga, filtros, estadísticas y modal de la pantalla de incidencias |
@@ -50,5 +51,7 @@ Estas clases y tokens se pueden reutilizar tal cual si la app se hace con Capaci
 | `useRegistro` | `hooks/` | Registro en dos pasos (crear cuenta y verificar código) |
 | `useGestionMantenimientos` | `hooks/` | Carga, métricas, filtros y modal de la pantalla de mantenimientos |
 | `useAsignacionPlantas` | `hooks/` | Cargar y asignar plantas a técnicos y clientes; recibe `avisar(mensaje)` para mostrar resultados |
+
+Accesibilidad: botones de solo icono con `aria-label`, campos con `<label htmlFor>` o `aria-label`, y modales con `useDialogo`. La prueba `src/a11y/accesibilidad.test.jsx` (axe) lo revisa en las pantallas principales.
 
 Antes de crear un formulario nuevo, pon sus validaciones en `domain/` (JS puro, con pruebas) y su estado en un hook: así la app móvil solo tiene que dibujar la vista.

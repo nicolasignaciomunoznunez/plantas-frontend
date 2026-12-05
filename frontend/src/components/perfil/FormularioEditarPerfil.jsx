@@ -20,10 +20,11 @@ export default function FormularioEditarPerfil({ formData, onCambiarCampo, onGua
       <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-secondary-700 mb-2">
+            <label htmlFor="perfil-nombre" className="block text-sm font-medium text-secondary-700 mb-2">
               Nombre
             </label>
             <input
+              id="perfil-nombre"
               type="text"
               name="nombre"
               value={formData.nombre}
@@ -34,10 +35,11 @@ export default function FormularioEditarPerfil({ formData, onCambiarCampo, onGua
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-secondary-700 mb-2">
+            <label htmlFor="perfil-email" className="block text-sm font-medium text-secondary-700 mb-2">
               Email
             </label>
             <input
+              id="perfil-email"
               type="email"
               name="email"
               value={formData.email}

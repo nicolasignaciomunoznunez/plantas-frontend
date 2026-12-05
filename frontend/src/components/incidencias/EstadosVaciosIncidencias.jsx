@@ -35,7 +35,7 @@ export function SinIncidencias({ onNueva }) {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
       </div>
-      <h3 className="text-lg font-semibold text-secondary-900 mb-2">¡No hay incidencias reportadas!</h3>
+      <h2 className="text-lg font-semibold text-secondary-900 mb-2">¡No hay incidencias reportadas!</h2>
       <p className="text-secondary-500 max-w-md mx-auto mb-4 sm:mb-6 text-sm sm:text-base">
         Todas las infraestructuras están funcionando correctamente. Puedes reportar una nueva incidencia cuando sea necesario.
       </p>

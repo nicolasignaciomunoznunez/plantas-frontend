@@ -69,6 +69,19 @@ export default function Layout() {
 
   return (
     <div className="flex h-screen bg-gradient-light">
+      {/* Enlace para saltar el menú con teclado: solo se ve al recibir foco */}
+      <a
+        href="#contenido"
+        onClick={(e) => {
+          // HashRouter usa el hash para las rutas: mover el foco sin cambiar la URL
+          e.preventDefault();
+          document.getElementById('contenido')?.focus();
+        }}
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-primary-700 focus:shadow-lg"
+      >
+        Saltar al contenido
+      </a>
+
       {/* ✅ Sidebar integrado */}
       <Sidebar 
         isCollapsed={sidebarCollapsed} 
@@ -94,7 +107,7 @@ export default function Layout() {
         />
         
         {/* ✅ Área principal de contenido */}
-        <main className="flex-1 overflow-x-hidden overflow-y-auto">
+        <main id="contenido" tabIndex={-1} className="flex-1 overflow-x-hidden overflow-y-auto">
           <div className={clsx(
             'h-full',
             layoutConfig.main.padding,

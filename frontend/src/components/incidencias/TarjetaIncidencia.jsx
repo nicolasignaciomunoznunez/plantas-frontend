@@ -303,6 +303,7 @@ const handleDescargarPDF = async () => {
                 <select
                   value={incidencia.estado}
                   onChange={(e) => handleCambioEstado(e.target.value)}
+                  aria-label={`Cambiar estado de la incidencia ${incidencia.titulo || ''}`.trim()}
                   disabled={cambiandoEstado || actualizando}
                   className="text-xs sm:text-sm border border-primary-300 rounded sm:rounded-lg px-2 sm:px-3 py-1 disabled:opacity-50 focus:outline-none focus:ring-1 sm:focus:ring-2 focus:ring-primary-500 focus:border-primary-500 bg-white appearance-none pr-6 sm:pr-8 w-full"
                 >

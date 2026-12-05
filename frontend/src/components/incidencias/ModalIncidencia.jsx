@@ -9,6 +9,7 @@ import FormularioMateriales from '../trabajos/FormularioMateriales';
 import SelectorPlantaIncidencia from './SelectorPlantaIncidencia';
 import ErrorCampo from '../ui/ErrorCampo';
 import Spinner from '../ui/Spinner';
+import { useDialogo } from '../../hooks/useDialogo';
 
 // Pregunta si se quiere descargar el PDF justo después de completar la incidencia
 function ofrecerDescargaPDF(incidenciaId, generarReportePDF) {
@@ -66,6 +67,8 @@ export default function ModalIncidencia({ isOpen, onClose, incidencia, plantaPre
     }
   });
 
+  const dialogo = useDialogo(isOpen, handleClose);
+
   const handleSubmit = (e) => {
     e.preventDefault();
     guardar();
@@ -77,7 +80,8 @@ export default function ModalIncidencia({ isOpen, onClose, incidencia, plantaPre
 
   return (
     <div className="modal-backdrop">
-      <div 
+      <div
+        {...dialogo.props}
         className="modal-panel max-w-4xl"
         onClick={(e) => e.stopPropagation()}
       >
@@ -98,7 +102,7 @@ export default function ModalIncidencia({ isOpen, onClose, incidencia, plantaPre
               </svg>
             </div>
             <div className="min-w-0">
-              <h2 className="text-lg sm:text-xl font-bold text-secondary-900 truncate">
+              <h2 id={dialogo.tituloId} className="text-lg sm:text-xl font-bold text-secondary-900 truncate">
                 {modoCompletar ? 'Completar Incidencia' : esEdicion ? 'Editar Incidencia' : 'Reportar Nueva Incidencia'}
               </h2>
               <p className="text-xs sm:text-sm text-secondary-500 hidden xs:block">
@@ -108,7 +112,9 @@ export default function ModalIncidencia({ isOpen, onClose, incidencia, plantaPre
             </div>
           </div>
           <button
+            type="button"
             onClick={handleClose}
+            aria-label="Cerrar"
             className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center text-secondary-500 hover:text-secondary-600 hover:bg-secondary-100 rounded-lg transition-all duration-200 flex-shrink-0 ml-2"
           >
             <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

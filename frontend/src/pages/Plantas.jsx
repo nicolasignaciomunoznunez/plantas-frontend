@@ -131,6 +131,7 @@ export default function Plantas() {
             <input
               type="text"
               placeholder="Buscar infraestructuras por nombre, ubicación o código..."
+              aria-label="Buscar infraestructuras"
               value={filtroBusqueda}
               onChange={(e) => setFiltroBusqueda(e.target.value)}
               className="block w-full pl-10 pr-4 py-3 border border-secondary-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-secondary-50/50 transition-colors"

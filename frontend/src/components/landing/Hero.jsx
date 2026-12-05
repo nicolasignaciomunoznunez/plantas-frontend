@@ -142,6 +142,7 @@ const Hero = () => {
         {/* Controles de navegación - SOLO EN DESKTOP */}
         <button
           onClick={prevSlide}
+          aria-label="Diapositiva anterior"
           className="hidden lg:block absolute left-4 lg:left-8 top-1/2 transform -translate-y-1/2 bg-white/20 hover:bg-white/30 text-white p-4 rounded-xl transition-all duration-300 backdrop-blur-sm z-20" 
         >
           ‹
@@ -149,6 +150,7 @@ const Hero = () => {
         
         <button
           onClick={nextSlide}
+          aria-label="Diapositiva siguiente"
           className="hidden lg:block absolute right-4 lg:right-8 top-1/2 transform -translate-y-1/2 bg-white/20 hover:bg-white/30 text-white p-4 rounded-xl transition-all duration-300 backdrop-blur-sm z-20" 
         >
           ›
@@ -163,6 +165,8 @@ const Hero = () => {
                 index === currentSlide ? 'bg-white scale-125' : 'bg-white/50 hover:bg-white/70'
               }`} 
               onClick={() => goToSlide(index)}
+              aria-label={`Ir a la diapositiva ${index + 1}`}
+              aria-current={index === currentSlide ? 'true' : undefined}
             />
           ))}
         </div>

@@ -38,10 +38,11 @@ export default function UsuarioAsignacion({ usuario, plantas, onAsignar, asignan
 
         <button
           onClick={() => setMostrarPlantas(!mostrarPlantas)}
+              aria-expanded={mostrarPlantas}
           disabled={asignando}
           className="bg-primary-600 text-white px-4 md:px-6 py-2 md:py-3 rounded-xl font-semibold shadow-lg hover:bg-primary-700 hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:hover:scale-100 flex items-center justify-center gap-2 text-sm md:text-base w-full sm:w-auto"
         >
-          <span>{mostrarPlantas ? '▲' : '▼'}</span>
+          <span aria-hidden="true">{mostrarPlantas ? '▲' : '▼'}</span>
           {mostrarPlantas ? 'Ocultar' : 'Gestionar'}
         </button>
       </div>
