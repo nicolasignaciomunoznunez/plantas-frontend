@@ -231,6 +231,7 @@ export default function ModalIncidencia({ isOpen, onClose, incidencia, plantaPre
     actualizarIncidencia,
     completarIncidencia,
     subirFotosIncidencia,
+    generarReportePDF,
     loading 
   } = useIncidenciasStore();
   
@@ -441,7 +442,9 @@ const handleSubmit = async (e) => {
                     
                     if (descargarPDF) {
                         // Generar y descargar PDF
-                        generarReportePDF(incidencia.id);
+                        generarReportePDF(incidencia.id).catch(() => {
+                            alert('No se pudo descargar el PDF. Inténtalo desde la lista de incidencias.');
+                        });
                     }
                 }, 500);
             }

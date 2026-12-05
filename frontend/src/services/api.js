@@ -30,6 +30,34 @@ const obtenerToken = () => {
   }
 };
 
+const RUTAS_AUTH_SIN_REDIRECCION = [
+  '/auth/iniciar-sesion',
+  '/auth/registrar',
+  '/auth/verificar-autenticacion',
+  '/auth/verificar-email',
+  '/auth/olvide-contraseña',
+  '/auth/restablecer-contraseña',
+  '/auth/cerrar-sesion',
+];
+
+let redirigiendoALogin = false;
+
+// Limpia la sesión del store (no solo localStorage) y lleva al login.
+// La app usa HashRouter, así que la ruta es "#/login".
+// Import dinámico para evitar la dependencia circular api -> authStore -> authService -> api.
+const cerrarSesionLocalYRedirigir = async () => {
+  if (redirigiendoALogin) return;
+  redirigiendoALogin = true;
+  try {
+    const { useAuthStore } = await import('../stores/authStore');
+    useAuthStore.getState().logout();
+  } catch {
+    localStorage.removeItem('auth-storage');
+  }
+  window.location.hash = '#/login';
+  redirigiendoALogin = false;
+};
+
 // Interceptor de request - VERSIÓN PRODUCCIÓN
 api.interceptors.request.use(
   (config) => {
@@ -91,10 +119,13 @@ api.interceptors.response.use(
       }
     }
     
-    // Manejo de token expirado (igual en dev/prod)
-    if (error.response?.status === 401) {
-      localStorage.removeItem('auth-storage');
-      window.location.href = '/login';
+    // Manejo de sesión expirada (igual en dev/prod).
+    // Se excluyen las rutas de auth: un 401 ahí es una respuesta esperada
+    // (credenciales inválidas o visitante sin sesión en la landing).
+    const url = error.config?.url || '';
+    const esRutaAuth = RUTAS_AUTH_SIN_REDIRECCION.some((ruta) => url.includes(ruta));
+    if (error.response?.status === 401 && !esRutaAuth) {
+      cerrarSesionLocalYRedirigir();
     }
     
     return Promise.reject(error);

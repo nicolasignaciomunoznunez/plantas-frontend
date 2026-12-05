@@ -536,7 +536,7 @@ export default function Incidencias() {
 />
 
       {/* Debug Info - Solo en desarrollo */}
-      {process.env.NODE_ENV === 'development' && (
+      {import.meta.env.DEV && (
         <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 sm:p-4">
           <h3 className="font-medium text-blue-800 text-sm mb-2">Debug Info:</h3>
           <div className="text-xs text-blue-700 space-y-1">
