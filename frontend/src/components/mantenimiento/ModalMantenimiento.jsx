@@ -4,6 +4,7 @@ import { usePlantasStore } from '../../stores/plantasStore';
 import { useAuthStore } from '../../stores/authStore';
 import BadgeTipo from '../dashboard/BadgeTipo';
 import BadgeEstado from '../dashboard/BadgeEstado';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 // 🎨 Componente de Subida de Fotos (Mismo que incidencias)
 const SubidaFotos = ({ tipo, onFotosChange, fotosExistentes = [] }) => {
@@ -484,16 +485,7 @@ const handleSubmit = async (e) => {
 };
 
   // ✅ MEJORA: Cerrar modal con ESC
-  useEffect(() => {
-    const handleEscape = (e) => {
-      if (e.key === 'Escape' && isOpen) {
-        handleClose();
-      }
-    };
-
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
-  }, [isOpen, handleClose]);
+  useEscapeKey(isOpen, () => handleClose());
 
   const esEdicion = !!mantenimiento;
   const puedeGestionarEstado = user?.rol === 'superadmin' || user?.rol === 'admin' || user?.rol === 'tecnico';

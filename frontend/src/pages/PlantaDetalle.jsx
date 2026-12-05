@@ -32,7 +32,7 @@ export default function PlantaDetalle() {
         try {
           const response = await datosPlantaService.obtenerDatosPlanta(id, 50);
           setDatosPlanta(response.datos || []);
-        } catch (error) {
+        } catch {
           console.warn('⚠️ Datos operativos no disponibles');
           setErrorDatos('Datos operativos temporalmente no disponibles');
         }
@@ -45,7 +45,7 @@ export default function PlantaDetalle() {
     };
 
     cargarTodo();
-  }, [id, cargado]);
+  }, [id, cargado, obtenerPlanta, obtenerIncidenciasPlanta]);
 
   if (loading) {
     return (

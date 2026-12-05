@@ -46,7 +46,7 @@ export default function ProfilePage() {
         hour: '2-digit',
         minute: '2-digit'
       });
-    } catch (error) {
+    } catch {
       return 'Fecha inválida';
     }
   };
@@ -61,26 +61,12 @@ export default function ProfilePage() {
     }
   };
 
-  const actualizarDatosPerfil = async () => {
-    try {
-      
-      const resultado = await obtenerPerfilActualizado();
-      
-      if (resultado.success) {
-       
-      } else {
-
-      }
-    } catch (error) {
-      console.error('❌ [PROFILE] Error actualizando perfil:', error);
-    }
-  };
-
   // Llamar esta función cuando se monte el componente
   useEffect(() => {
     if (user && (!user.estaVerificado || !user.creadoEn)) {
-    
-      actualizarDatosPerfil();
+      obtenerPerfilActualizado().catch((error) => {
+        console.error('❌ [PROFILE] Error actualizando perfil:', error);
+      });
     }
   }, [user, obtenerPerfilActualizado]);
 
@@ -121,7 +107,7 @@ export default function ProfilePage() {
       } else {
         mostrarMensaje('error', resultado.message || 'Error al actualizar perfil');
       }
-    } catch (error) {
+    } catch {
       mostrarMensaje('error', 'Error de conexión');
     } finally {
       setLoading(false);
@@ -161,7 +147,7 @@ export default function ProfilePage() {
       } else {
         mostrarMensaje('error', resultado.message || 'Error al cambiar contraseña');
       }
-    } catch (error) {
+    } catch {
       mostrarMensaje('error', 'Error de conexión');
     } finally {
       setLoading(false);

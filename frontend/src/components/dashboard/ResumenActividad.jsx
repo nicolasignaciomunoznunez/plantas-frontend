@@ -118,8 +118,6 @@ const useActividades = ({ incidencias, mantenimientos }) => {
 
 // 🎯 Componente de Tarjeta de Actividad
 const TarjetaActividad = ({ actividad, formatearTiempo }) => {
-  const configTipo = ACTIVIDAD_CONFIG.tipos[actividad.tipo];
-  
   return (
     <div className="flex items-start gap-3 p-4 rounded-xl border border-secondary-100 hover:border-primary-300 hover:bg-primary-50 transition-all duration-200 group animate-fade-in-up">
       {/* Icono con fondo del tipo */}
@@ -256,7 +254,7 @@ export default function ResumenActividad({ incidencias, mantenimientos }) {
         </div>
       ) : (
         <div className="space-y-3">
-          {actividadesFiltradas.map((actividad, index) => (
+          {actividadesFiltradas.map((actividad) => (
             <TarjetaActividad
               key={actividad.id}
               actividad={actividad}

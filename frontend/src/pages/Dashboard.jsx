@@ -25,17 +25,15 @@ const DASHBOARD_CONFIG = {
 
 export default function Dashboard() {
   // ✅ Stores optimizados - SOLO 2 stores necesarios
-  const { user, isAuthenticated, isLoading: authLoading } = useAuthStore();
+  const { user, isLoading: authLoading } = useAuthStore();
   const { 
     datosCompletos, 
-    loading: dashboardLoading, 
     error, 
     obtenerDashboardCompleto,
     fromCache,
     invalidarCache
   } = useDashboardStore();
   
-  const [periodo, setPeriodo] = useState('hoy');
   const [cargandoSecciones, setCargandoSecciones] = useState({
     metricas: true,
     plantas: true,
@@ -45,7 +43,7 @@ export default function Dashboard() {
   });
 
   // ✅ ROLES optimizados
-  const { esCliente, esTecnico, esAdmin, esSuperAdmin, puedeVerDashboard } = useMemo(() => ({
+  const { esCliente, esAdmin, esSuperAdmin, puedeVerDashboard } = useMemo(() => ({
     esCliente: user?.rol === 'cliente',
     esTecnico: user?.rol === 'tecnico',
     esAdmin: user?.rol === 'admin',
@@ -79,7 +77,6 @@ export default function Dashboard() {
     // ✅ Datos ya vienen procesados del backend
     const metricas = datosCompletos.metricas || {};
     const plantas = datosCompletos.plantas || [];
-    const incidenciasRecientes = datosCompletos.incidenciasRecientes || [];
     const mantenimientosPendientes = datosCompletos.mantenimientosPendientes || [];
 
     // ✅ CORRECCIÓN: Usar métricas REALES del backend, no filtrar en frontend

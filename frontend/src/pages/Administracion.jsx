@@ -1,5 +1,5 @@
 // pages/Administracion.jsx - VERSIÓN SIMPLIFICADA
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useAuthStore } from '../stores/authStore';
 import GestionUsuarios from '../components/administracion/GestionUsuarios';
 import AsignacionPlantas from '../components/administracion/AsignacionPlantas';

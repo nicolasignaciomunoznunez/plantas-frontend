@@ -76,7 +76,7 @@ completarMantenimiento: async (id, datosCompletar) => {
     console.log('📸 Archivos recibidos para subir:', fotos);
     
     // ✅ Manejar diferentes formatos de entrada
-    fotos.forEach((foto, index) => {
+    fotos.forEach((foto) => {
         if (foto instanceof File) {
             // Si es directamente un File object
             formData.append('fotos', foto);

@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { incidenciasService } from '../services/incidenciasService';
 
-export const useIncidenciasStore = create((set, get) => ({
+export const useIncidenciasStore = create((set) => ({
   // Estado
   incidencias: [],
   incidenciaSeleccionada: null,

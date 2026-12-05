@@ -144,11 +144,6 @@ export default function AsignacionPlantas() {
     usuario.rol === filtros.rol && usuario.id !== user.id
   );
 
-  // Filtrar plantas disponibles
-  const plantasDisponibles = plantas.filter(planta => 
-    !filtros.plantaId || planta.id === parseInt(filtros.plantaId)
-  );
-
   if (loading) {
     return (
       <div className="flex justify-center items-center py-16">
@@ -375,7 +370,7 @@ function VistaPorPlanta({ plantas, plantasCompletas, usuarios, onAsignar, asigna
 }
 
 // ✅ COMPONENTE USUARIO INDIVIDUAL - RESPONSIVE
-function UsuarioAsignacion({ usuario, plantas, plantasCompletas, onAsignar, asignando, obtenerPlantasAsignadas }) {
+function UsuarioAsignacion({ usuario, plantas, onAsignar, asignando, obtenerPlantasAsignadas }) {
   const [mostrarPlantas, setMostrarPlantas] = useState(false);
 
   // Plantas asignadas a este usuario (muchos-a-muchos)
@@ -518,7 +513,7 @@ function UsuarioAsignacion({ usuario, plantas, plantasCompletas, onAsignar, asig
 }
 
 // ✅ COMPONENTE PLANTA INDIVIDUAL - RESPONSIVE
-function PlantaAsignacion({ planta, plantaCompleta, usuarios, onAsignar, asignando }) {
+function PlantaAsignacion({ planta, plantaCompleta, onAsignar, asignando }) {
   const [mostrarAsignaciones, setMostrarAsignaciones] = useState(false);
 
   const tecnicosAsignados = plantaCompleta?.tecnicos || [];

@@ -8,7 +8,7 @@ let dashboardCache = {
   CACHE_TTL: 5 * 60 * 1000, // 5 minutos
 };
 
-export const useDashboardStore = create((set, get) => ({
+export const useDashboardStore = create((set) => ({
   // ✅ ESTADO EXISTENTE (mantener compatibilidad)
   metricas: null,
   ultimosDatos: [],

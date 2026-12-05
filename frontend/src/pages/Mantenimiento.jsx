@@ -13,7 +13,6 @@ export default function Mantenimiento() {
     error, 
     obtenerMantenimientos,
       iniciarMantenimiento,
-  completarMantenimiento,
   generarReportePDF
   } = useMantenimientoStore();
   
