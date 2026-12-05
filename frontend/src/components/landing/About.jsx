@@ -139,7 +139,7 @@ const About = () => {
             
             <button
               onClick={() => document.getElementById('contacto')?.scrollIntoView({ behavior: 'smooth' })}
-              className="bg-white text-primary-600 hover:bg-gray-100 px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 shadow-lg relative z-10"
+              className="bg-white text-primary-600 hover:bg-secondary-100 px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 shadow-lg relative z-10"
             >
               Consultar Servicios
             </button>

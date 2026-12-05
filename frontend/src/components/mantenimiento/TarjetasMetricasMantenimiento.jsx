@@ -59,20 +59,20 @@ export default function TarjetasMetricasMantenimiento({ metricas }) {
   const getColorClasses = useMemo(() => (color) => {
     const colors = {
       blue: {
-        bg: 'bg-blue-50',
-        border: 'border-blue-200',
-        text: 'text-blue-700',
-        accent: 'bg-blue-500',
-        icon: 'text-blue-600',
-        critico: 'border-blue-300 ring-2 ring-blue-100' // ✅ EFECTO PARA CRÍTICO
+        bg: 'bg-primary-50',
+        border: 'border-primary-200',
+        text: 'text-primary-700',
+        accent: 'bg-primary-500',
+        icon: 'text-primary-600',
+        critico: 'border-primary-300 ring-2 ring-primary-100' // ✅ EFECTO PARA CRÍTICO
       },
       yellow: {
-        bg: 'bg-yellow-50',
-        border: 'border-yellow-200',
-        text: 'text-yellow-700',
-        accent: 'bg-yellow-500',
-        icon: 'text-yellow-600',
-        critico: 'border-yellow-300 ring-2 ring-yellow-100'
+        bg: 'bg-warning-50',
+        border: 'border-warning-200',
+        text: 'text-warning-700',
+        accent: 'bg-warning-500',
+        icon: 'text-warning-600',
+        critico: 'border-warning-300 ring-2 ring-warning-100'
       },
       orange: {
         bg: 'bg-orange-50',
@@ -83,12 +83,12 @@ export default function TarjetasMetricasMantenimiento({ metricas }) {
         critico: 'border-orange-300 ring-2 ring-orange-100'
       },
       red: {
-        bg: 'bg-red-50',
-        border: 'border-red-200',
-        text: 'text-red-700',
-        accent: 'bg-red-500',
-        icon: 'text-red-600',
-        critico: 'border-red-300 ring-2 ring-red-100'
+        bg: 'bg-error-50',
+        border: 'border-error-200',
+        text: 'text-error-700',
+        accent: 'bg-error-500',
+        icon: 'text-error-600',
+        critico: 'border-error-300 ring-2 ring-error-100'
       }
     };
     return colors[color] || colors.blue;
@@ -119,15 +119,15 @@ export default function TarjetasMetricasMantenimiento({ metricas }) {
             <div className="flex items-center justify-between">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
-                  <p className="text-sm font-medium text-gray-600">{tarjeta.titulo}</p>
+                  <p className="text-sm font-medium text-secondary-600">{tarjeta.titulo}</p>
                   {tarjeta.esCritico && (
-                    <span className="w-2 h-2 bg-red-400 rounded-full animate-pulse"></span>
+                    <span className="w-2 h-2 bg-error-400 rounded-full animate-pulse"></span>
                   )}
                 </div>
-                <p className="text-3xl font-bold text-gray-900 mb-2">{tarjeta.valor}</p>
+                <p className="text-3xl font-bold text-secondary-900 mb-2">{tarjeta.valor}</p>
                 <div className="flex items-center gap-2">
                   <div className={`w-2 h-2 rounded-full ${colors.accent}`}></div>
-                  <p className="text-sm text-gray-500">{tarjeta.descripcion}</p>
+                  <p className="text-sm text-secondary-500">{tarjeta.descripcion}</p>
                 </div>
               </div>
               <div className={`w-12 h-12 ${colors.bg} rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-200`}>
@@ -138,7 +138,7 @@ export default function TarjetasMetricasMantenimiento({ metricas }) {
             </div>
             
             {/* Barra de progreso mejorada */}
-            <div className="mt-4 w-full bg-gray-100 rounded-full h-1">
+            <div className="mt-4 w-full bg-secondary-100 rounded-full h-1">
               <div 
                 className={`h-1 rounded-full ${colors.accent} transition-all duration-1000 ease-out`}
                 style={{ width: `${porcentaje}%` }}
@@ -147,7 +147,7 @@ export default function TarjetasMetricasMantenimiento({ metricas }) {
 
             {/* ✅ INDICADOR DE PORCENTAJE (opcional) */}
             {tarjeta.titulo !== 'Total Mantenimientos' && (
-              <div className="flex justify-between text-xs text-gray-500 mt-1">
+              <div className="flex justify-between text-xs text-secondary-500 mt-1">
                 <span>Progreso</span>
                 <span>{Math.round(porcentaje)}%</span>
               </div>

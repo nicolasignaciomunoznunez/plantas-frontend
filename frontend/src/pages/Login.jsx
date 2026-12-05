@@ -58,19 +58,19 @@ export default function Login() {
           {/* Características */}
           <div className="space-y-4 text-primary-100">
             <div className="flex items-center justify-center space-x-3">
-              <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+              <div className="w-2 h-2 bg-success-400 rounded-full"></div>
               <span>Monitoreo en tiempo real</span>
             </div>
             <div className="flex items-center justify-center space-x-3">
-              <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+              <div className="w-2 h-2 bg-success-400 rounded-full"></div>
               <span>Gestión de mantenimiento predictivo</span>
             </div>
             <div className="flex items-center justify-center space-x-3">
-              <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+              <div className="w-2 h-2 bg-success-400 rounded-full"></div>
               <span>Reportes automatizados</span>
             </div>
             <div className="flex items-center justify-center space-x-3">
-              <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+              <div className="w-2 h-2 bg-success-400 rounded-full"></div>
               <span>Soluciones para plantas de agua</span>
             </div>
           </div>

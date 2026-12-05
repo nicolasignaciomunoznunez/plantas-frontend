@@ -69,7 +69,7 @@ const BADGE_TIPO_CONFIG = {
       descripcion: 'Falla en componentes mecánicos'
     },
     hidraulico: {
-      clase: 'bg-blue-50 text-blue-700 border-blue-200 shadow-soft',
+      clase: 'bg-primary-50 text-primary-700 border-primary-200 shadow-soft',
       texto: 'Hidráulico',
       icono: '💧',
       descripcion: 'Problema en sistema de agua'

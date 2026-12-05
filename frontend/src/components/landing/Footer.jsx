@@ -26,7 +26,7 @@ const Footer = () => {
         </svg>
       ),
       url: "https://linkedin.com/company/ryv-spa",
-      color: "hover:bg-blue-500 hover:border-blue-500"
+      color: "hover:bg-primary-500 hover:border-primary-500"
     },
     {
       name: "Instagram", 
@@ -37,7 +37,7 @@ const Footer = () => {
         </svg>
       ),
       url: "https://instagram.com/ryvspa",
-      color: "hover:bg-pink-500 hover:border-pink-500"
+      color: "hover:bg-purple-500 hover:border-purple-500"
     },
     {
       name: "Facebook",
@@ -47,7 +47,7 @@ const Footer = () => {
         </svg>
       ),
       url: "https://facebook.com/ryvspa",
-      color: "hover:bg-blue-600 hover:border-blue-600"
+      color: "hover:bg-primary-600 hover:border-primary-600"
     },
     {
       name: "WhatsApp",
@@ -57,7 +57,7 @@ const Footer = () => {
         </svg>
       ),
       url: "https://wa.me/56937492604",
-      color: "hover:bg-green-500 hover:border-green-500"
+      color: "hover:bg-success-500 hover:border-success-500"
     },
     {
       name: "YouTube",
@@ -67,7 +67,7 @@ const Footer = () => {
         </svg>
       ),
       url: "https://youtube.com/@ryvspa",
-      color: "hover:bg-red-500 hover:border-red-500"
+      color: "hover:bg-error-500 hover:border-error-500"
     }
   ];
 

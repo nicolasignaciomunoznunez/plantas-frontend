@@ -324,7 +324,7 @@ export default function Dashboard() {
             {/* ✅ BOTÓN REFRESCAR */}
             <button
               onClick={handleRefrescar}
-              className="bg-secondary-600 text-white px-6 py-3 rounded-xl hover:bg-secondary-700 transition-all duration-300 transform hover:scale-105 flex items-center gap-2 font-semibold shadow-lg"
+              className="bg-white border border-secondary-300 text-secondary-700 px-6 py-3 rounded-xl hover:bg-secondary-50 transition-all duration-300 transform hover:scale-105 flex items-center gap-2 font-semibold shadow-lg"
               title="Refrescar datos y borrar cache"
             >
               <span className="text-lg">🔄</span>

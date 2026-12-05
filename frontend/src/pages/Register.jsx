@@ -115,15 +115,15 @@ export default function Register() {
             
             <div className="space-y-4 text-primary-100">
               <div className="flex items-center justify-center space-x-3">
-                <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                <div className="w-2 h-2 bg-success-400 rounded-full"></div>
                 <span>Cuenta creada exitosamente</span>
               </div>
               <div className="flex items-center justify-center space-x-3">
-                <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                <div className="w-2 h-2 bg-success-400 rounded-full"></div>
                 <span>Revisa tu correo electrónico</span>
               </div>
               <div className="flex items-center justify-center space-x-3">
-                <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                <div className="w-2 h-2 bg-success-400 rounded-full"></div>
                 <span>Ingresa el código de verificación</span>
               </div>
             </div>
@@ -265,15 +265,15 @@ export default function Register() {
           
           <div className="space-y-4 text-primary-100">
             <div className="flex items-center justify-center space-x-3">
-              <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+              <div className="w-2 h-2 bg-success-400 rounded-full"></div>
               <span>Gestión centralizada</span>
             </div>
             <div className="flex items-center justify-center space-x-3">
-              <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+              <div className="w-2 h-2 bg-success-400 rounded-full"></div>
               <span>Reportes en tiempo real</span>
             </div>
             <div className="flex items-center justify-center space-x-3">
-              <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+              <div className="w-2 h-2 bg-success-400 rounded-full"></div>
               <span>Soporte técnico 24/7</span>
             </div>
           </div>

@@ -418,15 +418,15 @@ export default function GraficosDashboard({ datosCompletos }) {
                         return (
                           <div
                             key={tipo}
-                            className="w-3 sm:w-4 rounded-t transition-all duration-500 hover:opacity-80 cursor-help relative border border-gray-300 shadow-md"
+                            className="w-3 sm:w-4 rounded-t transition-all duration-500 hover:opacity-80 cursor-help relative border border-secondary-300 shadow-md"
                             style={{
                               height: calcularAlturaBarra(valor),
                               minHeight: '20px',
                               opacity: valor > 0 ? 1 : 0,
                               backgroundColor: 
                                 tipo === 'pendientes' ? '#ef4444' :
-                                tipo === 'enProgreso' ? '#3b82f6' :  
-                                '#10b981'
+                                tipo === 'enProgreso' ? '#0ea5e9' :  
+                                '#22c55e'
                             }}
                             title={`${valor} ${label}`}
                           >

@@ -188,17 +188,17 @@ const Contact = () => {
             ))}
 
             {/* Emergency Banner Integrado */}
-            <div className="bg-red-50 border border-red-200 rounded-2xl p-6 text-center hover:shadow-medium transition-all duration-300 group">
+            <div className="bg-error-50 border border-error-200 rounded-2xl p-6 text-center hover:shadow-medium transition-all duration-300 group">
               <div className="flex items-center justify-center space-x-3 mb-3">
                 <span className="text-2xl group-hover:scale-110 transition-transform duration-300">🚨</span>
-                <h3 className="text-xl font-bold text-red-800 font-heading">Emergencias 24/7</h3>
+                <h3 className="text-xl font-bold text-error-800 font-heading">Emergencias 24/7</h3>
               </div>
-              <p className="text-red-700 text-lg mb-3">
+              <p className="text-error-700 text-lg mb-3">
                 Para urgencias técnicas fuera del horario de atención
               </p>
               <button 
                 onClick={() => handlePhoneClick('+56965368132')}
-                className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-semibold transition-all duration-300 transform hover:scale-105 w-full"
+                className="bg-error-600 hover:bg-error-700 text-white px-6 py-3 rounded-lg font-semibold transition-all duration-300 transform hover:scale-105 w-full"
               >
                 +56 965368132
               </button>
@@ -312,8 +312,8 @@ const Contact = () => {
                 {submitMessage && (
                   <div className={`p-4 rounded-lg text-center border transition-all duration-300 animate-fade-in ${
                     messageType === 'success' 
-                      ? 'bg-green-50 text-green-700 border-green-200' 
-                      : 'bg-red-50 text-red-700 border-red-200'
+                      ? 'bg-success-50 text-success-700 border-success-200' 
+                      : 'bg-error-50 text-error-700 border-error-200'
                   }`}>
                     <div className="flex items-center justify-center space-x-2">
                       {messageType === 'success' ? (
@@ -329,7 +329,7 @@ const Contact = () => {
                     </div>
                     
                     {messageType === 'success' && (
-                      <p className="text-sm text-green-600 mt-2">
+                      <p className="text-sm text-success-600 mt-2">
                         Te hemos enviado una confirmación a tu email.
                       </p>
                     )}

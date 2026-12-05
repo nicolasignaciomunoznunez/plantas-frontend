@@ -72,12 +72,12 @@ export default function ListaMantenimientosPrincipal({
           <div className={`w-2 h-8 bg-${color}-500 rounded-full`}></div>
           <div className="flex-1">
             <div className="flex items-center gap-3">
-              <h4 className="text-lg font-semibold text-gray-900">{titulo}</h4>
-              <span className="px-2.5 py-1 bg-gray-100 text-gray-700 text-xs font-medium rounded-full border border-gray-200">
+              <h4 className="text-lg font-semibold text-secondary-900">{titulo}</h4>
+              <span className="px-2.5 py-1 bg-secondary-100 text-secondary-700 text-xs font-medium rounded-full border border-secondary-200">
                 {mantenimientos.length} {mantenimientos.length === 1 ? 'mantenimiento' : 'mantenimientos'}
               </span>
             </div>
-            <p className="text-sm text-gray-500 mt-1">{descripcion}</p>
+            <p className="text-sm text-secondary-500 mt-1">{descripcion}</p>
           </div>
         </div>
         
@@ -90,8 +90,8 @@ export default function ListaMantenimientosPrincipal({
             return (
               <div 
                 key={mantenimiento.id} 
-                className={`bg-white rounded-xl p-4 shadow-sm border border-gray-100 transition-all duration-300 ${
-                  estaActualizando ? 'opacity-50 pointer-events-none' : 'hover:shadow-md hover:border-gray-200'
+                className={`bg-white rounded-xl p-4 shadow-sm border border-secondary-100 transition-all duration-300 ${
+                  estaActualizando ? 'opacity-50 pointer-events-none' : 'hover:shadow-md hover:border-secondary-200'
                 }`}
               >
                 <div className="flex justify-between items-start">
@@ -102,7 +102,7 @@ export default function ListaMantenimientosPrincipal({
                       
                       {/* ✅ NUEVO: Indicador de fotos y materiales */}
                       {mantenimiento.fotos && mantenimiento.fotos.length > 0 && (
-                        <span className="px-2 py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded-full border border-blue-200 flex items-center gap-1">
+                        <span className="px-2 py-1 bg-primary-100 text-primary-700 text-xs font-medium rounded-full border border-primary-200 flex items-center gap-1">
                           <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                           </svg>
@@ -111,7 +111,7 @@ export default function ListaMantenimientosPrincipal({
                       )}
                       
                       {mantenimiento.materiales && mantenimiento.materiales.length > 0 && (
-                        <span className="px-2 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full border border-green-200 flex items-center gap-1">
+                        <span className="px-2 py-1 bg-success-100 text-success-700 text-xs font-medium rounded-full border border-success-200 flex items-center gap-1">
                           <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                           </svg>
@@ -120,9 +120,9 @@ export default function ListaMantenimientosPrincipal({
                       )}
                     </div>
                     
-                    <p className="text-gray-900 font-medium text-sm mb-2">{mantenimiento.descripcion}</p>
+                    <p className="text-secondary-900 font-medium text-sm mb-2">{mantenimiento.descripcion}</p>
                     
-                    <div className="flex items-center gap-4 text-xs text-gray-600">
+                    <div className="flex items-center gap-4 text-xs text-secondary-600">
                       <div className="flex items-center gap-1.5">
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
@@ -139,7 +139,7 @@ export default function ListaMantenimientosPrincipal({
                       
                       {mantenimiento.fechaRealizada && (
                         <div className="flex items-center gap-1.5">
-                          <svg className="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <svg className="w-4 h-4 text-success-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                           </svg>
                           <span>Realizado: {new Date(mantenimiento.fechaRealizada).toLocaleDateString()}</span>
@@ -155,11 +155,11 @@ export default function ListaMantenimientosPrincipal({
                         <button
                           onClick={() => handleGenerarPDF(mantenimiento.id)}
                           disabled={estaGenerandoPDF}
-                          className="p-2 text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-all duration-200"
+                          className="p-2 text-primary-600 hover:text-primary-700 hover:bg-primary-50 rounded-lg transition-all duration-200"
                           title="Generar reporte PDF"
                         >
                           {estaGenerandoPDF ? (
-                            <div className="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                            <div className="w-4 h-4 border-2 border-primary-600 border-t-transparent rounded-full animate-spin"></div>
                           ) : (
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -170,7 +170,7 @@ export default function ListaMantenimientosPrincipal({
                       
                       <button
                         onClick={() => onEditarMantenimiento(mantenimiento)}
-                        className="p-2 text-gray-600 hover:text-gray-700 hover:bg-gray-50 rounded-lg transition-all duration-200"
+                        className="p-2 text-secondary-600 hover:text-secondary-700 hover:bg-secondary-50 rounded-lg transition-all duration-200"
                         title="Editar mantenimiento"
                       >
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -183,12 +183,12 @@ export default function ListaMantenimientosPrincipal({
 
                 {/* ✅ ACTUALIZADO: Controles de estado mejorados */}
                 {puedeGestionar && (mantenimiento.estado === 'pendiente' || mantenimiento.estado === 'en_progreso') && (
-                  <div className="flex space-x-2 mt-3 pt-3 border-t border-gray-100">
+                  <div className="flex space-x-2 mt-3 pt-3 border-t border-secondary-100">
                     {mantenimiento.estado === 'pendiente' && (
                       <button
                         onClick={() => handleIniciarMantenimiento(mantenimiento)}
                         disabled={estaActualizando}
-                        className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg transition-colors duration-200 disabled:opacity-50 flex items-center gap-1.5"
+                        className="px-3 py-1.5 bg-primary-600 hover:bg-primary-700 text-white text-xs font-medium rounded-lg transition-colors duration-200 disabled:opacity-50 flex items-center gap-1.5"
                       >
                         {estaActualizando ? (
                           <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
@@ -204,7 +204,7 @@ export default function ListaMantenimientosPrincipal({
                       <button
                         onClick={() => handleCompletarMantenimiento(mantenimiento)}
                         disabled={estaActualizando}
-                        className="px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white text-xs font-medium rounded-lg transition-colors duration-200 disabled:opacity-50 flex items-center gap-1.5"
+                        className="px-3 py-1.5 bg-success-600 hover:bg-success-700 text-white text-xs font-medium rounded-lg transition-colors duration-200 disabled:opacity-50 flex items-center gap-1.5"
                       >
                         {estaActualizando ? (
                           <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
@@ -221,12 +221,12 @@ export default function ListaMantenimientosPrincipal({
 
                 {/* ✅ NUEVO: Información adicional para mantenimientos completados */}
                 {mantenimiento.estado === 'completado' && (
-                  <div className="mt-3 pt-3 border-t border-gray-100">
-                    <div className="flex items-center justify-between text-xs text-gray-600">
+                  <div className="mt-3 pt-3 border-t border-secondary-100">
+                    <div className="flex items-center justify-between text-xs text-secondary-600">
                       <div className="flex items-center gap-4">
                         {mantenimiento.fotos && mantenimiento.fotos.length > 0 && (
                           <span className="flex items-center gap-1">
-                            <svg className="w-3 h-3 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="w-3 h-3 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
                             {mantenimiento.fotos.length} fotos
@@ -234,7 +234,7 @@ export default function ListaMantenimientosPrincipal({
                         )}
                         {mantenimiento.materiales && mantenimiento.materiales.length > 0 && (
                           <span className="flex items-center gap-1">
-                            <svg className="w-3 h-3 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="w-3 h-3 text-success-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                             </svg>
                             {mantenimiento.materiales.length} materiales
@@ -244,11 +244,11 @@ export default function ListaMantenimientosPrincipal({
                       <button
                         onClick={() => handleGenerarPDF(mantenimiento.id)}
                         disabled={estaGenerandoPDF}
-                        className="text-blue-600 hover:text-blue-700 text-xs font-medium flex items-center gap-1"
+                        className="text-primary-600 hover:text-primary-700 text-xs font-medium flex items-center gap-1"
                       >
                         {estaGenerandoPDF ? (
                           <>
-                            <div className="w-3 h-3 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                            <div className="w-3 h-3 border-2 border-primary-600 border-t-transparent rounded-full animate-spin"></div>
                             Generando...
                           </>
                         ) : (
@@ -275,10 +275,10 @@ export default function ListaMantenimientosPrincipal({
     return (
       <div className="animate-pulse space-y-4 p-6">
         {[...Array(3)].map((_, i) => (
-          <div key={i} className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-            <div className="h-4 bg-gray-200 rounded w-1/4 mb-3"></div>
-            <div className="h-3 bg-gray-200 rounded w-3/4 mb-2"></div>
-            <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+          <div key={i} className="bg-white rounded-xl p-4 shadow-sm border border-secondary-100">
+            <div className="h-4 bg-secondary-200 rounded w-1/4 mb-3"></div>
+            <div className="h-3 bg-secondary-200 rounded w-3/4 mb-2"></div>
+            <div className="h-3 bg-secondary-200 rounded w-1/2"></div>
           </div>
         ))}
       </div>
@@ -288,15 +288,15 @@ export default function ListaMantenimientosPrincipal({
   return (
     <div className="p-6">
       {mantenimientos.length === 0 && !loading ? (
-        <div className="text-center py-12 bg-white rounded-2xl shadow-sm border border-gray-100">
-          <div className="w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="text-center py-12 bg-white rounded-2xl shadow-sm border border-secondary-100">
+          <div className="w-16 h-16 bg-secondary-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <svg className="w-8 h-8 text-secondary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
           </div>
-          <p className="text-gray-600 font-medium">No hay mantenimientos programados</p>
-          <p className="text-sm text-gray-500 mt-1">Programa el primer mantenimiento del sistema</p>
+          <p className="text-secondary-600 font-medium">No hay mantenimientos programados</p>
+          <p className="text-sm text-secondary-500 mt-1">Programa el primer mantenimiento del sistema</p>
         </div>
       ) : (
         <div className="space-y-6">

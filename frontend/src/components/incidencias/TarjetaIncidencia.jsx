@@ -24,7 +24,7 @@ export default function TarjetaIncidencia({
   const estados = {
     pendiente: { 
       label: 'Pendiente', 
-      color: 'bg-yellow-50 text-yellow-700 border-yellow-200',
+      color: 'bg-warning-50 text-warning-700 border-warning-200',
       icon: (
         <svg className="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -33,7 +33,7 @@ export default function TarjetaIncidencia({
     },
     en_progreso: { 
       label: 'En Progreso', 
-      color: 'bg-blue-50 text-blue-700 border-blue-200',
+      color: 'bg-primary-50 text-primary-700 border-primary-200',
       icon: (
         <svg className="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -42,7 +42,7 @@ export default function TarjetaIncidencia({
     },
     resuelto: { 
       label: 'Resuelto', 
-      color: 'bg-green-50 text-green-700 border-green-200',
+      color: 'bg-success-50 text-success-700 border-success-200',
       icon: (
         <svg className="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -105,20 +105,20 @@ const handleDescargarPDF = async () => {
   const getRolBadgeColor = () => {
     switch (user?.rol) {
       case 'superadmin': return 'bg-purple-100 text-purple-700 border-purple-200';
-      case 'admin': return 'bg-red-100 text-red-700 border-red-200';
-      case 'tecnico': return 'bg-blue-100 text-blue-700 border-blue-200';
-      case 'cliente': return 'bg-green-100 text-green-700 border-green-200';
-      default: return 'bg-gray-100 text-gray-700 border-gray-200';
+      case 'admin': return 'bg-error-100 text-error-700 border-error-200';
+      case 'tecnico': return 'bg-primary-100 text-primary-700 border-primary-200';
+      case 'cliente': return 'bg-success-100 text-success-700 border-success-200';
+      default: return 'bg-secondary-100 text-secondary-700 border-secondary-200';
     }
   };
 
   const getPrioridadColor = () => {
     switch (incidencia.prioridad) {
-      case 'critica': return 'bg-red-100 text-red-700 border-red-200';
+      case 'critica': return 'bg-error-100 text-error-700 border-error-200';
       case 'alta': return 'bg-orange-100 text-orange-700 border-orange-200';
-      case 'media': return 'bg-yellow-100 text-yellow-700 border-yellow-200';
-      case 'baja': return 'bg-green-100 text-green-700 border-green-200';
-      default: return 'bg-gray-100 text-gray-700 border-gray-200';
+      case 'media': return 'bg-warning-100 text-warning-700 border-warning-200';
+      case 'baja': return 'bg-success-100 text-success-700 border-success-200';
+      default: return 'bg-secondary-100 text-secondary-700 border-secondary-200';
     }
   };
 
@@ -132,8 +132,8 @@ const handleDescargarPDF = async () => {
   };
 
   return (
-    <div className={`bg-white rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-6 transition-all duration-300 ${
-      actualizando ? 'opacity-50 pointer-events-none' : 'hover:shadow-md hover:border-gray-200'
+    <div className={`bg-white rounded-xl sm:rounded-2xl shadow-sm border border-secondary-100 p-4 sm:p-6 transition-all duration-300 ${
+      actualizando ? 'opacity-50 pointer-events-none' : 'hover:shadow-md hover:border-secondary-200'
     }`}>
       {/* Header con información de estado y acciones - RESPONSIVE */}
       <div className="flex justify-between items-start mb-3 sm:mb-4">
@@ -156,7 +156,7 @@ const handleDescargarPDF = async () => {
             </span>
           )}
           
-          <span className="text-xs text-gray-500 font-mono bg-gray-50 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded hidden sm:block">
+          <span className="text-xs text-secondary-500 font-mono bg-secondary-50 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded hidden sm:block">
             #{incidencia.id}
           </span>
         </div>
@@ -168,7 +168,7 @@ const handleDescargarPDF = async () => {
               <button
                 onClick={handleDescargarPDF}
                 disabled={descargandoPDF || actualizando}
-                className="p-1.5 sm:p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all duration-200 group/btn"
+                className="p-1.5 sm:p-2 text-secondary-400 hover:text-error-600 hover:bg-error-50 rounded-lg transition-all duration-200 group/btn"
                 title="Descargar reporte PDF"
               >
                 {descargandoPDF ? (
@@ -188,7 +188,7 @@ const handleDescargarPDF = async () => {
             {incidencia.estado !== 'resuelto' && onCompletar && (
               <button
                 onClick={() => onCompletar(incidencia)}
-                className="p-1.5 sm:p-2 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-200 group/btn"
+                className="p-1.5 sm:p-2 text-secondary-400 hover:text-success-600 hover:bg-success-50 rounded-lg transition-all duration-200 group/btn"
                 title="Completar incidencia"
                 disabled={actualizando}
               >
@@ -200,7 +200,7 @@ const handleDescargarPDF = async () => {
             
             <button
               onClick={() => onEditar(incidencia)}
-              className="p-1.5 sm:p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all duration-200 group/btn"
+              className="p-1.5 sm:p-2 text-secondary-400 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-all duration-200 group/btn"
               title="Editar incidencia"
               disabled={actualizando}
             >
@@ -214,16 +214,16 @@ const handleDescargarPDF = async () => {
 
       {/* Contenido principal - RESPONSIVE */}
       <div className="mb-3 sm:mb-4">
-        <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-1 sm:mb-2 line-clamp-2 leading-tight">
+        <h3 className="text-base sm:text-lg font-semibold text-secondary-900 mb-1 sm:mb-2 line-clamp-2 leading-tight">
           {incidencia.titulo}
         </h3>
-        <p className="text-gray-600 text-xs sm:text-sm leading-relaxed line-clamp-2 sm:line-clamp-3">
+        <p className="text-secondary-600 text-xs sm:text-sm leading-relaxed line-clamp-2 sm:line-clamp-3">
           {incidencia.descripcion}
         </p>
       </div>
 
       {/* Información de la planta y fechas - RESPONSIVE */}
-      <div className="flex flex-col xs:flex-row xs:items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-500 mb-3 sm:mb-4">
+      <div className="flex flex-col xs:flex-row xs:items-center gap-2 sm:gap-4 text-xs sm:text-sm text-secondary-500 mb-3 sm:mb-4">
         <div className="flex items-center gap-1.5">
           <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
@@ -240,7 +240,7 @@ const handleDescargarPDF = async () => {
 
         {incidencia.fechaResolucion && (
           <div className="flex items-center gap-1.5">
-            <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-success-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
             <span className="truncate">{formatFecha(incidencia.fechaResolucion)}</span>
@@ -250,7 +250,7 @@ const handleDescargarPDF = async () => {
 
       {/* Información adicional si está disponible */}
       {(incidencia.reportadoPor || incidencia.resueltoPor) && (
-        <div className="flex flex-wrap gap-2 sm:gap-3 text-xs text-gray-500 mb-3 sm:mb-4">
+        <div className="flex flex-wrap gap-2 sm:gap-3 text-xs text-secondary-500 mb-3 sm:mb-4">
           {incidencia.reportadoPor && (
             <div className="flex items-center gap-1.5">
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -261,7 +261,7 @@ const handleDescargarPDF = async () => {
           )}
           {incidencia.resueltoPor && (
             <div className="flex items-center gap-1.5">
-              <svg className="w-3.5 h-3.5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-3.5 h-3.5 text-success-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
               </svg>
               <span>Resuelto por: {incidencia.resueltoPor}</span>
@@ -271,19 +271,19 @@ const handleDescargarPDF = async () => {
       )}
 
       {/* Footer con información de usuario y controles - RESPONSIVE */}
-      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 sm:gap-4 pt-3 sm:pt-4 border-t border-gray-100">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 sm:gap-4 pt-3 sm:pt-4 border-t border-secondary-100">
         {/* Información del usuario */}
         <div className="flex items-center gap-2 sm:gap-3">
           {user && (
             <div className="flex items-center gap-1.5 sm:gap-2">
-              <div className="w-5 h-5 sm:w-6 sm:h-6 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
+              <div className="w-5 h-5 sm:w-6 sm:h-6 bg-gradient-to-br from-primary-500 to-primary-600 rounded-full flex items-center justify-center flex-shrink-0">
                 <span className="text-white text-xs font-semibold">
                   {user.nombre?.charAt(0)?.toUpperCase() || 'U'}
                 </span>
               </div>
               <div className="text-xs min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-gray-600 truncate max-w-[80px] sm:max-w-none">{user.nombre}</span>
+                  <span className="text-secondary-600 truncate max-w-[80px] sm:max-w-none">{user.nombre}</span>
                   <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getRolBadgeColor()} flex-shrink-0 hidden xs:inline-block`}>
                     {user.rol || 'sin rol'}
                   </span>
@@ -296,21 +296,21 @@ const handleDescargarPDF = async () => {
         {/* Selector de estado o mensaje de permisos - RESPONSIVE */}
         {puedeEditar ? (
           <div className="flex items-center gap-2 sm:gap-3 justify-between sm:justify-end">
-            <div className="flex items-center gap-1.5 sm:gap-2 bg-blue-50 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border border-blue-200 flex-1 sm:flex-none">
-              <span className="text-xs text-blue-700 font-medium whitespace-nowrap hidden xs:inline">Cambiar estado:</span>
-              <span className="text-xs text-blue-700 font-medium whitespace-nowrap xs:hidden">Estado:</span>
+            <div className="flex items-center gap-1.5 sm:gap-2 bg-primary-50 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border border-primary-200 flex-1 sm:flex-none">
+              <span className="text-xs text-primary-700 font-medium whitespace-nowrap hidden xs:inline">Cambiar estado:</span>
+              <span className="text-xs text-primary-700 font-medium whitespace-nowrap xs:hidden">Estado:</span>
               <div className="relative min-w-[100px] sm:min-w-[120px]">
                 <select
                   value={incidencia.estado}
                   onChange={(e) => handleCambioEstado(e.target.value)}
                   disabled={cambiandoEstado || actualizando}
-                  className="text-xs sm:text-sm border border-blue-300 rounded sm:rounded-lg px-2 sm:px-3 py-1 disabled:opacity-50 focus:outline-none focus:ring-1 sm:focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white appearance-none pr-6 sm:pr-8 w-full"
+                  className="text-xs sm:text-sm border border-primary-300 rounded sm:rounded-lg px-2 sm:px-3 py-1 disabled:opacity-50 focus:outline-none focus:ring-1 sm:focus:ring-2 focus:ring-primary-500 focus:border-primary-500 bg-white appearance-none pr-6 sm:pr-8 w-full"
                 >
                   <option value="pendiente">Pendiente</option>
                   <option value="en_progreso">En Progreso</option>
                   <option value="resuelto">Resuelto</option>
                 </select>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1 sm:px-2 text-blue-600">
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1 sm:px-2 text-primary-600">
                   <svg className="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                   </svg>
@@ -318,12 +318,12 @@ const handleDescargarPDF = async () => {
               </div>
             </div>
             {cambiandoEstado && (
-              <div className="w-3 h-3 sm:w-4 sm:h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin flex-shrink-0"></div>
+              <div className="w-3 h-3 sm:w-4 sm:h-4 border-2 border-primary-600 border-t-transparent rounded-full animate-spin flex-shrink-0"></div>
             )}
           </div>
         ) : (
-          <div className="bg-gray-50 border border-gray-200 rounded-lg sm:rounded-xl px-2 sm:px-3 py-1.5 sm:py-2">
-            <span className="text-xs text-gray-600 flex items-center gap-1.5">
+          <div className="bg-secondary-50 border border-secondary-200 rounded-lg sm:rounded-xl px-2 sm:px-3 py-1.5 sm:py-2">
+            <span className="text-xs text-secondary-600 flex items-center gap-1.5">
               <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
               </svg>
