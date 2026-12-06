@@ -7,6 +7,7 @@ import {
   esSuperAdmin, 
   puedeGestionarPlantas, 
   puedeAdministrar,
+  puedeVerCotizaciones,
   obtenerNombreRol 
 } from '../../utils/roles';
 
@@ -59,6 +60,7 @@ export default function Sidebar({ isCollapsed, onToggleCollapse, className = '' 
     esSuperAdmin: esSuperAdmin(user),
     puedeGestionarPlantas: puedeGestionarPlantas(user),
     puedeAdministrar: puedeAdministrar(user),
+    puedeVerCotizaciones: puedeVerCotizaciones(user),
     nombreRol: obtenerNombreRol(user?.rol)
   }), [user]);
 
@@ -119,6 +121,17 @@ export default function Sidebar({ isCollapsed, onToggleCollapse, className = '' 
       ),
       // ✅ Solo quienes pueden gestionar plantas
       visible: permisos.puedeGestionarPlantas
+    },
+    { 
+      name: 'Cotizaciones', 
+      href: '/cotizaciones', 
+      icon: (
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+        </svg>
+      ),
+      // Admin/superadmin cotizan; el cliente ve y aprueba las suyas
+      visible: permisos.puedeVerCotizaciones
     },
     // ✅ NUEVO: Opción de Administración para Superadmin/Admin
     ...(permisos.puedeAdministrar ? [{

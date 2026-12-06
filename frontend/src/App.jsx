@@ -17,6 +17,8 @@ import Reportes from './pages/Reportes';
 import LandingPage from './pages/LandingPage'; 
 import ProfilePage from './pages/Profile'; 
 import Administracion from './pages/Administracion';
+import Cotizaciones from './pages/Cotizaciones';
+import CotizacionPublica from './pages/CotizacionPublica';
 
 function App() {
   const { 
@@ -92,6 +94,8 @@ function App() {
         <Route path="/olvide-contrasena" element={!isAuthenticated ? <ForgotPassword /> : <Navigate to="/dashboard" replace />} />
         {/* Link del email de restablecimiento: accesible aunque haya sesión abierta */}
         <Route path="/restablecer-contrasena/:token" element={<ResetPassword />} />
+        {/* Link del correo de cotización: el cliente aprueba sin iniciar sesión */}
+        <Route path="/cotizacion/:token" element={<CotizacionPublica />} />
         
         {/* ✅ RUTAS PROTEGIDAS CON LAYOUT (SIDEBAR) - ESTRUCTURA CORREGIDA */}
         <Route element={
@@ -132,6 +136,12 @@ function App() {
             </ProtectedRoute>
           } />
           
+          <Route path="/cotizaciones" element={
+            <ProtectedRoute roles={['superadmin', 'admin', 'cliente']}>
+              <Cotizaciones />
+            </ProtectedRoute>
+          } />
+
           <Route path="/perfil" element={
             <ProtectedRoute roles={['superadmin', 'admin', 'tecnico', 'cliente']}>
               <ProfilePage />
