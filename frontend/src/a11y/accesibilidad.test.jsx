@@ -38,11 +38,15 @@ const PANTALLAS = {
   'Mantenimiento': () => import('../pages/Mantenimiento'),
   'Reportes': () => import('../pages/Reportes'),
   'Administración': () => import('../pages/Administracion'),
+  'Cotizaciones': () => import('../pages/Cotizaciones'),
+  'Recuperar contraseña': () => import('../pages/ForgotPassword'),
+  'Restablecer contraseña': () => import('../pages/ResetPassword'),
   'Layout (menú y encabezado)': () => import('../components/layout/Layout'),
   'Modal de incidencia': () => import('../components/incidencias/ModalIncidencia'),
   'Modal de infraestructura': () => import('../components/plantas/ModalPlanta'),
   'Modal de reporte': () => import('../components/reportes/ModalReporte'),
   'Modal de mantenimiento': () => import('../components/mantenimiento/ModalMantenimiento'),
+  'Modal de cotización': () => import('../components/cotizaciones/ModalCotizacion'),
 };
 
 const OPCIONES_AXE = {

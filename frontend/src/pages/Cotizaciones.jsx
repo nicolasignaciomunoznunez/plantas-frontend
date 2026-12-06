@@ -72,9 +72,10 @@ export default function Cotizaciones() {
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
           placeholder="Buscar por número, título, cliente o planta"
+          aria-label="Buscar cotizaciones"
           className="flex-1 px-3 py-2 border border-secondary-300 rounded-lg text-sm bg-white"
         />
-        <select value={filtroEstado} onChange={(e) => setFiltroEstado(e.target.value)} className="px-3 py-2 border border-secondary-300 rounded-lg text-sm bg-white">
+        <select aria-label="Filtrar por estado" value={filtroEstado} onChange={(e) => setFiltroEstado(e.target.value)} className="px-3 py-2 border border-secondary-300 rounded-lg text-sm bg-white">
           <option value="">Todos los estados</option>
           {Object.entries(ESTADOS)
             .filter(([estado]) => puedeCotizar || estado !== 'borrador')

@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { useCotizacionesStore } from '../../stores/cotizacionesStore';
 import EstadoCotizacion from './EstadoCotizacion';
 import TablaItems from './TablaItems';
+import { useDialogo } from '../../hooks/useDialogo';
 import { formatearFecha } from './formato';
 
 const botonBase = 'px-4 py-2 rounded-lg font-semibold text-sm disabled:opacity-50';
@@ -14,6 +15,8 @@ export default function DetalleCotizacion({ cotizacion, puedeCotizar, onCerrar, 
   const [ocupado, setOcupado] = useState(false);
   const [rechazando, setRechazando] = useState(false);
   const [motivo, setMotivo] = useState('');
+  // Foco atrapado, Escape para cerrar y foco devuelto al cerrar
+  const dialogo = useDialogo(Boolean(cotizacion), onCerrar);
 
   if (!cotizacion) return null;
   const { estado } = cotizacion;
@@ -53,11 +56,11 @@ export default function DetalleCotizacion({ cotizacion, puedeCotizar, onCerrar, 
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 p-4 overflow-y-auto" onMouseDown={(e) => e.target === e.currentTarget && onCerrar()}>
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-3xl my-8">
+      <div {...dialogo.props} className="bg-white rounded-2xl shadow-xl w-full max-w-3xl my-8">
         <div className="flex items-start justify-between px-6 py-4 border-b border-secondary-200">
           <div>
             <p className="text-sm text-secondary-500">{cotizacion.numero}</p>
-            <h2 className="text-xl font-bold text-secondary-900 font-heading">{cotizacion.titulo}</h2>
+            <h2 id={dialogo.tituloId} className="text-xl font-bold text-secondary-900 font-heading">{cotizacion.titulo}</h2>
           </div>
           <div className="flex items-center gap-3">
             <EstadoCotizacion estado={estado} />
@@ -107,8 +110,8 @@ export default function DetalleCotizacion({ cotizacion, puedeCotizar, onCerrar, 
 
           {rechazando && (
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-secondary-700">Motivo del rechazo (opcional)</label>
-              <textarea value={motivo} onChange={(e) => setMotivo(e.target.value)} rows={2} maxLength={2000} className="block w-full px-3 py-2 border border-secondary-300 rounded-lg text-sm" />
+              <label htmlFor="cotizacion-motivo-rechazo" className="block text-sm font-medium text-secondary-700">Motivo del rechazo (opcional)</label>
+              <textarea id="cotizacion-motivo-rechazo" value={motivo} onChange={(e) => setMotivo(e.target.value)} rows={2} maxLength={2000} className="block w-full px-3 py-2 border border-secondary-300 rounded-lg text-sm" />
               <div className="flex gap-2 justify-end">
                 <button type="button" onClick={() => setRechazando(false)} className={`${botonBase} border border-secondary-300 text-secondary-700`}>Cancelar</button>
                 <button type="button" onClick={rechazar} disabled={ocupado} className={`${botonBase} bg-error-600 text-white hover:bg-error-500`}>Confirmar rechazo</button>
