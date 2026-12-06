@@ -8,6 +8,47 @@ export const ESTADOS_INCIDENCIA = {
   resuelto: { label: 'Resuelto', color: 'text-success-600 bg-success-50 border-success-200' }
 };
 
+/**
+ * Mensaje de confirmación tras guardar una incidencia.
+ * `accion`: 'crear' | 'editar' | 'completar'. `aviso` es un texto opcional (p. ej. fotos sin subir).
+ */
+export function confirmacionIncidencia({ accion, incidencia, formData, aviso = null, incidenciaId }) {
+  if (accion === 'completar') {
+    return {
+      titulo: 'Incidencia resuelta',
+      detalle: `"${incidencia.titulo}" quedó marcada como resuelta.`,
+      aviso,
+      resuelta: true,
+      incidenciaId: incidencia.id
+    };
+  }
+
+  if (accion === 'editar') {
+    const resuelta = formData.estado === 'resuelto' && incidencia.estado !== 'resuelto';
+    const etiqueta = ESTADOS_INCIDENCIA[formData.estado]?.label || formData.estado;
+    return {
+      titulo: resuelta ? 'Incidencia resuelta' : 'Incidencia actualizada',
+      detalle: formData.estado !== incidencia.estado
+        ? `"${formData.titulo}" ahora está en estado ${etiqueta}.`
+        : `Los cambios de "${formData.titulo}" se guardaron.`,
+      resuelta,
+      incidenciaId: incidencia.id
+    };
+  }
+
+  return {
+    titulo: 'Incidencia reportada',
+    detalle: `"${formData.titulo}" se registró correctamente.`,
+    aviso,
+    resuelta: false,
+    incidenciaId
+  };
+}
+
+/** Texto para avisar un cambio de estado desde la lista. */
+const ETIQUETAS_CAMBIO_ESTADO = { pendiente: 'Pendiente', en_progreso: 'En progreso', resuelto: 'Resuelto' };
+export const mensajeCambioEstado = (estado) => `Estado cambiado a ${ETIQUETAS_CAMBIO_ESTADO[estado] || estado}`;
+
 export const crearFormularioIncidencia = (incidencia, plantaPreSeleccionada) => (
   incidencia
     ? {

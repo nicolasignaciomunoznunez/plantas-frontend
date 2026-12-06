@@ -5,7 +5,20 @@ import BotonEnviarAuth from './BotonEnviarAuth';
 const PUNTOS = ['Cuenta creada exitosamente', 'Revisa tu correo electrónico', 'Ingresa el código de verificación'];
 
 // Segundo paso del registro: ingresar el código enviado por email
-export default function VerificacionCuenta({ email, mensaje, error, codigo, onCambiarCodigo, onVerificar, onVolver, cargando }) {
+export default function VerificacionCuenta({
+  email,
+  mensaje,
+  error,
+  codigo,
+  onCambiarCodigo,
+  onVerificar,
+  onVolver,
+  cargando,
+  infoReenvio,
+  segundosParaReenviar,
+  reenviando,
+  onReenviar
+}) {
   const handleSubmit = (e) => {
     e.preventDefault();
     onVerificar();
@@ -60,6 +73,25 @@ export default function VerificacionCuenta({ email, mensaje, error, codigo, onCa
 
           <BotonEnviarAuth cargando={cargando} texto="Verificar Cuenta" textoCargando="Verificando..." />
         </form>
+
+        {infoReenvio && (
+          <p className="mt-4 text-sm text-secondary-600 text-center">{infoReenvio}</p>
+        )}
+        <p className="mt-4 text-center text-secondary-600">
+          ¿No recibiste el código?{' '}
+          <button
+            type="button"
+            onClick={onReenviar}
+            disabled={reenviando || segundosParaReenviar > 0 || !email}
+            className="font-medium text-primary-600 hover:text-primary-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {reenviando
+              ? 'Enviando...'
+              : segundosParaReenviar > 0
+                ? `Reenviar código (${segundosParaReenviar}s)`
+                : 'Reenviar código'}
+          </button>
+        </p>
       </TarjetaAuth>
     </LayoutAuth>
   );

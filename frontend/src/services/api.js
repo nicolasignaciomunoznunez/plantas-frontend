@@ -38,6 +38,9 @@ const RUTAS_AUTH_SIN_REDIRECCION = [
   '/auth/olvide-contraseña',
   '/auth/restablecer-contraseña',
   '/auth/cerrar-sesion',
+  '/auth/reenviar-codigo',
+  // Página pública de cotización: el cliente no tiene sesión; un 401 ahí no debe llevarlo al login
+  '/cotizaciones/publica/',
 ];
 
 let redirigiendoALogin = false;

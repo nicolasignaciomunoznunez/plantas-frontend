@@ -1,23 +1,24 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useIncidenciasStore } from '../stores/incidenciasStore';
-import { crearFormularioIncidencia, validarIncidencia } from '../domain/incidencias';
+import { crearFormularioIncidencia, validarIncidencia, confirmacionIncidencia } from '../domain/incidencias';
 import { esFormularioValido } from '../domain/trabajos';
 
 /**
  * Estado y acciones del formulario de incidencias (crear, editar y completar).
  * No depende del DOM: la vista decide cómo mostrar campos y confirmaciones.
  *
- * - `onGuardada()`: después de guardar con éxito (antes de cerrar).
- * - `onCompletada(incidenciaId)`: cuando se completa una incidencia con éxito,
- *   por ejemplo para ofrecer descargar el PDF.
+ * Tras guardar, `exito` contiene la confirmación ({ titulo, detalle, aviso, resuelta, incidenciaId })
+ * y el formulario se cierra solo a los 2,5 s (5 s si hay un aviso).
+ * - `onGuardada(titulo)`: después de guardar con éxito, para que la página recargue la lista.
  * - `onCerrar()`: al cerrar el formulario.
  */
-export function useFormularioIncidencia({ incidencia, plantaPreSeleccionada, modoCompletar, onGuardada, onCompletada, onCerrar }) {
+export function useFormularioIncidencia({ incidencia, plantaPreSeleccionada, modoCompletar, onGuardada, onCerrar }) {
   const {
     crearIncidencia,
     actualizarIncidencia,
     completarIncidencia,
     subirFotosIncidencia,
+    generarReportePDF,
     loading
   } = useIncidenciasStore();
 
@@ -27,6 +28,12 @@ export function useFormularioIncidencia({ incidencia, plantaPreSeleccionada, mod
   const [fotosDespues, setFotosDespues] = useState([]);
   const [materiales, setMateriales] = useState([]);
   const [resumenTrabajo, setResumenTrabajo] = useState('');
+  const [exito, setExito] = useState(null);
+  const [descargandoPDF, setDescargandoPDF] = useState(false);
+  const temporizadorCierre = useRef(null);
+
+  // Si el formulario se desmonta, no dejar el cierre automático pendiente
+  useEffect(() => () => clearTimeout(temporizadorCierre.current), []);
 
   // Cargar datos de la incidencia existente (o limpiar para una nueva)
   useEffect(() => {
@@ -55,6 +62,8 @@ export function useFormularioIncidencia({ incidencia, plantaPreSeleccionada, mod
   };
 
   const cerrar = () => {
+    clearTimeout(temporizadorCierre.current);
+    setExito(null);
     setFotosAntes([]);
     setFotosDespues([]);
     setMateriales([]);
@@ -63,20 +72,29 @@ export function useFormularioIncidencia({ incidencia, plantaPreSeleccionada, mod
     onCerrar?.();
   };
 
+  // Las fotos se suben después de guardar: si fallan, la incidencia ya quedó guardada,
+  // así que se avisa sin impedir la confirmación.
+  const subirFotosSinBloquear = async (id, fotos, tipo) => {
+    if (fotos.length === 0 || !id) return null;
+    try {
+      await subirFotosIncidencia(id, fotos, tipo);
+      return null;
+    } catch (error) {
+      console.error('❌ Error al subir fotos:', error);
+      return 'No se pudieron subir las fotos. Puedes intentarlo de nuevo más tarde.';
+    }
+  };
+
   const guardar = async () => {
     if (!validar()) return;
 
     try {
+      let confirmacion;
+
       if (modoCompletar && incidencia) {
-        const resultado = await completarIncidencia(incidencia.id, { resumenTrabajo, materiales });
-
-        if (fotosDespues.length > 0) {
-          await subirFotosIncidencia(incidencia.id, fotosDespues, 'despues');
-        }
-
-        if (resultado.success) {
-          onCompletada?.(incidencia.id);
-        }
+        await completarIncidencia(incidencia.id, { resumenTrabajo, materiales });
+        const aviso = await subirFotosSinBloquear(incidencia.id, fotosDespues, 'despues');
+        confirmacion = confirmacionIncidencia({ accion: 'completar', incidencia, aviso });
       } else if (incidencia) {
         await actualizarIncidencia(incidencia.id, {
           titulo: formData.titulo,
@@ -84,19 +102,35 @@ export function useFormularioIncidencia({ incidencia, plantaPreSeleccionada, mod
           plantId: formData.plantId,
           estado: formData.estado
         });
+        confirmacion = confirmacionIncidencia({ accion: 'editar', incidencia, formData });
       } else {
         const resultado = await crearIncidencia(formData);
-
-        if (fotosAntes.length > 0 && resultado?.incidencia?.id) {
-          await subirFotosIncidencia(resultado.incidencia.id, fotosAntes, 'antes');
-        }
+        const id = resultado?.incidencia?.id;
+        const aviso = await subirFotosSinBloquear(id, fotosAntes, 'antes');
+        confirmacion = confirmacionIncidencia({ accion: 'crear', formData, aviso, incidenciaId: id });
       }
 
-      onGuardada?.();
-      cerrar();
+      setExito(confirmacion);
+      onGuardada?.(confirmacion.titulo);
+      clearTimeout(temporizadorCierre.current);
+      temporizadorCierre.current = setTimeout(cerrar, confirmacion.aviso ? 5000 : 2500);
     } catch (error) {
       console.error('❌ Error al guardar incidencia:', error);
       setErrors({ submit: error.response?.data?.message || error.message });
+    }
+  };
+
+  const descargarPDF = async () => {
+    if (!exito?.incidenciaId) return;
+    clearTimeout(temporizadorCierre.current); // no cerrar mientras descarga
+    setDescargandoPDF(true);
+    try {
+      await generarReportePDF(exito.incidenciaId);
+    } catch (error) {
+      console.error('❌ Error al descargar PDF:', error);
+    } finally {
+      setDescargandoPDF(false);
+      cerrar();
     }
   };
 
@@ -113,6 +147,9 @@ export function useFormularioIncidencia({ incidencia, plantaPreSeleccionada, mod
     setFotosAntes,
     setFotosDespues,
     guardar,
-    cerrar
+    cerrar,
+    exito,
+    descargandoPDF,
+    descargarPDF
   };
 }
