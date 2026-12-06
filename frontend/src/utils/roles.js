@@ -111,3 +111,16 @@ export const obtenerRolesAsignables = (usuarioActual) => {
   }
   return [];
 };
+
+// ==================== COTIZACIONES ====================
+
+/**
+ * Crea, edita y envía cotizaciones (Superadmin o Admin)
+ */
+export const puedeCotizar = (usuario) => puedeAdministrar(usuario);
+
+/**
+ * Ve la sección de cotizaciones: quien cotiza y los clientes (solo las suyas)
+ */
+export const puedeVerCotizaciones = (usuario) =>
+  puedeCotizar(usuario) || usuario?.rol === ROLES.CLIENTE;
