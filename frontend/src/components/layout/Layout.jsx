@@ -24,7 +24,7 @@ export default function Layout() {
       zIndex: 'z-40'
     },
     main: {
-      padding: 'p-4 sm:p-6',
+      padding: 'px-3 py-4 sm:p-6 pb-[max(1rem,env(safe-area-inset-bottom))]',
       maxWidth: 'max-w-full'
     },
     transitions: {
@@ -100,7 +100,7 @@ export default function Layout() {
             layoutConfig.main.padding,
             layoutConfig.main.maxWidth
           )}>
-            <Suspense fallback={<div className="min-h-[50vh] flex items-center justify-center"><div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div></div>}><Outlet /></Suspense>
+            <Suspense fallback={<div className="min-h-[50vh] flex items-center justify-center"><div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary-600"></div></div>}><Outlet /></Suspense>
           </div>
         </main>
       </div>

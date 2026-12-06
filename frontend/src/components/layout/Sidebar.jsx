@@ -232,7 +232,7 @@ export default function Sidebar({ isCollapsed, onToggleCollapse, className = '' 
               <div className={clsx(
                 "w-8 h-8 rounded-xl flex items-center justify-center shadow-soft flex-shrink-0",
                 permisos.esSuperAdmin 
-                  ? "bg-gradient-to-br from-purple-600 to-purple-700" 
+                  ? "bg-gradient-to-br from-primary-600 to-primary-800" 
                   : "bg-gradient-to-br from-primary-600 to-primary-700"
               )}>
                 <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -270,7 +270,7 @@ export default function Sidebar({ isCollapsed, onToggleCollapse, className = '' 
               {/* Botón colapsar (solo desktop) */}
               <button
                 onClick={handleToggleCollapse}
-                className="hidden lg:flex p-2 text-secondary-400 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition-all duration-200"
+                className="hidden lg:flex p-2 text-secondary-500 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition-all duration-200"
                 aria-label={isCollapsed ? "Expandir sidebar" : "Colapsar sidebar"}
               >
                 <svg 
@@ -304,7 +304,7 @@ export default function Sidebar({ isCollapsed, onToggleCollapse, className = '' 
                         ? 'bg-gradient-to-r from-primary-50 to-primary-100 text-primary-700 border border-primary-200 shadow-sm' 
                         : 'text-secondary-600',
                       (isCollapsed && !isMobileOpen) ? 'px-3 py-3 justify-center' : 'px-4 py-3',
-                      item.highlight && "border-l-4 border-l-purple-500"
+                      item.highlight && "border-l-4 border-l-primary-500"
                     )
                   }
                 >
@@ -322,7 +322,7 @@ export default function Sidebar({ isCollapsed, onToggleCollapse, className = '' 
                       <span className="font-medium text-sm whitespace-nowrap truncate">
                         {item.name}
                         {item.highlight && (
-                          <span className="ml-2 px-1.5 py-0.5 bg-purple-100 text-purple-700 text-xs rounded-full">
+                          <span className="ml-2 px-1.5 py-0.5 bg-primary-100 text-primary-700 text-xs rounded-full">
                             Super
                           </span>
                         )}
@@ -362,7 +362,7 @@ export default function Sidebar({ isCollapsed, onToggleCollapse, className = '' 
                   <div className="flex items-center gap-2 mb-1">
                     <div className={clsx(
                       "w-2 h-2 rounded-full animate-pulse flex-shrink-0",
-                      permisos.esSuperAdmin ? "bg-purple-500" : "bg-success-500"
+                      permisos.esSuperAdmin ? "bg-primary-500" : "bg-success-500"
                     )}></div>
                     <span className="truncate font-medium">
                       {permisos.esSuperAdmin ? 'Sistema Super Admin' : 
@@ -373,7 +373,7 @@ export default function Sidebar({ isCollapsed, onToggleCollapse, className = '' 
                     <div className="truncate text-secondary-600">
                       {permisos.esSuperAdmin ? 'Super Admin' : user.nombre}
                       {user?.rol && (
-                        <span className="text-secondary-400 ml-1">
+                        <span className="text-secondary-500 ml-1">
                           • {permisos.nombreRol}
                         </span>
                       )}
@@ -385,7 +385,7 @@ export default function Sidebar({ isCollapsed, onToggleCollapse, className = '' 
               {(isCollapsed && !isMobileOpen) && (
                 <div className={clsx(
                   "w-2 h-2 rounded-full animate-pulse",
-                  permisos.esSuperAdmin ? "bg-purple-500" : "bg-success-500"
+                  permisos.esSuperAdmin ? "bg-primary-500" : "bg-success-500"
                 )}></div>
               )}
             </div>

@@ -61,13 +61,13 @@ export default function DetalleCotizacion({ cotizacion, puedeCotizar, onCerrar, 
           </div>
           <div className="flex items-center gap-3">
             <EstadoCotizacion estado={estado} />
-            <button type="button" onClick={onCerrar} className="text-secondary-400 hover:text-secondary-600 text-2xl leading-none" aria-label="Cerrar">×</button>
+            <button type="button" onClick={onCerrar} className="text-secondary-500 hover:text-secondary-600 text-2xl leading-none" aria-label="Cerrar">×</button>
           </div>
         </div>
 
         <div className="px-6 py-5 space-y-5">
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
-            <div><dt className="text-secondary-500 inline">Cliente: </dt><dd className="inline font-medium">{cotizacion.clienteNombre}{!cotizacion.clienteId && <span className="text-secondary-400"> (sin cuenta)</span>}</dd></div>
+            <div><dt className="text-secondary-500 inline">Cliente: </dt><dd className="inline font-medium">{cotizacion.clienteNombre}{!cotizacion.clienteId && <span className="text-secondary-500"> (sin cuenta)</span>}</dd></div>
             <div><dt className="text-secondary-500 inline">Email: </dt><dd className="inline">{cotizacion.clienteEmail}</dd></div>
             <div><dt className="text-secondary-500 inline">Planta / sitio: </dt><dd className="inline">{cotizacion.plantaNombre}</dd></div>
             <div>

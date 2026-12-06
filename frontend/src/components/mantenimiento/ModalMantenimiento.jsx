@@ -37,27 +37,27 @@ const eliminarFoto = (index) => {
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <label className="block text-sm font-medium text-gray-700">
+        <label className="block text-sm font-medium text-secondary-700">
           Fotos {tipo === 'antes' ? 'antes' : 'después'} del mantenimiento
         </label>
-        <span className="text-xs text-gray-500">
+        <span className="text-xs text-secondary-500">
           {fotos.length} / 10 fotos
         </span>
       </div>
 
       {/* Área de subida */}
       <div
-        className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center cursor-pointer transition-all duration-200 hover:border-blue-400 hover:bg-blue-50 bg-gray-50"
+        className="border-2 border-dashed border-secondary-300 rounded-lg p-6 text-center cursor-pointer transition-all duration-200 hover:border-primary-400 hover:bg-primary-50 bg-secondary-50"
         onClick={() => fileInputRef.current?.click()}
       >
-        <svg className="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+        <svg className="mx-auto h-12 w-12 text-secondary-500" stroke="currentColor" fill="none" viewBox="0 0 48 48">
           <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         <div className="mt-2">
-          <p className="text-sm font-medium text-gray-900">
+          <p className="text-sm font-medium text-secondary-900">
             Haz clic para subir fotos
           </p>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-secondary-500">
             PNG, JPG, WEBP hasta 10MB cada una
           </p>
         </div>
@@ -79,16 +79,16 @@ const eliminarFoto = (index) => {
               <img
                 src={foto.preview}
                 alt={`Preview ${index + 1}`}
-                className="w-full h-24 object-cover rounded-lg border border-gray-200"
+                className="w-full h-24 object-cover rounded-lg border border-secondary-200"
               />
               <button
                 type="button"
                 onClick={() => eliminarFoto(index)}
-                className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                className="absolute -top-2 -right-2 bg-error-500 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200"
               >
                 ×
               </button>
-              <div className="text-xs text-gray-500 truncate mt-1">
+              <div className="text-xs text-secondary-500 truncate mt-1">
                 {foto.nombre}
               </div>
             </div>
@@ -133,36 +133,36 @@ const FormularioMateriales = ({ onMaterialesChange, materialesIniciales = [] }) 
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <label className="block text-sm font-medium text-gray-700">
+        <label className="block text-sm font-medium text-secondary-700">
           Materiales utilizados
         </label>
         <button
           type="button"
           onClick={agregarMaterial}
-          className="px-3 py-1 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 transition-colors"
+          className="px-3 py-1 bg-primary-600 text-white text-sm rounded-lg hover:bg-primary-700 transition-colors"
         >
           + Agregar
         </button>
       </div>
 
       {materiales.length === 0 ? (
-        <div className="text-center py-6 bg-gray-50 rounded-lg border border-dashed border-gray-300">
-          <svg className="mx-auto h-8 w-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="text-center py-6 bg-secondary-50 rounded-lg border border-dashed border-secondary-300">
+          <svg className="mx-auto h-8 w-8 text-secondary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
           </svg>
-          <p className="mt-2 text-sm text-gray-500">No hay materiales agregados</p>
+          <p className="mt-2 text-sm text-secondary-500">No hay materiales agregados</p>
         </div>
       ) : (
         <div className="space-y-3">
           {materiales.map((material, index) => (
-            <div key={index} className="flex items-center gap-3 p-3 bg-white border border-gray-200 rounded-lg">
+            <div key={index} className="flex items-center gap-3 p-3 bg-white border border-secondary-200 rounded-lg">
               <div className="flex-1 grid grid-cols-1 sm:grid-cols-4 gap-2">
                 <input
                   type="text"
                   placeholder="Nombre del material"
                   value={material.material_nombre}
                   onChange={(e) => actualizarMaterial(index, 'material_nombre', e.target.value)}
-                  className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="px-3 py-2 border border-secondary-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
                 />
                 <div className="flex gap-2">
                   <input
@@ -170,12 +170,12 @@ const FormularioMateriales = ({ onMaterialesChange, materialesIniciales = [] }) 
                     placeholder="Cantidad"
                     value={material.cantidad}
                     onChange={(e) => actualizarMaterial(index, 'cantidad', parseFloat(e.target.value) || 0)}
-                    className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-20"
+                    className="px-3 py-2 border border-secondary-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 w-20"
                   />
                   <select
                     value={material.unidad}
                     onChange={(e) => actualizarMaterial(index, 'unidad', e.target.value)}
-                    className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="px-3 py-2 border border-secondary-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
                   >
                     <option value="unidad">Unidad</option>
                     <option value="metro">Metro</option>
@@ -189,7 +189,7 @@ const FormularioMateriales = ({ onMaterialesChange, materialesIniciales = [] }) 
                   placeholder="Costo unitario"
                   value={material.costo}
                   onChange={(e) => actualizarMaterial(index, 'costo', parseFloat(e.target.value) || 0)}
-                  className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="px-3 py-2 border border-secondary-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
                 />
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium">
@@ -198,7 +198,7 @@ const FormularioMateriales = ({ onMaterialesChange, materialesIniciales = [] }) 
                   <button
                     type="button"
                     onClick={() => eliminarMaterial(index)}
-                    className="text-red-600 hover:text-red-800 p-1"
+                    className="text-error-600 hover:text-error-800 p-1"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -211,9 +211,9 @@ const FormularioMateriales = ({ onMaterialesChange, materialesIniciales = [] }) 
           
           {/* Total */}
           {materiales.length > 0 && (
-            <div className="flex justify-between items-center pt-3 border-t border-gray-200">
-              <span className="text-sm font-medium text-gray-700">Total materiales:</span>
-              <span className="text-lg font-bold text-blue-600">
+            <div className="flex justify-between items-center pt-3 border-t border-secondary-200">
+              <span className="text-sm font-medium text-secondary-700">Total materiales:</span>
+              <span className="text-lg font-bold text-primary-600">
                 ${calcularTotal().toLocaleString('es-CL')}
               </span>
             </div>
@@ -501,19 +501,19 @@ const handleSubmit = async (e) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50 backdrop-blur-sm">
+    <div className="modal-backdrop">
       <div 
-        className="bg-white rounded-2xl shadow-xl w-full max-w-4xl transform transition-all duration-300 scale-100 max-h-[90vh] overflow-hidden"
+        className="modal-panel max-w-4xl overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex justify-between items-center p-6 border-b border-gray-100">
+        <div className="flex justify-between items-center p-6 border-b border-secondary-100">
           <div className="flex items-center gap-3">
             <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-              modoCompletar ? 'bg-green-100' : 'bg-blue-100'
+              modoCompletar ? 'bg-success-100' : 'bg-primary-100'
             }`}>
               <svg className={`w-5 h-5 ${
-                modoCompletar ? 'text-green-600' : 'text-blue-600'
+                modoCompletar ? 'text-success-600' : 'text-primary-600'
               }`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 {modoCompletar ? (
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -524,11 +524,11 @@ const handleSubmit = async (e) => {
               </svg>
             </div>
             <div>
-              <h2 className="text-xl font-bold text-gray-900">
+              <h2 className="text-xl font-bold text-secondary-900">
                 {modoCompletar ? 'Completar Mantenimiento' : 
                  esEdicion ? 'Editar Mantenimiento' : 'Programar Mantenimiento'}
               </h2>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-secondary-500">
                 {modoCompletar ? 'Documenta el trabajo realizado y materiales usados' : 
                  esEdicion ? 'Actualiza la información del mantenimiento' : 'Programa un nuevo mantenimiento para la infraestructura'}
               </p>
@@ -536,7 +536,7 @@ const handleSubmit = async (e) => {
           </div>
           <button
             onClick={handleClose}
-            className="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-all duration-200"
+            className="w-8 h-8 flex items-center justify-center text-secondary-500 hover:text-secondary-600 hover:bg-secondary-100 rounded-lg transition-all duration-200"
             aria-label="Cerrar modal"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -546,10 +546,10 @@ const handleSubmit = async (e) => {
         </div>
 
         {/* Formulario */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-6 overflow-y-auto max-h-[calc(90vh-200px)]">
+        <form onSubmit={handleSubmit} className="flex-1 min-h-0 p-4 sm:p-6 space-y-6 overflow-y-auto">
           {/* Error general de submit */}
           {errors.submit && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl flex items-center gap-2">
+            <div className="bg-error-50 border border-error-200 text-error-700 px-4 py-3 rounded-xl flex items-center gap-2">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
@@ -559,7 +559,7 @@ const handleSubmit = async (e) => {
 
           {/* ✅ SECCIÓN FOTOS ANTES (solo para nuevo mantenimiento o iniciar) */}
           {!modoCompletar && !esEdicion && (
-            <div className="border border-gray-200 rounded-xl p-4 bg-gray-50">
+            <div className="border border-secondary-200 rounded-xl p-4 bg-secondary-50">
               <SubidaFotos
                 tipo="antes"
                 onFotosChange={handleFotosAntesChange}
@@ -570,7 +570,7 @@ const handleSubmit = async (e) => {
 
           {/* Campo Planta */}
           <div className="space-y-2">
-            <label htmlFor="plantId" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="plantId" className="block text-sm font-medium text-secondary-700">
               Infraestructura *
             </label>
             <select
@@ -579,10 +579,10 @@ const handleSubmit = async (e) => {
               required
               value={formData.plantId}
               onChange={handleChange}
-              className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${
+              className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 ${
                 errors.plantId 
-                  ? 'border-red-300 bg-red-50' 
-                  : 'border-gray-300 hover:border-gray-400'
+                  ? 'border-error-300 bg-error-50' 
+                  : 'border-secondary-300 hover:border-secondary-400'
               }`}
             >
               <option value="">Seleccionar infraestructura...</option>
@@ -593,7 +593,7 @@ const handleSubmit = async (e) => {
               ))}
             </select>
             {errors.plantId && (
-              <p className="text-sm text-red-600 flex items-center gap-1">
+              <p className="text-sm text-error-600 flex items-center gap-1">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
@@ -604,7 +604,7 @@ const handleSubmit = async (e) => {
 
           {/* Campo Tipo */}
           <div className="space-y-2">
-            <label htmlFor="tipo" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="tipo" className="block text-sm font-medium text-secondary-700">
               Tipo de Mantenimiento *
             </label>
             <div className="flex gap-3">
@@ -614,14 +614,14 @@ const handleSubmit = async (e) => {
                 required
                 value={formData.tipo}
                 onChange={handleChange}
-                className="flex-1 px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 hover:border-gray-400"
+                className="flex-1 px-4 py-3 border border-secondary-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 hover:border-secondary-400"
               >
                 <option value="preventivo">Preventivo</option>
                 <option value="correctivo">Correctivo</option>
               </select>
               <BadgeTipo tipo={formData.tipo} />
             </div>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-secondary-500">
               {formData.tipo === 'preventivo' 
                 ? 'Mantenimiento programado para prevenir fallos' 
                 : 'Mantenimiento para corregir fallos existentes'
@@ -631,7 +631,7 @@ const handleSubmit = async (e) => {
 
           {/* Campo Fecha Programada */}
           <div className="space-y-2">
-            <label htmlFor="fechaProgramada" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="fechaProgramada" className="block text-sm font-medium text-secondary-700">
               Fecha Programada *
             </label>
             <input
@@ -642,14 +642,14 @@ const handleSubmit = async (e) => {
               value={formData.fechaProgramada}
               onChange={handleChange}
               min={new Date().toISOString().split('T')[0]}
-              className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${
+              className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 ${
                 errors.fechaProgramada 
-                  ? 'border-red-300 bg-red-50' 
-                  : 'border-gray-300 hover:border-gray-400'
+                  ? 'border-error-300 bg-error-50' 
+                  : 'border-secondary-300 hover:border-secondary-400'
               }`}
             />
             {errors.fechaProgramada && (
-              <p className="text-sm text-red-600 flex items-center gap-1">
+              <p className="text-sm text-error-600 flex items-center gap-1">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
@@ -660,7 +660,7 @@ const handleSubmit = async (e) => {
 
           {/* Campo Descripción */}
           <div className="space-y-2">
-            <label htmlFor="descripcion" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="descripcion" className="block text-sm font-medium text-secondary-700">
               Descripción del Mantenimiento *
             </label>
             <textarea
@@ -670,24 +670,24 @@ const handleSubmit = async (e) => {
               rows={4}
               value={formData.descripcion}
               onChange={handleChange}
-              className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 resize-none ${
+              className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 resize-none ${
                 errors.descripcion 
-                  ? 'border-red-300 bg-red-50' 
-                  : 'border-gray-300 hover:border-gray-400'
+                  ? 'border-error-300 bg-error-50' 
+                  : 'border-secondary-300 hover:border-secondary-400'
               }`}
               placeholder="Describe en detalle las tareas de mantenimiento a realizar, herramientas necesarias y procedimientos..."
             />
             {errors.descripcion && (
-              <p className="text-sm text-red-600 flex items-center gap-1">
+              <p className="text-sm text-error-600 flex items-center gap-1">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 {errors.descripcion}
               </p>
             )}
-            <div className="flex justify-between text-xs text-gray-500">
+            <div className="flex justify-between text-xs text-secondary-500">
               <span>Mínimo 10 caracteres</span>
-              <span className={formData.descripcion.length < 10 ? 'text-red-500' : 'text-green-500'}>
+              <span className={formData.descripcion.length < 10 ? 'text-error-500' : 'text-success-600'}>
                 {formData.descripcion.length}/10
               </span>
             </div>
@@ -698,7 +698,7 @@ const handleSubmit = async (e) => {
             <>
               {/* Resumen del Trabajo */}
               <div className="space-y-2">
-                <label htmlFor="resumenTrabajo" className="block text-sm font-medium text-gray-700">
+                <label htmlFor="resumenTrabajo" className="block text-sm font-medium text-secondary-700">
                   Resumen del Trabajo Realizado *
                 </label>
                 <textarea
@@ -708,15 +708,15 @@ const handleSubmit = async (e) => {
                   rows={4}
                   value={resumenTrabajo}
                   onChange={(e) => setResumenTrabajo(e.target.value)}
-                  className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 resize-none ${
+                  className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 resize-none ${
                     errors.resumenTrabajo 
-                      ? 'border-red-300 bg-red-50' 
-                      : 'border-gray-300 hover:border-gray-400'
+                      ? 'border-error-300 bg-error-50' 
+                      : 'border-secondary-300 hover:border-secondary-400'
                   }`}
                   placeholder="Describe detalladamente el trabajo realizado, pasos seguidos, soluciones implementadas..."
                 />
                 {errors.resumenTrabajo && (
-                  <p className="text-sm text-red-600 flex items-center gap-1">
+                  <p className="text-sm text-error-600 flex items-center gap-1">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
@@ -726,7 +726,7 @@ const handleSubmit = async (e) => {
               </div>
 
               {/* Fotos Después */}
-              <div className="border border-gray-200 rounded-xl p-4 bg-green-50">
+              <div className="border border-secondary-200 rounded-xl p-4 bg-success-50">
                 <SubidaFotos
                   tipo="despues"
                   onFotosChange={handleFotosDespuesChange}
@@ -735,7 +735,7 @@ const handleSubmit = async (e) => {
               </div>
 
               {/* Materiales Utilizados */}
-              <div className="border border-gray-200 rounded-xl p-4 bg-blue-50">
+              <div className="border border-secondary-200 rounded-xl p-4 bg-primary-50">
                 <FormularioMateriales
                   onMaterialesChange={handleMaterialesChange}
                   materialesIniciales={materiales}
@@ -747,7 +747,7 @@ const handleSubmit = async (e) => {
           {/* Campo Estado (solo para admin/tecnico) */}
           {puedeGestionarEstado && (
             <div className="space-y-2">
-              <label htmlFor="estado" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="estado" className="block text-sm font-medium text-secondary-700">
                 Estado del Mantenimiento
               </label>
               <div className="flex gap-3">
@@ -756,7 +756,7 @@ const handleSubmit = async (e) => {
                   name="estado"
                   value={formData.estado}
                   onChange={handleChange}
-                  className="flex-1 px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 hover:border-gray-400"
+                  className="flex-1 px-4 py-3 border border-secondary-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 hover:border-secondary-400"
                 >
                   <option value="pendiente">Pendiente</option>
                   <option value="en_progreso">En Progreso</option>
@@ -764,34 +764,34 @@ const handleSubmit = async (e) => {
                 </select>
                 <BadgeEstado estado={formData.estado} />
               </div>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-secondary-500">
                 Solo administradores y técnicos pueden modificar el estado.
               </p>
             </div>
           )}
 
           {/* Información del usuario */}
-          <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
+          <div className="bg-secondary-50 rounded-xl p-4 border border-secondary-200">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center">
+              <div className="w-8 h-8 bg-gradient-to-br from-primary-500 to-primary-600 rounded-lg flex items-center justify-center">
                 <span className="text-white text-xs font-semibold">
                   {user?.nombre?.charAt(0)?.toUpperCase() || 'U'}
                 </span>
               </div>
               <div className="text-sm">
-                <p className="text-gray-900 font-medium">{user?.nombre || 'Usuario'}</p>
-                <p className="text-gray-500 capitalize">{user?.rol || 'sin rol'}</p>
+                <p className="text-secondary-900 font-medium">{user?.nombre || 'Usuario'}</p>
+                <p className="text-secondary-500 capitalize">{user?.rol || 'sin rol'}</p>
               </div>
             </div>
           </div>
 
           {/* Botones de acción */}
-          <div className="flex justify-end space-x-3 pt-4 border-t border-gray-100">
+          <div className="flex justify-end space-x-3 pt-4 border-t border-secondary-100">
             <button
               type="button"
               onClick={handleClose}
               disabled={loading}
-              className="px-6 py-3 text-sm font-medium text-gray-700 hover:text-gray-900 bg-white hover:bg-gray-50 border border-gray-300 rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-6 py-3 text-sm font-medium text-secondary-700 hover:text-secondary-900 bg-white hover:bg-secondary-50 border border-secondary-300 rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Cancelar
             </button>
@@ -800,8 +800,8 @@ const handleSubmit = async (e) => {
               disabled={loading}
               className={`px-6 py-3 text-sm font-medium text-white rounded-xl shadow-sm hover:shadow-md transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 ${
                 modoCompletar 
-                  ? 'bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800'
-                  : 'bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800'
+                  ? 'bg-gradient-to-r from-success-600 to-success-700 hover:from-success-700 hover:to-success-800'
+                  : 'bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800'
               }`}
             >
               {loading ? (

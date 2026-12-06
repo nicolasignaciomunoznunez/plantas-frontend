@@ -119,7 +119,7 @@ export default function ModalCotizacion({ isOpen, onClose, plantas, cotizacion =
           <h2 className="text-xl font-bold text-secondary-900 font-heading">
             {cotizacion ? `Editar ${cotizacion.numero}` : 'Nueva cotización'}
           </h2>
-          <button type="button" onClick={onClose} className="text-secondary-400 hover:text-secondary-600 text-2xl leading-none" aria-label="Cerrar">×</button>
+          <button type="button" onClick={onClose} className="text-secondary-500 hover:text-secondary-600 text-2xl leading-none" aria-label="Cerrar">×</button>
         </div>
 
         <form onSubmit={enviarFormulario} className="px-6 py-5 space-y-5">

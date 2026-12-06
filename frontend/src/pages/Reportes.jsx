@@ -139,30 +139,30 @@ export default function Reportes() {
   // Loading state
   if (loading && reportes.length === 0) {
     return (
-      <div className="min-h-screen bg-gray-50 p-4 sm:p-6">
+      <div className="w-full">
         <div className="animate-pulse space-y-4 sm:space-y-6">
           {/* Header skeleton */}
-          <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
-            <div className="h-6 sm:h-8 bg-gray-200 rounded w-1/3 sm:w-1/4 mb-2"></div>
-            <div className="h-4 bg-gray-200 rounded w-1/2 sm:w-1/3"></div>
+          <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-secondary-100">
+            <div className="h-6 sm:h-8 bg-secondary-200 rounded w-1/3 sm:w-1/4 mb-2"></div>
+            <div className="h-4 bg-secondary-200 rounded w-1/2 sm:w-1/3"></div>
           </div>
           
           {/* Métricas skeleton */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
             {[...Array(3)].map((_, i) => (
-              <div key={i} className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
-                <div className="h-4 sm:h-6 bg-gray-200 rounded w-1/2 mb-3 sm:mb-4"></div>
-                <div className="h-6 sm:h-8 bg-gray-200 rounded w-1/4"></div>
+              <div key={i} className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-secondary-100">
+                <div className="h-4 sm:h-6 bg-secondary-200 rounded w-1/2 mb-3 sm:mb-4"></div>
+                <div className="h-6 sm:h-8 bg-secondary-200 rounded w-1/4"></div>
               </div>
             ))}
           </div>
           
           {/* Filtros skeleton */}
-          <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
-            <div className="h-5 sm:h-6 bg-gray-200 rounded w-1/4 sm:w-1/6 mb-3 sm:mb-4"></div>
+          <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-secondary-100">
+            <div className="h-5 sm:h-6 bg-secondary-200 rounded w-1/4 sm:w-1/6 mb-3 sm:mb-4"></div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               {[...Array(4)].map((_, i) => (
-                <div key={i} className="h-10 sm:h-12 bg-gray-200 rounded-lg sm:rounded-xl"></div>
+                <div key={i} className="h-10 sm:h-12 bg-secondary-200 rounded-lg sm:rounded-xl"></div>
               ))}
             </div>
           </div>
@@ -172,21 +172,21 @@ export default function Reportes() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 sm:p-6 space-y-4 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header Mejorado - RESPONSIVE */}
-      <div className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
+      <div className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-sm border border-secondary-100">
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 sm:gap-4">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 sm:gap-3">
-              <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent truncate">
+              <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold bg-gradient-to-r from-secondary-900 to-secondary-700 bg-clip-text text-transparent truncate">
                 Reportes del Sistema
               </h1>
               {refreshing && (
-                <div className="w-5 h-5 sm:w-6 sm:h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin flex-shrink-0"></div>
+                <div className="w-5 h-5 sm:w-6 sm:h-6 border-2 border-primary-600 border-t-transparent rounded-full animate-spin flex-shrink-0"></div>
               )}
             </div>
-            <p className="text-gray-600 mt-1 flex items-center gap-2 text-sm sm:text-base">
-              <span className="w-2 h-2 bg-green-400 rounded-full flex-shrink-0"></span>
+            <p className="text-secondary-600 mt-1 flex items-center gap-2 text-sm sm:text-base">
+              <span className="w-2 h-2 bg-success-400 rounded-full flex-shrink-0"></span>
               Genera y descarga reportes de las infraestructuras
             </p>
           </div>
@@ -195,7 +195,7 @@ export default function Reportes() {
             <button
               onClick={handleRefresh}
               disabled={refreshing}
-              className="px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg sm:rounded-xl font-medium text-gray-700 hover:bg-gray-50 transition-all duration-200 flex items-center gap-1 sm:gap-2 disabled:opacity-50 justify-center text-sm sm:text-base"
+              className="px-3 sm:px-4 py-2 sm:py-3 border border-secondary-300 rounded-lg sm:rounded-xl font-medium text-secondary-700 hover:bg-secondary-50 transition-all duration-200 flex items-center gap-1 sm:gap-2 disabled:opacity-50 justify-center text-sm sm:text-base"
             >
               <svg className={`w-4 h-4 sm:w-5 sm:h-5 ${refreshing ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -207,7 +207,7 @@ export default function Reportes() {
             {puedeGenerarReportes && (
               <button
                 onClick={handleGenerarReporte}
-                className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg sm:rounded-xl shadow-sm hover:shadow-md transition-all duration-200 flex items-center gap-1 sm:gap-2 font-medium justify-center text-sm sm:text-base"
+                className="bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg sm:rounded-xl shadow-sm hover:shadow-md transition-all duration-200 flex items-center gap-1 sm:gap-2 font-medium justify-center text-sm sm:text-base"
               >
                 <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -222,17 +222,17 @@ export default function Reportes() {
 
       {/* Mensaje de Error Mejorado - RESPONSIVE */}
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 sm:px-6 py-3 sm:py-4 rounded-xl sm:rounded-2xl flex items-center gap-2 sm:gap-3">
-          <div className="w-5 h-5 sm:w-6 sm:h-6 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0">
-            <span className="text-red-500 text-xs sm:text-sm font-bold">!</span>
+        <div className="bg-error-50 border border-error-200 text-error-700 px-4 sm:px-6 py-3 sm:py-4 rounded-xl sm:rounded-2xl flex items-center gap-2 sm:gap-3">
+          <div className="w-5 h-5 sm:w-6 sm:h-6 bg-error-100 rounded-full flex items-center justify-center flex-shrink-0">
+            <span className="text-error-500 text-xs sm:text-sm font-bold">!</span>
           </div>
           <div className="flex-1 min-w-0">
             <p className="font-medium text-sm sm:text-base">Error al cargar reportes</p>
-            <p className="text-xs sm:text-sm text-red-600 truncate">{error}</p>
+            <p className="text-xs sm:text-sm text-error-600 truncate">{error}</p>
           </div>
           <button
             onClick={handleRefresh}
-            className="text-red-700 hover:text-red-800 font-medium text-xs sm:text-sm flex-shrink-0"
+            className="text-error-700 hover:text-error-800 font-medium text-xs sm:text-sm flex-shrink-0"
           >
             Reintentar
           </button>
@@ -240,37 +240,37 @@ export default function Reportes() {
       )}
 
       {/* Estadísticas rápidas - RESPONSIVE */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-        <div className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-200">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+        <div className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-sm border border-secondary-100 hover:shadow-md transition-shadow duration-200">
           <div className="flex items-center justify-between">
             <div className="min-w-0">
-              <p className="text-sm font-medium text-gray-600">Total Reportes</p>
-              <p className="text-xl sm:text-2xl font-bold text-gray-900 mt-1">{metricas.total}</p>
-              <p className="text-xs text-gray-500 mt-1">{metricas.esteMes} este mes</p>
+              <p className="text-sm font-medium text-secondary-600">Total Reportes</p>
+              <p className="text-xl sm:text-2xl font-bold text-secondary-900 mt-1">{metricas.total}</p>
+              <p className="text-xs text-secondary-500 mt-1">{metricas.esteMes} este mes</p>
             </div>
-            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-lg sm:rounded-xl flex items-center justify-center text-lg sm:text-xl flex-shrink-0 ml-3">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-primary-100 rounded-lg sm:rounded-xl flex items-center justify-center text-lg sm:text-xl flex-shrink-0 ml-3">
               📊
             </div>
           </div>
         </div>
         
-        <div className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-200">
+        <div className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-sm border border-secondary-100 hover:shadow-md transition-shadow duration-200">
           <div className="flex items-center justify-between">
             <div className="min-w-0">
-              <p className="text-sm font-medium text-gray-600">Infraestructuras Activas</p>
-              <p className="text-xl sm:text-2xl font-bold text-gray-900 mt-1">{metricas.plantasActivas}</p>
+              <p className="text-sm font-medium text-secondary-600">Infraestructuras Activas</p>
+              <p className="text-xl sm:text-2xl font-bold text-secondary-900 mt-1">{metricas.plantasActivas}</p>
             </div>
-            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-green-100 rounded-lg sm:rounded-xl flex items-center justify-center text-lg sm:text-xl flex-shrink-0 ml-3">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-success-100 rounded-lg sm:rounded-xl flex items-center justify-center text-lg sm:text-xl flex-shrink-0 ml-3">
               🏭
             </div>
           </div>
         </div>
         
-        <div className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-200">
+        <div className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-sm border border-secondary-100 hover:shadow-md transition-shadow duration-200">
           <div className="flex items-center justify-between">
             <div className="min-w-0">
-              <p className="text-sm font-medium text-gray-600">Reportes Este Mes</p>
-              <p className="text-xl sm:text-2xl font-bold text-gray-900 mt-1">{metricas.esteMes}</p>
+              <p className="text-sm font-medium text-secondary-600">Reportes Este Mes</p>
+              <p className="text-xl sm:text-2xl font-bold text-secondary-900 mt-1">{metricas.esteMes}</p>
             </div>
             <div className="w-10 h-10 sm:w-12 sm:h-12 bg-purple-100 rounded-lg sm:rounded-xl flex items-center justify-center text-lg sm:text-xl flex-shrink-0 ml-3">
               📅
@@ -280,18 +280,18 @@ export default function Reportes() {
       </div>
 
       {/* Filtros Mejorados - RESPONSIVE */}
-      <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-6">
+      <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-secondary-100 p-4 sm:p-6">
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
-          <h3 className="text-lg font-semibold text-gray-900">Filtros de Búsqueda</h3>
+          <h3 className="text-lg font-semibold text-secondary-900">Filtros de Búsqueda</h3>
           
-          <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm text-gray-500">
+          <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm text-secondary-500">
             <span>Mostrando</span>
-            <span className="font-semibold text-gray-700">{reportesFiltrados.length}</span>
+            <span className="font-semibold text-secondary-700">{reportesFiltrados.length}</span>
             <span>de</span>
-            <span className="font-semibold text-gray-700">{reportes.length}</span>
+            <span className="font-semibold text-secondary-700">{reportes.length}</span>
             <span>reportes</span>
             {hayFiltrosActivos && (
-              <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
+              <span className="px-2 py-1 bg-primary-100 text-primary-700 rounded-full text-xs font-medium">
                 Filtrado
               </span>
             )}
@@ -300,13 +300,13 @@ export default function Reportes() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-secondary-700">
               Infraestructura
             </label>
             <select
               value={filtroPlanta}
               onChange={(e) => setFiltroPlanta(e.target.value)}
-              className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 hover:border-gray-400 text-sm sm:text-base"
+              className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-secondary-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 hover:border-secondary-400 text-sm sm:text-base"
             >
               <option value="todas">Todas las infraestructuras</option>
               {plantas.map((planta) => (
@@ -318,38 +318,38 @@ export default function Reportes() {
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-secondary-700">
               Fecha Inicio
             </label>
             <input
               type="date"
               value={fechaInicio}
               onChange={(e) => setFechaInicio(e.target.value)}
-              className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 hover:border-gray-400 text-sm sm:text-base"
+              className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-secondary-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 hover:border-secondary-400 text-sm sm:text-base"
             />
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-secondary-700">
               Fecha Fin
             </label>
             <input
               type="date"
               value={fechaFin}
               onChange={(e) => setFechaFin(e.target.value)}
-              className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 hover:border-gray-400 text-sm sm:text-base"
+              className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-secondary-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 hover:border-secondary-400 text-sm sm:text-base"
             />
           </div>
 
           {/* Botón limpiar filtros */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700 opacity-0">
+            <label className="block text-sm font-medium text-secondary-700 opacity-0">
               Acciones
             </label>
             {hayFiltrosActivos && (
               <button
                 onClick={limpiarFiltros}
-                className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 text-gray-700 rounded-lg sm:rounded-xl font-medium hover:bg-gray-50 transition-all duration-200 flex items-center justify-center gap-1 sm:gap-2 text-sm sm:text-base"
+                className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-secondary-300 text-secondary-700 rounded-lg sm:rounded-xl font-medium hover:bg-secondary-50 transition-all duration-200 flex items-center justify-center gap-1 sm:gap-2 text-sm sm:text-base"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -381,14 +381,14 @@ export default function Reportes() {
 
       {/* Debug Info - Solo en desarrollo */}
       {import.meta.env.DEV && (
-        <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 sm:p-4">
-          <h3 className="font-medium text-blue-800 flex items-center gap-2 text-xs sm:text-sm">
+        <div className="bg-primary-50 border border-primary-200 rounded-xl p-3 sm:p-4">
+          <h3 className="font-medium text-primary-800 flex items-center gap-2 text-xs sm:text-sm">
             <svg className="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
             </svg>
             Debug Info
           </h3>
-          <div className="text-xs text-blue-700 space-y-1 mt-2">
+          <div className="text-xs text-primary-700 space-y-1 mt-2">
             <div><strong>Reportes:</strong> {reportesFiltrados.length} filtrados de {reportes.length} totales</div>
             <div><strong>Infraestructuras:</strong> {plantas.length} cargadas</div>
             <div><strong>Usuario:</strong> {user?.nombre} ({user?.rol})</div>

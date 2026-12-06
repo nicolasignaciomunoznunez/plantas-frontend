@@ -23,15 +23,15 @@ export default class ErrorBoundary extends Component {
     if (!this.state.error) return this.props.children;
 
     return (
-      <div className="min-h-screen bg-gray-50 p-6 flex items-center justify-center">
-        <div className="bg-white rounded-2xl p-8 text-center max-w-md shadow-sm border border-gray-100">
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Algo salió mal</h2>
-          <p className="text-gray-600 mb-6">
+      <div className="min-h-screen bg-secondary-50 p-6 flex items-center justify-center">
+        <div className="bg-white rounded-2xl p-8 text-center max-w-md shadow-sm border border-secondary-100">
+          <h2 className="text-2xl font-bold text-secondary-900 mb-2">Algo salió mal</h2>
+          <p className="text-secondary-600 mb-6">
             Ocurrió un error inesperado. Recarga la página para continuar.
           </p>
           <button
             onClick={() => window.location.reload()}
-            className="bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-600 transition-colors font-medium"
+            className="bg-primary-500 text-white px-6 py-3 rounded-lg hover:bg-primary-600 transition-colors font-medium"
           >
             Recargar
           </button>

@@ -101,7 +101,7 @@ export default function CotizacionPublica() {
                   <div className="bg-error-50 text-error-600 px-4 py-3 rounded-lg">Rechazaste esta cotización el {formatearFecha(cotizacion.fechaRespuesta)}.</div>
                 )}
                 {cotizacion.estado === 'vencida' && (
-                  <div className="bg-warning-50 text-warning-600 px-4 py-3 rounded-lg">Esta cotización venció. Contáctanos para recibir una actualizada.</div>
+                  <div className="bg-warning-50 text-warning-700 px-4 py-3 rounded-lg">Esta cotización venció. Contáctanos para recibir una actualizada.</div>
                 )}
 
                 {rechazando && (
@@ -131,7 +131,7 @@ export default function CotizacionPublica() {
             </>
           )}
         </div>
-        <p className="text-center text-xs text-secondary-400 mt-6">InfraExpert · infraexpert.cl</p>
+        <p className="text-center text-xs text-secondary-500 mt-6">InfraExpert · infraexpert.cl</p>
       </div>
     </div>
   );
