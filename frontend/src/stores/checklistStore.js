@@ -29,7 +29,10 @@ export const useChecklistStore = create((set, get) => ({
   crearItemChecklist: async (mantenimientoId, itemData) => {
     set({ loading: true, error: null });
     try {
-      const response = await mantenimientoService.crearChecklist(mantenimientoId, itemData);
+      const response = await mantenimientoService.agregarItemChecklist(
+        mantenimientoId,
+        typeof itemData === 'string' ? itemData : itemData.item
+      );
       const nuevoItem = response.item;
       set(state => ({
         checklist: [...state.checklist, nuevoItem],
@@ -46,7 +49,7 @@ export const useChecklistStore = create((set, get) => ({
   actualizarItemChecklist: async (mantenimientoId, checklistId, itemData) => {
     set({ loading: true, error: null });
     try {
-      const response = await mantenimientoService.actualizarItemChecklist(mantenimientoId, checklistId, itemData);
+      const response = await mantenimientoService.actualizarItemChecklist(checklistId, itemData);
       set(state => ({
         checklist: state.checklist.map(item => 
           item.id === checklistId ? { ...item, ...itemData } : item
@@ -79,7 +82,7 @@ export const useChecklistStore = create((set, get) => ({
   toggleCompletadoItem: async (mantenimientoId, checklistId, completado) => {
     set({ loading: true, error: null });
     try {
-      const response = await mantenimientoService.actualizarItemChecklist(mantenimientoId, checklistId, { completado });
+      const response = await mantenimientoService.actualizarItemChecklist(checklistId, { completado });
       set(state => ({
         checklist: state.checklist.map(item => 
           item.id === checklistId ? { ...item, completado } : item

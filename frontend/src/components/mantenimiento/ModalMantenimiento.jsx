@@ -326,7 +326,10 @@ export default function ModalMantenimiento({
     if (!formData.fechaProgramada) {
       newErrors.fechaProgramada = 'La fecha programada es requerida';
     } else {
-      const selectedDate = new Date(formData.fechaProgramada);
+      // "YYYY-MM-DD" con new Date() se interpreta en UTC: en Chile (UTC-3)
+      // la fecha de hoy quedaba como "ayer" después de las 21:00. Se parsea en hora local.
+      const [anio, mes, dia] = formData.fechaProgramada.slice(0, 10).split('-').map(Number);
+      const selectedDate = new Date(anio, mes - 1, dia);
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       
