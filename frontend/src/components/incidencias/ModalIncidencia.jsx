@@ -224,6 +224,12 @@ const FormularioMateriales = ({ onMaterialesChange, materialesIniciales = [] }) 
   );
 };
 
+const estados = {
+  pendiente: { label: 'Pendiente', color: 'text-yellow-600 bg-yellow-50 border-yellow-200' },
+  en_progreso: { label: 'En Progreso', color: 'text-blue-600 bg-blue-50 border-blue-200' },
+  resuelto: { label: 'Resuelto', color: 'text-green-600 bg-green-50 border-green-200' }
+};
+
 // 🎯 MODAL PRINCIPAL CORREGIDO
 export default function ModalIncidencia({ isOpen, onClose, incidencia, plantaPreSeleccionada, modoCompletar = false, onIncidenciaGuardada }) {
   const { 
@@ -254,6 +260,13 @@ export default function ModalIncidencia({ isOpen, onClose, incidencia, plantaPre
     estado: 'pendiente'
   });
   const [errors, setErrors] = useState({});
+  // Confirmación visible tras guardar: { titulo, detalle, aviso, resuelta, incidenciaId }
+  const [exito, setExito] = useState(null);
+  const [descargandoPDF, setDescargandoPDF] = useState(false);
+  const temporizadorCierre = useRef(null);
+
+  // Si el modal se desmonta, no dejar el cierre automático pendiente
+  useEffect(() => () => clearTimeout(temporizadorCierre.current), []);
 
   // ✅ Cargar plantas según el rol del usuario - CORREGIDO
 useEffect(() => {
@@ -406,84 +419,98 @@ const handleSubmit = async (e) => {
         return;
     }
 
+    // Subir fotos después de guardar: si fallan, la incidencia ya quedó guardada,
+    // así que se avisa sin impedir que el modal confirme y se cierre.
+    const subirFotosSinBloquear = async (id, fotos, tipo) => {
+        if (fotos.length === 0 || !id) return null;
+        try {
+            await subirFotosIncidencia(id, fotos, tipo);
+            return null;
+        } catch (error) {
+            console.error('❌ Error al subir fotos:', error);
+            return 'No se pudieron subir las fotos. Puedes intentarlo de nuevo más tarde.';
+        }
+    };
+
     try {
-        let resultado;
+        let confirmacion;
 
         if (modoCompletar && incidencia) {
-            console.log('🔄 Completando incidencia:', incidencia.id);
-            
-            // ✅ COMPLETAR INCIDENCIA
-            resultado = await completarIncidencia(incidencia.id, {
+            await completarIncidencia(incidencia.id, {
                 resumenTrabajo,
                 materiales
             });
-
-            // ✅ SUBIR FOTOS DESPUÉS si existen
-            if (fotosDespues.length > 0) {
-                console.log('📸 Subiendo fotos después:', fotosDespues.length);
-                await subirFotosIncidencia(incidencia.id, fotosDespues, 'despues');
-            }
-
-            // ✅ MANEJAR RESPUESTA EXITOSA - SIN setSuccessMessage
-            if (resultado.success) {
-                console.log('✅ Incidencia completada - PDF disponible');
-                
-                // ✅ OFRECER DESCARGAR PDF INMEDIATAMENTE
-                setTimeout(() => {
-                    const descargarPDF = window.confirm(
-                        '✅ Incidencia completada exitosamente!\n\n' +
-                        '¿Deseas descargar el reporte PDF ahora?\n\n' +
-                        'El PDF incluirá:\n' +
-                        '• Información completa de la incidencia\n' +
-                        '• Fotos antes/después del trabajo\n' +
-                        '• Materiales utilizados\n' +
-                        '• Resumen del trabajo realizado'
-                    );
-                    
-                    if (descargarPDF) {
-                        // Generar y descargar PDF
-                        generarReportePDF(incidencia.id).catch(() => {
-                            alert('No se pudo descargar el PDF. Inténtalo desde la lista de incidencias.');
-                        });
-                    }
-                }, 500);
-            }
+            const aviso = await subirFotosSinBloquear(incidencia.id, fotosDespues, 'despues');
+            confirmacion = {
+                titulo: 'Incidencia resuelta',
+                detalle: `"${incidencia.titulo}" quedó marcada como resuelta.`,
+                aviso,
+                resuelta: true,
+                incidenciaId: incidencia.id
+            };
 
         } else if (incidencia) {
-            // Edición normal
-            resultado = await actualizarIncidencia(incidencia.id, {
+            await actualizarIncidencia(incidencia.id, {
                 titulo: formData.titulo,
                 descripcion: formData.descripcion,
                 plantId: formData.plantId,
                 estado: formData.estado
             });
-            console.log('✅ Incidencia actualizada correctamente');
-            
+            const resuelta = formData.estado === 'resuelto' && incidencia.estado !== 'resuelto';
+            const etiqueta = estados[formData.estado]?.label || formData.estado;
+            confirmacion = {
+                titulo: resuelta ? 'Incidencia resuelta' : 'Incidencia actualizada',
+                detalle: formData.estado !== incidencia.estado
+                    ? `"${formData.titulo}" ahora está en estado ${etiqueta}.`
+                    : `Los cambios de "${formData.titulo}" se guardaron.`,
+                resuelta,
+                incidenciaId: incidencia.id
+            };
+
         } else {
-            // Nueva incidencia
-            resultado = await crearIncidencia(formData);
-            
-            // Subir fotos antes si existen
-            if (fotosAntes.length > 0 && resultado?.incidencia?.id) {
-                await subirFotosIncidencia(resultado.incidencia.id, fotosAntes, 'antes');
-            }
-            console.log('✅ Incidencia creada correctamente');
+            const resultado = await crearIncidencia(formData);
+            const aviso = await subirFotosSinBloquear(resultado?.incidencia?.id, fotosAntes, 'antes');
+            confirmacion = {
+                titulo: 'Incidencia reportada',
+                detalle: `"${formData.titulo}" se registró correctamente.`,
+                aviso,
+                resuelta: false,
+                incidenciaId: resultado?.incidencia?.id
+            };
         }
-        
-        // ✅ CERRAR MODAL AUTOMÁTICAMENTE después de éxito
+
+        setExito(confirmacion);
+        // La página recarga la lista y muestra su aviso; el modal se cierra solo
         if (onIncidenciaGuardada) {
-            onIncidenciaGuardada();
+            onIncidenciaGuardada(confirmacion.titulo);
         }
-        handleClose(); // ✅ Esto cierra el modal
-        
+        clearTimeout(temporizadorCierre.current);
+        temporizadorCierre.current = setTimeout(handleClose, confirmacion.aviso ? 5000 : 2500);
+
     } catch (error) {
         console.error('❌ Error al guardar incidencia:', error);
-        setErrors({ submit: error.message });
+        setErrors({ submit: error.response?.data?.message || error.message });
     }
 };
 
+  const handleDescargarPDF = async () => {
+    if (!exito?.incidenciaId) return;
+    clearTimeout(temporizadorCierre.current); // no cerrar mientras descarga
+    setDescargandoPDF(true);
+    try {
+      await generarReportePDF(exito.incidenciaId);
+    } catch (error) {
+      console.error('❌ Error al descargar PDF:', error);
+    } finally {
+      setDescargandoPDF(false);
+      handleClose();
+    }
+  };
+
   const handleClose = () => {
     // Limpiar estados al cerrar
+    clearTimeout(temporizadorCierre.current);
+    setExito(null);
     setFotosAntes([]);
     setFotosDespues([]);
     setMateriales([]);
@@ -497,11 +524,6 @@ const handleSubmit = async (e) => {
   const puedeGestionarEstado = user?.rol === 'superadmin' || user?.rol === 'admin' || user?.rol === 'tecnico';
   const esEdicion = !!incidencia;
 
-  const estados = {
-    pendiente: { label: 'Pendiente', color: 'text-yellow-600 bg-yellow-50 border-yellow-200' },
-    en_progreso: { label: 'En Progreso', color: 'text-blue-600 bg-blue-50 border-blue-200' },
-    resuelto: { label: 'Resuelto', color: 'text-green-600 bg-green-50 border-green-200' }
-  };
 
   // Obtener nombre de la planta seleccionada para mostrar
   const plantaSeleccionada = plantasPermitidas.find(p => p.id === formData.plantId);
@@ -548,7 +570,43 @@ const handleSubmit = async (e) => {
           </button>
         </div>
 
-        {/* Formulario */}
+        {/* Confirmación tras guardar: reemplaza el formulario hasta que el modal se cierra */}
+        {exito ? (
+          <div className="p-6 sm:p-10 flex flex-col items-center text-center gap-4" role="status" aria-live="polite">
+            <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center">
+              <svg className="w-9 h-9 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <div>
+              <h3 className="text-xl font-bold text-gray-900">{exito.titulo}</h3>
+              <p className="mt-1 text-sm text-gray-600">{exito.detalle}</p>
+              {exito.aviso && (
+                <p className="mt-3 text-sm text-yellow-800 bg-yellow-50 border border-yellow-200 rounded-lg px-3 py-2">{exito.aviso}</p>
+              )}
+            </div>
+            <div className="flex flex-col xs:flex-row gap-2 w-full xs:w-auto">
+              {exito.resuelta && (
+                <button
+                  type="button"
+                  onClick={handleDescargarPDF}
+                  disabled={descargandoPDF}
+                  className="px-5 py-2.5 text-sm font-medium text-white bg-green-600 hover:bg-green-700 rounded-lg disabled:opacity-50"
+                >
+                  {descargandoPDF ? 'Descargando...' : 'Descargar reporte PDF'}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleClose}
+                className="px-5 py-2.5 text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 border border-gray-300 rounded-lg"
+              >
+                Cerrar
+              </button>
+            </div>
+            <p className="text-xs text-gray-400">Esta ventana se cerrará automáticamente.</p>
+          </div>
+        ) : (
         <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 sm:space-y-6">
           {/* ✅ SECCIÓN FOTOS ANTES (solo para nueva incidencia) */}
           {!modoCompletar && !esEdicion && (
@@ -843,6 +901,7 @@ const handleSubmit = async (e) => {
             </button>
           </div>
         </form>
+        )}
       </div>
     </div>
   );
