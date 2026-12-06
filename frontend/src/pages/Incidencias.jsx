@@ -74,7 +74,8 @@ export default function Incidencias() {
   const handleCambiarEstado = useCallback(async (id, nuevoEstado) => {
     try {
       await cambiarEstadoIncidencia(id, nuevoEstado);
-      setSuccessMessage(`Estado cambiado a ${nuevoEstado} correctamente`);
+      const etiquetas = { pendiente: 'Pendiente', en_progreso: 'En progreso', resuelto: 'Resuelto' };
+      setSuccessMessage(`Estado cambiado a ${etiquetas[nuevoEstado] || nuevoEstado}`);
     } catch (error) {
       console.error('Error al cambiar estado:', error);
     }
@@ -164,11 +165,11 @@ export default function Incidencias() {
   }, [incidenciasFiltradas]);
 
   // Handler para cuando se guarda una incidencia
-  const handleIncidenciaGuardada = useCallback(() => {
-    handleCerrarModal();
+  // El modal muestra su propia confirmación y se cierra solo; aquí solo se recarga la lista
+  const handleIncidenciaGuardada = useCallback((mensaje) => {
     obtenerIncidencias(50);
-    setSuccessMessage(incidenciaEditando ? 'Incidencia actualizada correctamente' : 'Incidencia creada correctamente');
-  }, [handleCerrarModal, obtenerIncidencias, incidenciaEditando]);
+    setSuccessMessage(mensaje || (incidenciaEditando ? 'Incidencia actualizada' : 'Incidencia reportada'));
+  }, [obtenerIncidencias, incidenciaEditando]);
 
   if (loading && incidencias.length === 0) {
     return (

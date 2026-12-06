@@ -11,6 +11,9 @@ import Login from './pages/Login';
 // para que los visitantes de la landing no descarguen el código de gestión.
 const Layout = lazy(() => import('./components/layout/Layout'));
 const Register = lazy(() => import('./pages/Register'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
+const ResetPassword = lazy(() => import('./pages/ResetPassword'));
+const CotizacionPublica = lazy(() => import('./pages/CotizacionPublica'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Plantas = lazy(() => import('./pages/Plantas'));
 const PlantaDetalle = lazy(() => import('./pages/PlantaDetalle'));
@@ -19,6 +22,7 @@ const Mantenimiento = lazy(() => import('./pages/Mantenimiento'));
 const Reportes = lazy(() => import('./pages/Reportes'));
 const ProfilePage = lazy(() => import('./pages/Profile'));
 const Administracion = lazy(() => import('./pages/Administracion'));
+const Cotizaciones = lazy(() => import('./pages/Cotizaciones'));
 
 function CargandoPagina() {
   return (
@@ -103,6 +107,11 @@ function App() {
         {/* ✅ RUTAS PÚBLICAS: Login y Register */}
         <Route path="/login" element={!isAuthenticated ? <Login /> : <Navigate to="/dashboard" replace />} />
         <Route path="/register" element={!isAuthenticated ? <Register /> : <Navigate to="/dashboard" replace />} />
+        <Route path="/olvide-contrasena" element={!isAuthenticated ? <ForgotPassword /> : <Navigate to="/dashboard" replace />} />
+        {/* Link del email de restablecimiento: accesible aunque haya sesión abierta */}
+        <Route path="/restablecer-contrasena/:token" element={<ResetPassword />} />
+        {/* Link del correo de cotización: el cliente aprueba sin iniciar sesión */}
+        <Route path="/cotizacion/:token" element={<CotizacionPublica />} />
         
         {/* ✅ RUTAS PROTEGIDAS CON LAYOUT (SIDEBAR) - ESTRUCTURA CORREGIDA */}
         <Route element={
@@ -143,6 +152,12 @@ function App() {
             </ProtectedRoute>
           } />
           
+          <Route path="/cotizaciones" element={
+            <ProtectedRoute roles={['superadmin', 'admin', 'cliente']}>
+              <Cotizaciones />
+            </ProtectedRoute>
+          } />
+
           <Route path="/perfil" element={
             <ProtectedRoute roles={['superadmin', 'admin', 'tecnico', 'cliente']}>
               <ProfilePage />
