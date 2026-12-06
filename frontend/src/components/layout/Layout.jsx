@@ -1,7 +1,7 @@
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Header from './Header';
-import { useState, useMemo, useCallback, Suspense } from 'react';
+import { useState, useMemo, Suspense } from 'react';
 import { clsx } from 'clsx';
 
 export default function Layout() {
@@ -106,28 +106,4 @@ export default function Layout() {
       </div>
     </div>
   );
-}
-
-// 🎯 Hook personalizado para gestión del layout (OPCIONAL)
-export function useLayout() {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-
-  const toggleSidebar = useCallback(() => {
-    setSidebarCollapsed(prev => !prev);
-  }, []);
-
-  const closeSidebar = useCallback(() => {
-    setSidebarCollapsed(true);
-  }, []);
-
-  const openSidebar = useCallback(() => {
-    setSidebarCollapsed(false);
-  }, []);
-
-  return {
-    sidebarCollapsed,
-    toggleSidebar,
-    closeSidebar,
-    openSidebar
-  };
 }

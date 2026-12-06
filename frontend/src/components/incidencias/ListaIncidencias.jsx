@@ -7,8 +7,7 @@ export default function ListaIncidencias({
   onEditarIncidencia, 
   onCompletarIncidencia,
   onCambiarEstado,
-  loading, 
-  puedeGestionar 
+  loading
 }) {
   const { cambiarEstadoIncidencia } = useIncidenciasStore();
   const [incidenciaActualizando, setIncidenciaActualizando] = useState(null);

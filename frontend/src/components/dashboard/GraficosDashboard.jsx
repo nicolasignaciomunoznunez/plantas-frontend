@@ -47,7 +47,7 @@ const GRAFICO_CONFIG = {
 };
 
 // 🎯 Hook personalizado para datos de gráficos - CORREGIDO
-const useDatosGraficos = ({ metricas, plantas, incidencias }) => {
+const useDatosGraficos = ({ plantas, incidencias }) => {
   // ✅ Datos de rendimiento memoizados - CORREGIDO: usar plantas directo
   const datosRendimientoReales = useMemo(() => 
     plantas || [], 
@@ -413,7 +413,6 @@ export default function GraficosDashboard({ datosCompletos }) {
                         { tipo: 'resueltas', data: datosIncidenciasReales.resueltas, label: 'Resueltas' }
                       ].map(({ tipo, data, label }) => {
                         const valor = data[index];
-                        const altura = calcularAlturaBarra(valor);
                         
                         return (
                           <div

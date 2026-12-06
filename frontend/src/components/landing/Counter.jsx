@@ -3,7 +3,6 @@ import React, { useState, useEffect, useRef } from 'react';
 
 const Counter = () => {
   const [isVisible, setIsVisible] = useState(false);
-  const [animatedStats, setAnimatedStats] = useState({});
   const sectionRef = useRef(null);
 
   const stats = [
@@ -157,8 +156,6 @@ const AnimatedCounter = ({ value, duration, className }) => {
     if (!hasAnimated) {
       setHasAnimated(true);
       
-      let start = 0;
-      const increment = value / (duration / 16);
       const startTime = Date.now();
       
       const animate = () => {

@@ -4,7 +4,7 @@ import { authService } from '../../services/authService';
 import { Link } from 'react-router-dom';
 import { clsx } from 'clsx';
 
-export default function Header({ onToggleSidebar, sidebarCollapsed, className = '' }) {
+export default function Header({ className = '' }) {
   const { user, logout } = useAuthStore();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);

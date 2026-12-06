@@ -47,13 +47,32 @@ frontend/
     │   ├── mantenimiento/  # Listas, modal, checklist, métricas
     │   ├── reportes/       # Lista, tarjeta y modal de reporte
     │   └── administracion/ # Gestión de usuarios y asignación de plantas
+    │   ├── trabajos/       # SubidaFotos y FormularioMateriales (compartidos por incidencias y mantenimientos)
+    │   ├── auth/           # Diseño y campos de las pantallas de acceso (registro y verificación)
+    │   ├── perfil/         # Piezas de la pantalla Mi Perfil
+    │   └── ui/             # Piezas mínimas: ErrorCampo, Spinner, Alerta, TarjetaEstadistica
     ├── pages/              # Una página por ruta
+    ├── domain/             # Reglas de negocio en JS puro (validaciones, formularios iniciales, catálogos)
+    ├── hooks/              # Lógica de formularios y carga de datos sin UI (useFormularioIncidencia, ...)
     ├── services/           # Un servicio por recurso de la API (axios)
     ├── stores/             # Un store Zustand por dominio
     └── utils/              # roles.js (permisos), cache.js (caché de sesión en memoria)
 ```
 
 Patrón general: **página → store (Zustand) → service (axios) → API**.
+
+### Capas pensando en la app móvil
+
+| Capa | Depende de | ¿Se reutiliza en la app móvil? |
+|---|---|---|
+| `domain/` | nada (JS puro) | Sí, tal cual (React Native o Capacitor) |
+| `services/`, `stores/` | axios, Zustand | Sí; solo cambia dónde se guarda el token |
+| `hooks/` | React + stores | Sí; no tocan el DOM (la vista decide confirmaciones y alertas) |
+| `components/` | DOM + Tailwind | Solo con Capacitor; en React Native se reescribe la vista usando los mismos hooks |
+
+Además, `utils/descargarArchivo.js` agrupa lo que solo funciona en el navegador (descargar CSV).
+
+Regla: la validación y las reglas van en `domain/`, el estado y las llamadas en `hooks/`, y los componentes solo muestran. Ejemplo: `ModalIncidencia.jsx` usa `useFormularioIncidencia` (estado y guardado), `usePlantasPermitidas` (plantas por rol) y `domain/incidencias.js` (validaciones).
 
 ## 4. Rutas y permisos
 
@@ -131,7 +150,8 @@ Riesgos para producción:
 - **Sesión**: token en localStorage (expuesto a XSS) combinado con cookies; la sesión se restaura desde localStorage sin validar con el backend.
 - **SEO** (resuelto 2026-12-05): se quitó el contenido oculto de `index.html` y `render-for-bots.js` (cloaking). Se mantiene HashRouter: la landing vive en `/`, que es lo único que necesita indexarse. `sitemap.xml` solo lista la raíz y usa el mismo dominio que el canonical (`https://infraexpert.cl/`).
 - **Logs**: muchos `console.log` con datos de usuario (se eliminan en el build por `esbuild.drop`, pero siguen en desarrollo).
-- **Mantenibilidad**: componentes muy grandes (`ModalIncidencia.jsx` 37 KB, `ModalMantenimiento.jsx` 35 KB, `Profile.jsx` 31 KB); README es la plantilla de Vite.
+- **Mantenibilidad** (2026-12-05): se dividieron los 7 archivos más grandes en `domain/`, `hooks/` y componentes pequeños, con el mismo HTML renderizado: `ModalIncidencia` (37 → 15 KB), `ModalMantenimiento` (35 → 17 KB), `Profile` (31 → 2 KB), `Incidencias` (28 → 4 KB), `AsignacionPlantas` (28 → 2 KB), `Register` (24 → 1 KB) y `Mantenimiento` (24 → 4 KB). Los más grandes que quedan son `GraficosDashboard.jsx` y `PlantaDetalle.jsx` (20 KB). README es la plantilla de Vite.
+- **Lint y dependencias** (2026-12-05): `npm run lint` sin errores ni advertencias; `npm audit` sin vulnerabilidades.
 - **Sin ErrorBoundary**: un error de render deja la pantalla en blanco.
 
 ## 9. Plan para producción
@@ -150,6 +170,7 @@ Riesgos para producción:
 | Utilidades | `utils/roles.test.js`, `utils/cache.test.js` | Permisos por rol, TTL de la caché de sesión |
 | Servicios | `services/api.test.js`, `services/authService.test.js`, `services/services.test.js` | Token Bearer, manejo de 401, endpoints y validaciones de cada servicio |
 | Stores | `stores/stores.test.js`, `stores/authStore.test.js`, `stores/contrato.test.js` | Estado tras cada acción, errores, cachés; el test de contrato falla si un store llama un método que no existe en su servicio |
+| Dominio | `domain/domain.test.js` | Validaciones de incidencias, mantenimientos (incluida la fecha local) y contraseña/registro; filtros, estadísticas y CSV de incidencias; métricas y filtros de mantenimientos; reglas de asignación de plantas |
 | Componentes | `ProtectedRoute`, `ErrorBoundary`, `Sidebar`, `Login`, `ModalIncidencia`, `ModalMantenimiento` | Permisos por rol, menú por rol, login, validaciones y envío de los formularios grandes |
 
 GitHub Actions (`.github/workflows/ci.yml`) corre `npm test` y `npm run build` en cada PR.

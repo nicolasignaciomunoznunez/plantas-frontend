@@ -31,3 +31,24 @@ Todos los botones `btn-*` miden al menos 44 px de alto.
 ## Pensando en la app móvil
 
 Estas clases y tokens se pueden reutilizar tal cual si la app se hace con Capacitor (misma web empaquetada). Si se hace con React Native, los valores de `tailwind.config.js` (colores, radios, sombras y tipografía) son la referencia del tema, por ejemplo con NativeWind.
+
+## Componentes y hooks compartidos
+
+| Pieza | Dónde | Uso |
+| --- | --- | --- |
+| `SubidaFotos` | `components/trabajos/` | Fotos antes/después. Props: `etiqueta` ('trabajo', 'mantenimiento') y `devolverArchivos` (File o objetos con vista previa) |
+| `FormularioMateriales` | `components/trabajos/` | Materiales con total. `campoNombre`: 'nombre' (incidencias) o 'material_nombre' (mantenimientos) |
+| `ErrorCampo`, `Spinner` | `components/ui/` | Mensaje de error bajo un campo e indicador de carga |
+| `Alerta` | `components/ui/` | Aviso de error o éxito con botón Cerrar (`tipo`: 'error' o 'exito') |
+| `TarjetaEstadistica` | `components/ui/` | Tarjeta de métrica con icono; con `onClick` se puede pulsar para filtrar |
+| `LayoutAuth`, `TarjetaAuth`, `CampoAuth`, `BotonEnviarAuth` | `components/auth/` | Pantallas de acceso: panel de marca, tarjeta con error y pie, campos con icono y botón con carga |
+| `useEscapeKey(activo, fn)` | `hooks/` | Cerrar modales con Escape |
+| `usePlantasPermitidas` | `hooks/` | Plantas elegibles según el rol del usuario |
+| `useFormularioIncidencia`, `useFormularioMantenimiento` | `hooks/` | Estado, validación y guardado de los formularios, sin DOM |
+| `useGestionIncidencias` | `hooks/` | Carga, filtros, estadísticas y modal de la pantalla de incidencias |
+| `usePerfil` | `hooks/` | Ver, editar perfil y cambiar contraseña |
+| `useRegistro` | `hooks/` | Registro en dos pasos (crear cuenta y verificar código) |
+| `useGestionMantenimientos` | `hooks/` | Carga, métricas, filtros y modal de la pantalla de mantenimientos |
+| `useAsignacionPlantas` | `hooks/` | Cargar y asignar plantas a técnicos y clientes; recibe `avisar(mensaje)` para mostrar resultados |
+
+Antes de crear un formulario nuevo, pon sus validaciones en `domain/` (JS puro, con pruebas) y su estado en un hook: así la app móvil solo tiene que dibujar la vista.

@@ -1,7 +1,8 @@
 // components/reportes/ModalReporte.jsx - MEJORADO Y RESPONSIVE
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useReportesStore } from '../../stores/reportesStore';
 import { useAuthStore } from '../../stores/authStore';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 export default function ModalReporte({ isOpen, onClose, plantas }) {
   const { generarReporte, loading } = useReportesStore();
@@ -16,16 +17,7 @@ export default function ModalReporte({ isOpen, onClose, plantas }) {
   });
 
   // Cerrar modal con tecla Escape
-  useEffect(() => {
-    const handleEscape = (e) => {
-      if (e.key === 'Escape' && isOpen) {
-        handleClose();
-      }
-    };
-    
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
-  }, [isOpen]);
+  useEscapeKey(isOpen, () => handleClose());
 
   const handleChange = (e) => {
     const { name, value } = e.target;

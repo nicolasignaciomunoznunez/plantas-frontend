@@ -1,276 +1,72 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useEffect } from 'react';
 import { useMantenimientoStore } from '../../stores/mantenimientoStore';
 import { usePlantasStore } from '../../stores/plantasStore';
 import { useAuthStore } from '../../stores/authStore';
 import BadgeTipo from '../dashboard/BadgeTipo';
 import BadgeEstado from '../dashboard/BadgeEstado';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { useFormularioMantenimiento } from '../../hooks/useFormularioMantenimiento';
+import { TIPOS_MANTENIMIENTO, ESTADOS_MANTENIMIENTO } from '../../domain/mantenimientos';
+import { puedeGestionarEstado } from '../../domain/trabajos';
+import SubidaFotos from '../trabajos/SubidaFotos';
+import FormularioMateriales from '../trabajos/FormularioMateriales';
+import ErrorCampo from '../ui/ErrorCampo';
+import Spinner from '../ui/Spinner';
 
-// 🎨 Componente de Subida de Fotos (Mismo que incidencias)
-const SubidaFotos = ({ tipo, onFotosChange, fotosExistentes = [] }) => {
-  const [fotos, setFotos] = useState(fotosExistentes);
-  const fileInputRef = useRef();
-
-// En tu componente SubidaFotos - ACTUALIZA la función handleFileSelect
-const handleFileSelect = (event) => {
-  const files = Array.from(event.target.files);
-  const nuevasFotos = files.map(file => ({
-    file, // ✅ Esto es lo importante - mantener la propiedad 'file'
-    preview: URL.createObjectURL(file),
-    nombre: file.name,
-    tamaño: (file.size / 1024 / 1024).toFixed(2) + ' MB'
-  }));
-  
-  const todasFotos = [...fotos, ...nuevasFotos];
-  setFotos(todasFotos);
-  
-  // ✅ Enviar los objetos completos, no solo los files
-  onFotosChange(todasFotos);
-};
-
-const eliminarFoto = (index) => {
-  const nuevasFotos = fotos.filter((_, i) => i !== index);
-  setFotos(nuevasFotos);
-  // ✅ Enviar los objetos completos
-  onFotosChange(nuevasFotos);
-};
-
-  return (
-    <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <label className="block text-sm font-medium text-secondary-700">
-          Fotos {tipo === 'antes' ? 'antes' : 'después'} del mantenimiento
-        </label>
-        <span className="text-xs text-secondary-500">
-          {fotos.length} / 10 fotos
-        </span>
-      </div>
-
-      {/* Área de subida */}
-      <div
-        className="border-2 border-dashed border-secondary-300 rounded-lg p-6 text-center cursor-pointer transition-all duration-200 hover:border-primary-400 hover:bg-primary-50 bg-secondary-50"
-        onClick={() => fileInputRef.current?.click()}
-      >
-        <svg className="mx-auto h-12 w-12 text-secondary-500" stroke="currentColor" fill="none" viewBox="0 0 48 48">
-          <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        <div className="mt-2">
-          <p className="text-sm font-medium text-secondary-900">
-            Haz clic para subir fotos
-          </p>
-          <p className="text-xs text-secondary-500">
-            PNG, JPG, WEBP hasta 10MB cada una
-          </p>
-        </div>
-        <input
-          ref={fileInputRef}
-          type="file"
-          multiple
-          accept="image/*"
-          onChange={handleFileSelect}
-          className="hidden"
-        />
-      </div>
-
-      {/* Vista previa de fotos */}
-      {fotos.length > 0 && (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {fotos.map((foto, index) => (
-            <div key={index} className="relative group">
-              <img
-                src={foto.preview}
-                alt={`Preview ${index + 1}`}
-                className="w-full h-24 object-cover rounded-lg border border-secondary-200"
-              />
-              <button
-                type="button"
-                onClick={() => eliminarFoto(index)}
-                className="absolute -top-2 -right-2 bg-error-500 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200"
-              >
-                ×
-              </button>
-              <div className="text-xs text-secondary-500 truncate mt-1">
-                {foto.nombre}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-};
-
-// 🎨 Componente de Formulario de Materiales (Mismo que incidencias)
-const FormularioMateriales = ({ onMaterialesChange, materialesIniciales = [] }) => {
-  const [materiales, setMateriales] = useState(materialesIniciales);
-
-  const agregarMaterial = () => {
-    const nuevoMaterial = { material_nombre: '', cantidad: 1, unidad: 'unidad', costo: 0 };
-    const nuevosMateriales = [...materiales, nuevoMaterial];
-    setMateriales(nuevosMateriales);
-    onMaterialesChange(nuevosMateriales);
-  };
-
-  const actualizarMaterial = (index, campo, valor) => {
-    const nuevosMateriales = materiales.map((material, i) => 
-      i === index ? { ...material, [campo]: valor } : material
+// Pregunta si se quiere descargar el PDF justo después de completar el mantenimiento
+function ofrecerDescargaPDF(mantenimientoId, generarReportePDF) {
+  setTimeout(() => {
+    const descargarPDF = window.confirm(
+      '✅ Mantenimiento completado exitosamente!\n\n' +
+      '¿Deseas descargar el reporte PDF ahora?\n\n' +
+      'El PDF incluirá:\n' +
+      '• Información completa del mantenimiento\n' +
+      '• Fotos antes/después del trabajo\n' +
+      '• Materiales utilizados\n' +
+      '• Resumen del trabajo realizado'
     );
-    setMateriales(nuevosMateriales);
-    onMaterialesChange(nuevosMateriales);
-  };
 
-  const eliminarMaterial = (index) => {
-    const nuevosMateriales = materiales.filter((_, i) => i !== index);
-    setMateriales(nuevosMateriales);
-    onMaterialesChange(nuevosMateriales);
-  };
+    if (descargarPDF) {
+      generarReportePDF(mantenimientoId);
+    }
+  }, 500);
+}
 
-  const calcularTotal = () => {
-    return materiales.reduce((total, material) => {
-      return total + (material.cantidad * material.costo);
-    }, 0);
-  };
-
-  return (
-    <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <label className="block text-sm font-medium text-secondary-700">
-          Materiales utilizados
-        </label>
-        <button
-          type="button"
-          onClick={agregarMaterial}
-          className="px-3 py-1 bg-primary-600 text-white text-sm rounded-lg hover:bg-primary-700 transition-colors"
-        >
-          + Agregar
-        </button>
-      </div>
-
-      {materiales.length === 0 ? (
-        <div className="text-center py-6 bg-secondary-50 rounded-lg border border-dashed border-secondary-300">
-          <svg className="mx-auto h-8 w-8 text-secondary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
-          </svg>
-          <p className="mt-2 text-sm text-secondary-500">No hay materiales agregados</p>
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {materiales.map((material, index) => (
-            <div key={index} className="flex items-center gap-3 p-3 bg-white border border-secondary-200 rounded-lg">
-              <div className="flex-1 grid grid-cols-1 sm:grid-cols-4 gap-2">
-                <input
-                  type="text"
-                  placeholder="Nombre del material"
-                  value={material.material_nombre}
-                  onChange={(e) => actualizarMaterial(index, 'material_nombre', e.target.value)}
-                  className="px-3 py-2 border border-secondary-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
-                />
-                <div className="flex gap-2">
-                  <input
-                    type="number"
-                    placeholder="Cantidad"
-                    value={material.cantidad}
-                    onChange={(e) => actualizarMaterial(index, 'cantidad', parseFloat(e.target.value) || 0)}
-                    className="px-3 py-2 border border-secondary-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 w-20"
-                  />
-                  <select
-                    value={material.unidad}
-                    onChange={(e) => actualizarMaterial(index, 'unidad', e.target.value)}
-                    className="px-3 py-2 border border-secondary-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
-                  >
-                    <option value="unidad">Unidad</option>
-                    <option value="metro">Metro</option>
-                    <option value="litro">Litro</option>
-                    <option value="kg">Kilogramo</option>
-                    <option value="caja">Caja</option>
-                  </select>
-                </div>
-                <input
-                  type="number"
-                  placeholder="Costo unitario"
-                  value={material.costo}
-                  onChange={(e) => actualizarMaterial(index, 'costo', parseFloat(e.target.value) || 0)}
-                  className="px-3 py-2 border border-secondary-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
-                />
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium">
-                    ${(material.cantidad * material.costo).toLocaleString('es-CL')}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => eliminarMaterial(index)}
-                    className="text-error-600 hover:text-error-800 p-1"
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
-          
-          {/* Total */}
-          {materiales.length > 0 && (
-            <div className="flex justify-between items-center pt-3 border-t border-secondary-200">
-              <span className="text-sm font-medium text-secondary-700">Total materiales:</span>
-              <span className="text-lg font-bold text-primary-600">
-                ${calcularTotal().toLocaleString('es-CL')}
-              </span>
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  );
-};
-
-// ✅ MODAL PRINCIPAL ACTUALIZADO
-export default function ModalMantenimiento({ 
-  isOpen, 
-  onClose, 
-  mantenimiento, 
-  plantaPreSeleccionada, 
+export default function ModalMantenimiento({
+  isOpen,
+  onClose,
+  mantenimiento,
+  plantaPreSeleccionada,
   modoCompletar = false,
-  onMantenimientoGuardado 
+  onMantenimientoGuardado
 }) {
-  const { 
-    crearMantenimiento, 
-    actualizarMantenimiento,
-    completarMantenimiento,
-    iniciarMantenimiento,
-    subirFotosMantenimiento,
-    generarReportePDF,
-    loading 
-  } = useMantenimientoStore();
-  
+  const { generarReportePDF } = useMantenimientoStore();
   const { plantas, obtenerPlantas } = usePlantasStore();
   const { user } = useAuthStore();
-  
-  // ✅ NUEVOS ESTADOS PARA FOTOS Y MATERIALES
-  const [fotosAntes, setFotosAntes] = useState([]);
-  const [fotosDespues, setFotosDespues] = useState([]);
-  const [materiales, setMateriales] = useState([]);
-  const [resumenTrabajo, setResumenTrabajo] = useState('');
-  
-  const [formData, setFormData] = useState({
-    plantId: plantaPreSeleccionada || '',
-    tipo: 'preventivo',
-    descripcion: '',
-    fechaProgramada: '',
-    estado: 'pendiente'
-  });
-  const [errors, setErrors] = useState({});
 
-  // ✅ OPTIMIZACIÓN: useCallback para evitar recreación
-  const handleClose = useCallback(() => {
-    // Limpiar estados al cerrar
-    setFotosAntes([]);
-    setFotosDespues([]);
-    setMateriales([]);
-    setResumenTrabajo('');
-    setErrors({});
-    onClose();
-  }, [onClose]);
+  const {
+    formData,
+    handleChange,
+    errors,
+    loading,
+    resumenTrabajo,
+    setResumenTrabajo,
+    materiales,
+    setMateriales,
+    setFotosAntes,
+    setFotosDespues,
+    guardar,
+    cerrar: handleClose
+  } = useFormularioMantenimiento({
+    activo: isOpen,
+    mantenimiento,
+    plantaPreSeleccionada,
+    modoCompletar,
+    user,
+    onGuardado: onMantenimientoGuardado,
+    onCompletado: (id) => ofrecerDescargaPDF(id, generarReportePDF),
+    onCerrar: onClose
+  });
 
   useEffect(() => {
     if (isOpen) {
@@ -278,225 +74,15 @@ export default function ModalMantenimiento({
     }
   }, [isOpen, obtenerPlantas]);
 
-  // ✅ OPTIMIZACIÓN: Reset más eficiente
-  useEffect(() => {
-    if (!isOpen) return;
+  // Cerrar modal con ESC
+  useEscapeKey(isOpen, handleClose);
 
-    if (mantenimiento) {
-      setFormData({
-        plantId: mantenimiento.plantId || '',
-        tipo: mantenimiento.tipo || 'preventivo',
-        descripcion: mantenimiento.descripcion || '',
-        fechaProgramada: mantenimiento.fechaProgramada ? 
-          new Date(mantenimiento.fechaProgramada).toISOString().split('T')[0] : '',
-        estado: mantenimiento.estado || 'pendiente'
-      });
-
-      // Cargar datos adicionales si estamos en modo completar
-      if (modoCompletar) {
-        setResumenTrabajo(mantenimiento.descripcion || '');
-        setMateriales(mantenimiento.materiales || []);
-      }
-    } else {
-      setFormData({
-        plantId: plantaPreSeleccionada || '',
-        tipo: 'preventivo',
-        descripcion: '',
-        fechaProgramada: '',
-        estado: 'pendiente'
-      });
-    }
-    setErrors({});
-  }, [mantenimiento, plantaPreSeleccionada, modoCompletar, isOpen]);
-
-  // ✅ VALIDACIÓN ACTUALIZADA PARA MODO COMPLETAR
-  const validateForm = useCallback(() => {
-    const newErrors = {};
-    
-    if (!formData.plantId) {
-      newErrors.plantId = 'Selecciona una infraestructura';
-    }
-    
-    if (!formData.descripcion.trim()) {
-      newErrors.descripcion = 'La descripción es requerida';
-    } else if (formData.descripcion.trim().length < 10) {
-      newErrors.descripcion = 'La descripción debe tener al menos 10 caracteres';
-    }
-    
-    if (!formData.fechaProgramada) {
-      newErrors.fechaProgramada = 'La fecha programada es requerida';
-    } else {
-      // "YYYY-MM-DD" con new Date() se interpreta en UTC: en Chile (UTC-3)
-      // la fecha de hoy quedaba como "ayer" después de las 21:00. Se parsea en hora local.
-      const [anio, mes, dia] = formData.fechaProgramada.slice(0, 10).split('-').map(Number);
-      const selectedDate = new Date(anio, mes - 1, dia);
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      
-      if (selectedDate < today) {
-        newErrors.fechaProgramada = 'La fecha no puede ser en el pasado';
-      }
-    }
-
-    // ✅ VALIDACIONES PARA MODO COMPLETAR
-    if (modoCompletar) {
-      if (!resumenTrabajo.trim()) {
-        newErrors.resumenTrabajo = 'El resumen del trabajo es requerido';
-      } else if (resumenTrabajo.trim().length < 20) {
-        newErrors.resumenTrabajo = 'El resumen debe tener al menos 20 caracteres';
-      }
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  }, [formData, modoCompletar, resumenTrabajo]);
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-    
-    // ✅ MEJORA: Limpiar error solo si existe
-    if (errors[name]) {
-      setErrors(prev => ({
-        ...prev,
-        [name]: ''
-      }));
-    }
-  };
-
-  // ✅ MANEJADORES PARA FOTOS Y MATERIALES
-  const handleFotosAntesChange = (nuevasFotos) => {
-    setFotosAntes(nuevasFotos);
-  };
-
-  const handleFotosDespuesChange = (nuevasFotos) => {
-    setFotosDespues(nuevasFotos);
-  };
-
-  const handleMaterialesChange = (nuevosMateriales) => {
-    setMateriales(nuevosMateriales);
-  };
-
-  // ✅ MANEJADOR DE SUBMIT ACTUALIZADO
-const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    
-    if (!validateForm()) {
-        return;
-    }
-
-    try {
-        let resultado;
-
-        if (modoCompletar && mantenimiento) {
-            console.log('🔄 Completando mantenimiento:', mantenimiento.id);
-            
-            // ✅ COMPLETAR MANTENIMIENTO (igual que incidencias)
-            resultado = await completarMantenimiento(mantenimiento.id, {
-                resumenTrabajo,
-                materiales
-            });
-
-            // ✅ SUBIR FOTOS DESPUÉS si existen (igual que incidencias)
-            if (fotosDespues.length > 0) {
-                console.log('📸 Subiendo fotos después:', fotosDespues.length);
-                await subirFotosMantenimiento(mantenimiento.id, fotosDespues, 'despues');
-            }
-
-            // ✅ OFRECER DESCARGAR PDF INMEDIATAMENTE
-            if (resultado.success) {
-                console.log('✅ Mantenimiento completado - PDF disponible');
-                
-                setTimeout(() => {
-                    const descargarPDF = window.confirm(
-                        '✅ Mantenimiento completado exitosamente!\n\n' +
-                        '¿Deseas descargar el reporte PDF ahora?\n\n' +
-                        'El PDF incluirá:\n' +
-                        '• Información completa del mantenimiento\n' +
-                        '• Fotos antes/después del trabajo\n' +
-                        '• Materiales utilizados\n' +
-                        '• Resumen del trabajo realizado'
-                    );
-                    
-                    if (descargarPDF) {
-                        generarReportePDF(mantenimiento.id);
-                    }
-                }, 500);
-            }
-
-        } else if (mantenimiento && formData.estado === 'en_progreso') {
-            // ✅ INICIAR MANTENIMIENTO
-            resultado = await iniciarMantenimiento(mantenimiento.id);
-            
-            // ✅ SUBIR FOTOS ANTES si existen
-            if (fotosAntes.length > 0) {
-                console.log('📸 Subiendo fotos antes:', fotosAntes.length);
-                await subirFotosMantenimiento(mantenimiento.id, fotosAntes, 'antes');
-            }
-            
-            console.log('✅ Mantenimiento iniciado correctamente');
-
-        } else if (mantenimiento) {
-            // Edición normal
-            resultado = await actualizarMantenimiento(mantenimiento.id, {
-                plantId: formData.plantId,
-                tipo: formData.tipo,
-                descripcion: formData.descripcion,
-                fechaProgramada: formData.fechaProgramada,
-                estado: formData.estado
-            });
-            console.log('✅ Mantenimiento actualizado correctamente');
-            
-        } else {
-            // Nueva mantenimiento
-            resultado = await crearMantenimiento({
-                plantId: formData.plantId,
-                tipo: formData.tipo,
-                descripcion: formData.descripcion,
-                fechaProgramada: formData.fechaProgramada,
-                estado: formData.estado,
-                userId: user?.id
-            });
-            
-            // Subir fotos antes si existen
-            if (fotosAntes.length > 0 && resultado?.mantenimiento?.id) {
-                await subirFotosMantenimiento(resultado.mantenimiento.id, fotosAntes, 'antes');
-            }
-            console.log('✅ Mantenimiento creado correctamente');
-        }
-        
-        // ✅ CERRAR MODAL AUTOMÁTICAMENTE después de éxito
-        if (onMantenimientoGuardado) {
-            onMantenimientoGuardado();
-        }
-        handleClose();
-        
-    } catch (error) {
-        console.error('Error al guardar mantenimiento:', error);
-        setErrors(prev => ({
-            ...prev,
-            submit: error.response?.data?.message || 'Error al guardar el mantenimiento. Intenta nuevamente.'
-        }));
-    }
-};
-
-  // ✅ MEJORA: Cerrar modal con ESC
-  useEffect(() => {
-    const handleEscape = (e) => {
-      if (e.key === 'Escape' && isOpen) {
-        handleClose();
-      }
-    };
-
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
-  }, [isOpen, handleClose]);
+    guardar();
+  };
 
   const esEdicion = !!mantenimiento;
-  const puedeGestionarEstado = user?.rol === 'superadmin' || user?.rol === 'admin' || user?.rol === 'tecnico';
 
   if (!isOpen) return null;
 
@@ -562,7 +148,9 @@ const handleSubmit = async (e) => {
             <div className="border border-secondary-200 rounded-xl p-4 bg-secondary-50">
               <SubidaFotos
                 tipo="antes"
-                onFotosChange={handleFotosAntesChange}
+                onFotosChange={setFotosAntes}
+                etiqueta="mantenimiento"
+                devolverArchivos={false}
                 fotosExistentes={[]}
               />
             </div>
@@ -592,14 +180,7 @@ const handleSubmit = async (e) => {
                 </option>
               ))}
             </select>
-            {errors.plantId && (
-              <p className="text-sm text-error-600 flex items-center gap-1">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                {errors.plantId}
-              </p>
-            )}
+            <ErrorCampo mensaje={errors.plantId} />
           </div>
 
           {/* Campo Tipo */}
@@ -616,16 +197,16 @@ const handleSubmit = async (e) => {
                 onChange={handleChange}
                 className="flex-1 px-4 py-3 border border-secondary-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 hover:border-secondary-400"
               >
-                <option value="preventivo">Preventivo</option>
-                <option value="correctivo">Correctivo</option>
+                {TIPOS_MANTENIMIENTO.map(({ value, label }) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
               </select>
               <BadgeTipo tipo={formData.tipo} />
             </div>
             <p className="text-xs text-secondary-500">
-              {formData.tipo === 'preventivo' 
-                ? 'Mantenimiento programado para prevenir fallos' 
-                : 'Mantenimiento para corregir fallos existentes'
-              }
+              {formData.tipo === 'preventivo'
+                ? TIPOS_MANTENIMIENTO[0].ayuda
+                : TIPOS_MANTENIMIENTO[1].ayuda}
             </p>
           </div>
 
@@ -648,14 +229,7 @@ const handleSubmit = async (e) => {
                   : 'border-secondary-300 hover:border-secondary-400'
               }`}
             />
-            {errors.fechaProgramada && (
-              <p className="text-sm text-error-600 flex items-center gap-1">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                {errors.fechaProgramada}
-              </p>
-            )}
+            <ErrorCampo mensaje={errors.fechaProgramada} />
           </div>
 
           {/* Campo Descripción */}
@@ -677,14 +251,7 @@ const handleSubmit = async (e) => {
               }`}
               placeholder="Describe en detalle las tareas de mantenimiento a realizar, herramientas necesarias y procedimientos..."
             />
-            {errors.descripcion && (
-              <p className="text-sm text-error-600 flex items-center gap-1">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                {errors.descripcion}
-              </p>
-            )}
+            <ErrorCampo mensaje={errors.descripcion} />
             <div className="flex justify-between text-xs text-secondary-500">
               <span>Mínimo 10 caracteres</span>
               <span className={formData.descripcion.length < 10 ? 'text-error-500' : 'text-success-600'}>
@@ -715,21 +282,16 @@ const handleSubmit = async (e) => {
                   }`}
                   placeholder="Describe detalladamente el trabajo realizado, pasos seguidos, soluciones implementadas..."
                 />
-                {errors.resumenTrabajo && (
-                  <p className="text-sm text-error-600 flex items-center gap-1">
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    {errors.resumenTrabajo}
-                  </p>
-                )}
+                <ErrorCampo mensaje={errors.resumenTrabajo} />
               </div>
 
               {/* Fotos Después */}
               <div className="border border-secondary-200 rounded-xl p-4 bg-success-50">
                 <SubidaFotos
                   tipo="despues"
-                  onFotosChange={handleFotosDespuesChange}
+                  onFotosChange={setFotosDespues}
+                  etiqueta="mantenimiento"
+                  devolverArchivos={false}
                   fotosExistentes={[]}
                 />
               </div>
@@ -737,7 +299,8 @@ const handleSubmit = async (e) => {
               {/* Materiales Utilizados */}
               <div className="border border-secondary-200 rounded-xl p-4 bg-primary-50">
                 <FormularioMateriales
-                  onMaterialesChange={handleMaterialesChange}
+                  onMaterialesChange={setMateriales}
+                  campoNombre="material_nombre"
                   materialesIniciales={materiales}
                 />
               </div>
@@ -745,7 +308,7 @@ const handleSubmit = async (e) => {
           )}
 
           {/* Campo Estado (solo para admin/tecnico) */}
-          {puedeGestionarEstado && (
+          {puedeGestionarEstado(user) && (
             <div className="space-y-2">
               <label htmlFor="estado" className="block text-sm font-medium text-secondary-700">
                 Estado del Mantenimiento
@@ -758,9 +321,9 @@ const handleSubmit = async (e) => {
                   onChange={handleChange}
                   className="flex-1 px-4 py-3 border border-secondary-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 hover:border-secondary-400"
                 >
-                  <option value="pendiente">Pendiente</option>
-                  <option value="en_progreso">En Progreso</option>
-                  <option value="completado">Completado</option>
+                  {ESTADOS_MANTENIMIENTO.map(({ value, label }) => (
+                    <option key={value} value={value}>{label}</option>
+                  ))}
                 </select>
                 <BadgeEstado estado={formData.estado} />
               </div>
@@ -806,10 +369,7 @@ const handleSubmit = async (e) => {
             >
               {loading ? (
                 <>
-                  <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
+                  <Spinner />
                   Guardando...
                 </>
               ) : (

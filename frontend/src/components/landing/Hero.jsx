@@ -1,10 +1,6 @@
 // components/landing/Hero.jsx
 import React, { useState, useEffect } from 'react';
 
-const Hero = () => {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
-
 const slides = [
   {
     image: "/images/portada4.webp",
@@ -24,6 +20,10 @@ const slides = [
   }
 ];
 
+const Hero = () => {
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+
   // Preload images
   useEffect(() => {
     const preloadImages = async () => {
@@ -38,7 +38,7 @@ const slides = [
         });
         await Promise.all(imagePromises);
         setIsLoading(false);
-      } catch (error) {
+      } catch {
         setIsLoading(false);
       }
     };
@@ -52,7 +52,7 @@ const slides = [
       setCurrentSlide((prev) => (prev + 1) % slides.length);
     }, 6000);
     return () => clearInterval(interval);
-  }, [isLoading, slides.length]);
+  }, [isLoading]);
 
   const goToSlide = (index) => setCurrentSlide(index);
   const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % slides.length);
