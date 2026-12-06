@@ -24,6 +24,7 @@ function App() {
   const { 
     isAuthenticated, 
     login, 
+    logout,
     setLoading, 
     isLoading, 
     syncFromCache 
@@ -40,21 +41,22 @@ function App() {
       try {
         setLoading(true);
         
-        const fromCache = syncFromCache();
-        if (fromCache) {
-          console.log('✅ [APP] Autenticación restaurada desde cache');
-          setAuthChecked(true);
-          return;
-        }
-
+        // Siempre validar la sesión con el backend al iniciar: lo guardado en
+        // localStorage puede estar vencido o revocado.
         console.log('🔐 [APP] Verificando autenticación con backend...');
-        const result = await authService.checkAuth();
+        const result = await authService.checkAuth({ forzar: true });
         
         if (result.success && result.usuario) {
           console.log('✅ [APP] Usuario autenticado via backend');
-          login(result.usuario);
+          // Conservar el token guardado: login() lo reemplaza por el argumento
+          login(result.usuario, useAuthStore.getState().token);
+        } else if (result.status === 401 || result.status === 403) {
+          console.log('❌ [APP] Sesión inválida o vencida');
+          logout();
         } else {
-          console.log('❌ [APP] Usuario NO autenticado');
+          // Error de red/servidor: no cerrar sesión, usar lo guardado si existe
+          console.log('⚠️ [APP] Backend no disponible, usando sesión guardada');
+          syncFromCache();
         }
       } catch (error) {
         console.error('❌ [APP] Error en verifyInitialAuth:', error);
@@ -68,7 +70,7 @@ function App() {
     if (!authChecked) {
       verifyInitialAuth();
     }
-  }, [authChecked, login, setLoading, syncFromCache]);
+  }, [authChecked, login, logout, setLoading, syncFromCache]);
 
   if (!authChecked || isLoading) {
     console.log('🔄 [APP] Mostrando loading inicial...');
