@@ -61,7 +61,7 @@ describe('ModalIncidencia', () => {
     expect(incidenciasService.crearIncidencia).not.toHaveBeenCalled();
   });
 
-  it('crea la incidencia, avisa y se cierra', async () => {
+  it('crea la incidencia, muestra la confirmación y se cierra sola', async () => {
     incidenciasService.crearIncidencia.mockResolvedValue({ incidencia: { id: 99 } });
     const { form, onClose, onIncidenciaGuardada } = abrir();
     await screen.findByRole('option', { name: /Planta Norte/ });
@@ -69,12 +69,13 @@ describe('ModalIncidencia', () => {
     escribir('titulo', 'Bomba con fallas');
     escribir('descripcion', 'La bomba principal se detiene cada hora');
     fireEvent.submit(form);
-    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(await screen.findByText('Incidencia reportada')).toBeInTheDocument();
     expect(incidenciasService.crearIncidencia).toHaveBeenCalledWith({
       plantId: '2', titulo: 'Bomba con fallas', descripcion: 'La bomba principal se detiene cada hora', estado: 'pendiente',
     });
-    expect(onIncidenciaGuardada).toHaveBeenCalled();
+    expect(onIncidenciaGuardada).toHaveBeenCalledWith('Incidencia reportada');
     expect(incidenciasService.subirFotos).not.toHaveBeenCalled();
+    await waitFor(() => expect(onClose).toHaveBeenCalled(), { timeout: 4000 });
   });
 
   it('muestra el error del backend y no se cierra', async () => {
@@ -96,7 +97,8 @@ describe('ModalIncidencia', () => {
     expect(document.getElementById('titulo')).toHaveValue('Fuga de agua');
     escribir('titulo', 'Fuga de agua mayor');
     fireEvent.submit(form);
-    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(await screen.findByText('Incidencia actualizada')).toBeInTheDocument();
+    await waitFor(() => expect(onClose).toHaveBeenCalled(), { timeout: 4000 });
     expect(incidenciasService.actualizarIncidencia).toHaveBeenCalledWith(5, expect.objectContaining({ titulo: 'Fuga de agua mayor' }));
   });
 

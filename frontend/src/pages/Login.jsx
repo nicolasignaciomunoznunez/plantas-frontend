@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { authService } from '../services/authService';
 
@@ -11,6 +11,9 @@ export default function Login() {
 
   const { login } = useAuthStore();
   const navigate = useNavigate();
+  const location = useLocation();
+  // Mensaje que dejan otras pantallas (p. ej. contraseña restablecida o cuenta verificada)
+  const avisoExito = location.state?.message;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -28,6 +31,11 @@ export default function Login() {
       }
     } catch (error) {
       console.error('❌ [LOGIN] Error:', error);
+      // Cuenta sin verificar: llevar a la pantalla de verificación para pedir un código
+      if (error.response?.data?.code === 'EMAIL_NO_VERIFICADO') {
+        navigate('/register', { state: { verificarEmail: email } });
+        return;
+      }
       setError(error.response?.data?.message || 'Error al iniciar sesión');
     } finally {
       setIsLoading(false);
@@ -105,6 +113,12 @@ export default function Login() {
                 </p>
               </div>
 
+              {avisoExito && !error && (
+                <div className="mb-6 bg-success-50 border border-success-200 text-success-700 px-4 py-3 rounded-xl animate-fade-in">
+                  {avisoExito}
+                </div>
+              )}
+
               {error && (
                 <div className="mb-6 bg-error-50 border border-error-200 text-error-700 px-4 py-3 rounded-xl flex items-center animate-fade-in">
                   <svg className="w-5 h-5 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
@@ -178,9 +192,9 @@ export default function Login() {
                   </div>
 
                   <div className="text-sm">
-                    <a href="#" className="font-medium text-primary-600 hover:text-primary-500 transition-colors">
+                    <Link to="/olvide-contrasena" className="font-medium text-primary-600 hover:text-primary-500 transition-colors">
                       ¿Olvidaste tu contraseña?
-                    </a>
+                    </Link>
                   </div>
                 </div>
 

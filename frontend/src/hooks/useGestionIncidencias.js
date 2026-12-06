@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import { useIncidenciasStore } from '../stores/incidenciasStore';
 import { useAuthStore } from '../stores/authStore';
-import { calcularEstadisticasIncidencias, filtrarIncidencias } from '../domain/incidencias';
+import { calcularEstadisticasIncidencias, filtrarIncidencias, mensajeCambioEstado } from '../domain/incidencias';
 import { puedeGestionarEstado } from '../domain/trabajos';
 
 /**
@@ -66,7 +66,7 @@ export function useGestionIncidencias() {
   const cambiarEstado = useCallback(async (id, nuevoEstado) => {
     try {
       await cambiarEstadoIncidencia(id, nuevoEstado);
-      setSuccessMessage(`Estado cambiado a ${nuevoEstado} correctamente`);
+      setSuccessMessage(mensajeCambioEstado(nuevoEstado));
     } catch (err) {
       console.error('Error al cambiar estado:', err);
     }
@@ -84,11 +84,11 @@ export function useGestionIncidencias() {
     }
   }, [obtenerIncidencias]);
 
-  const alGuardar = useCallback(() => {
-    cerrarModal();
+  // El modal muestra su propia confirmación y se cierra solo; aquí solo se recarga la lista
+  const alGuardar = useCallback((mensaje) => {
     obtenerIncidencias(50);
-    setSuccessMessage(incidenciaEditando ? 'Incidencia actualizada correctamente' : 'Incidencia creada correctamente');
-  }, [cerrarModal, obtenerIncidencias, incidenciaEditando]);
+    setSuccessMessage(mensaje || (incidenciaEditando ? 'Incidencia actualizada' : 'Incidencia reportada'));
+  }, [obtenerIncidencias, incidenciaEditando]);
 
   const limpiarFiltros = useCallback(() => {
     setFiltroEstado('todos');

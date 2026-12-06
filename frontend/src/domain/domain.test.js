@@ -163,9 +163,10 @@ describe('domain/asignaciones', () => {
 });
 
 describe('domain/registro', () => {
-  it('reutiliza las reglas de contraseña y no envía la confirmación', () => {
-    expect(validarRegistro({ password: 'abcdef', confirmPassword: 'x' })).toBe('Las contraseñas no coinciden');
-    expect(validarRegistro({ password: 'abcdef', confirmPassword: 'abcdef' })).toBeNull();
+  it('exige contraseñas iguales de 8+ caracteres y no envía la confirmación', () => {
+    expect(validarRegistro({ password: 'abcdefgh', confirmPassword: 'x' })).toBe('Las contraseñas no coinciden');
+    expect(validarRegistro({ password: 'abcdef', confirmPassword: 'abcdef' })).toBe('La contraseña debe tener al menos 8 caracteres');
+    expect(validarRegistro({ password: 'abcdefgh', confirmPassword: 'abcdefgh' })).toBeNull();
     expect(datosRegistroParaEnviar({ nombre: 'A', email: 'a@x', password: 'p', confirmPassword: 'p', rol: 'cliente' }))
       .toEqual({ nombre: 'A', email: 'a@x', password: 'p', rol: 'cliente' });
   });
