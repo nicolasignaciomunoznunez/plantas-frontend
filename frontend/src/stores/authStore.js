@@ -11,6 +11,7 @@ export const useAuthStore = create(
       token: null,
       isAuthenticated: false,
       isLoading: true,
+      perfilLoading: false,
       error: null,
 
       login: (userData, authToken) => {
@@ -69,7 +70,7 @@ export const useAuthStore = create(
 
       // ✅ NUEVAS ACCIONES PARA PERFIL
       actualizarPerfil: async (datosPerfil) => {
-        set({ isLoading: true, error: null });
+        set({ perfilLoading: true, error: null });
         try {
           const response = await authService.actualizarPerfil(datosPerfil);
           
@@ -82,7 +83,7 @@ export const useAuthStore = create(
             
             set({ 
               user: usuarioActualizado, 
-              isLoading: false 
+              perfilLoading: false 
             });
             
             return { 
@@ -93,7 +94,7 @@ export const useAuthStore = create(
           } else {
             set({ 
               error: response.message, 
-              isLoading: false 
+              perfilLoading: false 
             });
             return { 
               success: false, 
@@ -105,7 +106,7 @@ export const useAuthStore = create(
           const errorMessage = error.response?.data?.message || 'Error de conexión al actualizar perfil';
           set({ 
             error: errorMessage, 
-            isLoading: false 
+            perfilLoading: false 
           });
           return { 
             success: false, 
@@ -115,11 +116,11 @@ export const useAuthStore = create(
       },
 
       cambiarContraseña: async (datosContraseña) => {
-        set({ isLoading: true, error: null });
+        set({ perfilLoading: true, error: null });
         try {
           const response = await authService.cambiarContraseña(datosContraseña);
           
-          set({ isLoading: false, error: null });
+          set({ perfilLoading: false, error: null });
           return response;
         } catch (error) {
           console.error('❌ [AUTH STORE] Error completo cambiar contraseña:', error);
@@ -128,7 +129,7 @@ export const useAuthStore = create(
           const errorMessage = backendMessage || 'Error de conexión al cambiar contraseña';
           set({ 
             error: errorMessage, 
-            isLoading: false 
+            perfilLoading: false 
           });
           return { 
             success: false, 
@@ -139,7 +140,7 @@ export const useAuthStore = create(
 
       // ✅ Obtener perfil fresco del servidor
       obtenerPerfilActualizado: async () => {
-        set({ isLoading: true, error: null });
+        set({ perfilLoading: true, error: null });
         try {
           const response = await authService.getProfile();
           
@@ -149,7 +150,7 @@ export const useAuthStore = create(
             
             set({ 
               user: response.usuario, 
-              isLoading: false 
+              perfilLoading: false 
             });
             
             return { 
@@ -159,7 +160,7 @@ export const useAuthStore = create(
           } else {
             set({ 
               error: response.message, 
-              isLoading: false 
+              perfilLoading: false 
             });
             return { 
               success: false, 
@@ -171,7 +172,7 @@ export const useAuthStore = create(
           const errorMessage = error.response?.data?.message || 'Error de conexión al obtener perfil';
           set({ 
             error: errorMessage, 
-            isLoading: false 
+            perfilLoading: false 
           });
           return { 
             success: false, 
