@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { usePlantasStore } from '../../stores/plantasStore';
 import { useAuthStore } from '../../stores/authStore';
+import { useDialogo } from '../../hooks/useDialogo';
 
 export default function ModalPlanta({ isOpen, onClose, planta }) {
   const { crearPlanta, actualizarPlanta, loading } = usePlantasStore();
@@ -91,13 +92,16 @@ export default function ModalPlanta({ isOpen, onClose, planta }) {
     onClose();
   };
 
+  const dialogo = useDialogo(isOpen, handleClose);
+
   if (!isOpen) return null;
 
   const esEdicion = !!planta;
 
   return (
     <div className="modal-backdrop">
-      <div 
+      <div
+        {...dialogo.props}
         className="modal-panel max-w-md"
         onClick={(e) => e.stopPropagation()}
       >
@@ -110,7 +114,7 @@ export default function ModalPlanta({ isOpen, onClose, planta }) {
               </svg>
             </div>
             <div>
-              <h2 className="text-xl font-bold text-secondary-900">
+              <h2 id={dialogo.tituloId} className="text-xl font-bold text-secondary-900">
                 {esEdicion ? 'Editar infraestructura' : 'Nueva Infraestructura'}
               </h2>
               <p className="text-sm text-secondary-500">
@@ -119,7 +123,9 @@ export default function ModalPlanta({ isOpen, onClose, planta }) {
             </div>
           </div>
           <button
+            type="button"
             onClick={handleClose}
+            aria-label="Cerrar"
             className="w-8 h-8 flex items-center justify-center text-secondary-500 hover:text-secondary-600 hover:bg-secondary-100 rounded-lg transition-all duration-200"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

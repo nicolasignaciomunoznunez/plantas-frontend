@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useReportesStore } from '../../stores/reportesStore';
 import { useAuthStore } from '../../stores/authStore';
-import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { useDialogo } from '../../hooks/useDialogo';
 
 export default function ModalReporte({ isOpen, onClose, plantas }) {
   const { generarReporte, loading } = useReportesStore();
@@ -16,8 +16,8 @@ export default function ModalReporte({ isOpen, onClose, plantas }) {
     titulo: ''  // ✅ AGREGAR TITULO
   });
 
-  // Cerrar modal con tecla Escape
-  useEscapeKey(isOpen, () => handleClose());
+  // Foco atrapado, Escape para cerrar y foco devuelto al cerrar
+  const dialogo = useDialogo(isOpen, () => handleClose());
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -91,7 +91,8 @@ export default function ModalReporte({ isOpen, onClose, plantas }) {
 
   return (
     <div className="modal-backdrop">
-      <div 
+      <div
+        {...dialogo.props}
         className="modal-panel max-w-2xl"
         onClick={(e) => e.stopPropagation()}
       >
@@ -104,7 +105,7 @@ export default function ModalReporte({ isOpen, onClose, plantas }) {
               </svg>
             </div>
             <div className="min-w-0 flex-1">
-              <h2 className="text-lg sm:text-xl font-bold text-secondary-900 truncate">
+              <h2 id={dialogo.tituloId} className="text-lg sm:text-xl font-bold text-secondary-900 truncate">
                 Generar Nuevo Reporte
               </h2>
               <p className="text-xs sm:text-sm text-secondary-500 truncate">
@@ -115,7 +116,7 @@ export default function ModalReporte({ isOpen, onClose, plantas }) {
           <button
             onClick={handleClose}
             className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center text-secondary-500 hover:text-secondary-600 hover:bg-secondary-100 rounded-lg transition-all duration-200 flex-shrink-0"
-            aria-label="Cerrar modal"
+            aria-label="Cerrar"
           >
             <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -240,12 +241,12 @@ export default function ModalReporte({ isOpen, onClose, plantas }) {
 
           {/* Información del reporte */}
           <div className="bg-primary-50 rounded-lg sm:rounded-xl p-3 sm:p-4 border border-primary-200">
-            <h4 className="text-sm font-medium text-primary-800 mb-2 sm:mb-3 flex items-center gap-2">
+            <h3 className="text-sm font-medium text-primary-800 mb-2 sm:mb-3 flex items-center gap-2">
               <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               Información del reporte
-            </h4>
+            </h3>
             <div className="text-xs sm:text-sm text-primary-700 space-y-1 sm:space-y-2">
               <div className="flex justify-between flex-wrap gap-1">
                 <span className="font-medium">Archivo:</span>

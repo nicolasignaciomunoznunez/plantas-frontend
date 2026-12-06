@@ -7,7 +7,7 @@ export default function FiltrosMantenimiento({ filtros, onCambiarFiltro, onLimpi
   return (
     <div className="bg-white rounded-2xl p-6 shadow-sm border border-secondary-100">
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-4">
-        <h3 className="text-lg font-semibold text-secondary-900">Filtros y Búsqueda</h3>
+        <h2 className="text-lg font-semibold text-secondary-900">Filtros y Búsqueda</h2>
 
         <div className="flex items-center gap-3 text-sm text-secondary-500">
           <span>Mostrando</span>
@@ -26,7 +26,7 @@ export default function FiltrosMantenimiento({ filtros, onCambiarFiltro, onLimpi
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
         {/* Búsqueda */}
         <div className="lg:col-span-2">
-          <label className="block text-sm font-medium text-secondary-700 mb-2">
+          <label htmlFor="mantenimientos-busqueda" className="block text-sm font-medium text-secondary-700 mb-2">
             Buscar mantenimientos
           </label>
           <div className="relative">
@@ -36,6 +36,7 @@ export default function FiltrosMantenimiento({ filtros, onCambiarFiltro, onLimpi
               </svg>
             </div>
             <input
+              id="mantenimientos-busqueda"
               type="text"
               name="busqueda"
               value={filtros.busqueda}
@@ -48,10 +49,11 @@ export default function FiltrosMantenimiento({ filtros, onCambiarFiltro, onLimpi
 
         {/* Filtro Estado */}
         <div>
-          <label className="block text-sm font-medium text-secondary-700 mb-2">
+          <label htmlFor="mantenimientos-filtro-estado" className="block text-sm font-medium text-secondary-700 mb-2">
             Estado
           </label>
           <select
+            id="mantenimientos-filtro-estado"
             name="estado"
             value={filtros.estado}
             onChange={handleChange}
@@ -65,10 +67,11 @@ export default function FiltrosMantenimiento({ filtros, onCambiarFiltro, onLimpi
 
         {/* Filtro Tipo */}
         <div>
-          <label className="block text-sm font-medium text-secondary-700 mb-2">
+          <label htmlFor="mantenimientos-filtro-tipo" className="block text-sm font-medium text-secondary-700 mb-2">
             Tipo
           </label>
           <select
+            id="mantenimientos-filtro-tipo"
             name="tipo"
             value={filtros.tipo}
             onChange={handleChange}
@@ -82,10 +85,11 @@ export default function FiltrosMantenimiento({ filtros, onCambiarFiltro, onLimpi
 
         {/* Filtro Planta */}
         <div>
-          <label className="block text-sm font-medium text-secondary-700 mb-2">
+          <label htmlFor="mantenimientos-filtro-planta" className="block text-sm font-medium text-secondary-700 mb-2">
             Infraestructura
           </label>
           <select
+            id="mantenimientos-filtro-planta"
             name="planta"
             value={filtros.planta}
             onChange={handleChange}

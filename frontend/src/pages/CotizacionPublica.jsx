@@ -106,8 +106,8 @@ export default function CotizacionPublica() {
 
                 {rechazando && (
                   <div className="space-y-2">
-                    <label className="block text-sm font-medium text-secondary-700">¿Nos cuentas por qué? (opcional)</label>
-                    <textarea value={motivo} onChange={(e) => setMotivo(e.target.value)} rows={3} maxLength={2000} className="block w-full px-3 py-2 border border-secondary-300 rounded-lg" />
+                    <label htmlFor="cotizacion-publica-motivo" className="block text-sm font-medium text-secondary-700">¿Nos cuentas por qué? (opcional)</label>
+                    <textarea id="cotizacion-publica-motivo" value={motivo} onChange={(e) => setMotivo(e.target.value)} rows={3} maxLength={2000} className="block w-full px-3 py-2 border border-secondary-300 rounded-lg" />
                   </div>
                 )}
               </div>

@@ -4,10 +4,11 @@ export default function FiltrosAsignacion({ filtros, onCambiarFiltros, plantas, 
     <div className="bg-white rounded-2xl p-6 shadow-soft border border-secondary-100">
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 md:gap-6">
         <div className="space-y-2">
-          <label className="block text-sm font-semibold text-secondary-700">
+          <label htmlFor="asignacion-filtro-tipo" className="block text-sm font-semibold text-secondary-700">
             Tipo de Usuario
           </label>
           <select
+            id="asignacion-filtro-tipo"
             value={filtros.rol}
             onChange={(e) => onCambiarFiltros({...filtros, rol: e.target.value})}
             className="w-full px-3 md:px-4 py-2 md:py-3 border border-secondary-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-300 bg-secondary-50 hover:bg-white text-sm md:text-base"
@@ -18,10 +19,11 @@ export default function FiltrosAsignacion({ filtros, onCambiarFiltros, plantas, 
         </div>
 
         <div className="space-y-2">
-          <label className="block text-sm font-semibold text-secondary-700">
+          <label htmlFor="asignacion-filtro-planta" className="block text-sm font-semibold text-secondary-700">
             Filtrar Infraestructura
           </label>
           <select
+            id="asignacion-filtro-planta"
             value={filtros.plantaId}
             onChange={(e) => onCambiarFiltros({...filtros, plantaId: e.target.value})}
             className="w-full px-3 md:px-4 py-2 md:py-3 border border-secondary-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-300 bg-secondary-50 hover:bg-white text-sm md:text-base"
@@ -36,10 +38,11 @@ export default function FiltrosAsignacion({ filtros, onCambiarFiltros, plantas, 
         </div>
 
         <div className="space-y-2">
-          <label className="block text-sm font-semibold text-secondary-700">
+          <label htmlFor="asignacion-vista" className="block text-sm font-semibold text-secondary-700">
             Vista
           </label>
           <select
+            id="asignacion-vista"
             value={filtros.vista}
             onChange={(e) => onCambiarFiltros({...filtros, vista: e.target.value})}
             className="w-full px-3 md:px-4 py-2 md:py-3 border border-secondary-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-300 bg-secondary-50 hover:bg-white text-sm md:text-base"

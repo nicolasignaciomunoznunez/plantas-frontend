@@ -129,6 +129,7 @@ export default function ChecklistMantenimiento({ mantenimientoId, readonly = fal
             value={nuevoItem}
             onChange={(e) => setNuevoItem(e.target.value)}
             placeholder="Agregar nueva tarea al checklist..."
+            aria-label="Nueva tarea del checklist"
             className="flex-1 px-4 py-3 border border-secondary-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 hover:border-secondary-400"
           />
           <button
@@ -164,6 +165,7 @@ export default function ChecklistMantenimiento({ mantenimientoId, readonly = fal
                     type="checkbox"
                     checked={item.completado || false}
                     onChange={(e) => handleToggleCompletado(item.id, e.target.checked)}
+                    aria-label={`Marcar como completada: ${item.item}`}
                     disabled={readonly || estaActualizando}
                     className="w-5 h-5 text-primary-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 cursor-pointer disabled:cursor-not-allowed"
                   />
@@ -201,6 +203,7 @@ export default function ChecklistMantenimiento({ mantenimientoId, readonly = fal
                   disabled={estaActualizando}
                   className="p-2 text-secondary-500 hover:text-error-600 hover:bg-error-50 rounded-lg transition-all duration-200 disabled:opacity-50"
                   title="Eliminar item"
+                  aria-label={`Eliminar tarea: ${item.item}`}
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
