@@ -29,7 +29,7 @@ export default function GestionUsuarios() {
     } finally {
       setLoading(false);
     }
-  }, [user.id]);
+  }, []);
 
   useEffect(() => {
     cargarUsuarios();
