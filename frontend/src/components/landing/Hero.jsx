@@ -166,7 +166,7 @@ const Hero = () => {
             <button
               key={index}
               type="button"
-              aria-label={`Ir al slide ${index + 1}`}
+              aria-label={`Ir a la diapositiva ${index + 1}`}
               aria-current={index === currentSlide ? 'true' : undefined}
               className="p-2 -m-1 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
               onClick={() => goToSlide(index)}
