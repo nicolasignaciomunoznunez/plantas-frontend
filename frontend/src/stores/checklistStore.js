@@ -2,7 +2,7 @@
 import { create } from 'zustand';
 import { mantenimientoService } from '../services/mantenimientoService';
 
-export const useChecklistStore = create((set, get) => ({
+export const useChecklistStore = create((set) => ({
   // Estado
   checklist: [],
   loading: false,

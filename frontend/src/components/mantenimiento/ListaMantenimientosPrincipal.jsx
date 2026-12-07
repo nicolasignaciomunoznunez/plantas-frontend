@@ -19,24 +19,12 @@ export default function ListaMantenimientosPrincipal({
   onEditarMantenimiento,
   onIniciarMantenimiento,
   onCompletarMantenimiento,
-  onGenerarPDF,
   loading 
 }) {
-  const { cambiarEstadoMantenimiento, generarReportePDF } = useMantenimientoStore();
+  const { generarReportePDF } = useMantenimientoStore();
   const { user } = useAuthStore();
   const [mantenimientoActualizando, setMantenimientoActualizando] = useState(null);
   const [pdfGenerando, setPdfGenerando] = useState(null);
-
-  const handleCambiarEstado = async (id, nuevoEstado) => {
-    setMantenimientoActualizando(id);
-    try {
-      await cambiarEstadoMantenimiento(id, nuevoEstado);
-    } catch (error) {
-      console.error('Error al cambiar estado:', error);
-    } finally {
-      setMantenimientoActualizando(null);
-    }
-  };
 
   // ✅ NUEVO: Handler para generar PDF
   const handleGenerarPDF = async (mantenimientoId) => {

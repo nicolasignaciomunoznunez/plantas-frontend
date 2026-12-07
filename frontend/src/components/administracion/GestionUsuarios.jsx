@@ -1,5 +1,5 @@
 // components/administracion/GestionUsuarios.jsx
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuthStore } from '../../stores/authStore';
 import { authService } from '../../services/authService';
 
@@ -14,11 +14,7 @@ export default function GestionUsuarios() {
   });
 
   // Cargar usuarios
-  useEffect(() => {
-    cargarUsuarios();
-  }, []);
-
-  const cargarUsuarios = async () => {
+  const cargarUsuarios = useCallback(async () => {
     try {
       setLoading(true);
       const response = await authService.obtenerUsuarios();
@@ -33,7 +29,11 @@ export default function GestionUsuarios() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    cargarUsuarios();
+  }, [cargarUsuarios]);
 
   const cambiarRolUsuario = async (usuarioId, nuevoRol) => {
     try {
