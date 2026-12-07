@@ -6,7 +6,14 @@ import { calcularTotales, formatearCLP, TASA_IVA } from './formato';
 
 const ITEM_VACIO = { descripcion: '', cantidad: 1, unidad: 'un', precio_unitario: '' };
 
-const estadoInicial = (cotizacion) => ({
+// solicitud: pedido del cliente que se está cotizando (rellena planta, cliente y texto)
+const estadoInicial = (cotizacion, solicitud = null) => solicitud ? {
+  ...estadoInicial(null),
+  plantId: String(solicitud.plantId),
+  clienteId: String(solicitud.clienteId),
+  titulo: solicitud.titulo,
+  descripcion: solicitud.descripcion
+} : ({
   plantId: cotizacion?.plantId ? String(cotizacion.plantId) : '',
   tipoCliente: cotizacion && !cotizacion.clienteId ? 'externo' : 'cuenta',
   clienteId: cotizacion?.clienteId ? String(cotizacion.clienteId) : '',
@@ -26,19 +33,19 @@ const estadoInicial = (cotizacion) => ({
 const inputClass = 'block w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm bg-white';
 const labelClass = 'block text-sm font-medium text-secondary-700 mb-1';
 
-export default function ModalCotizacion({ isOpen, onClose, plantas, cotizacion = null }) {
-  const { crearCotizacion, actualizarCotizacion } = useCotizacionesStore();
-  const [form, setForm] = useState(() => estadoInicial(cotizacion));
+export default function ModalCotizacion({ isOpen, onClose, plantas, cotizacion = null, solicitud = null }) {
+  const { crearCotizacion, actualizarCotizacion, obtenerSolicitudes } = useCotizacionesStore();
+  const [form, setForm] = useState(() => estadoInicial(cotizacion, solicitud));
   const [clientes, setClientes] = useState([]);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     if (isOpen) {
-      setForm(estadoInicial(cotizacion));
+      setForm(estadoInicial(cotizacion, solicitud));
       setError('');
     }
-  }, [isOpen, cotizacion]);
+  }, [isOpen, cotizacion, solicitud]);
 
   // Clientes con cuenta asignados a la planta elegida
   useEffect(() => {
@@ -103,7 +110,10 @@ export default function ModalCotizacion({ isOpen, onClose, plantas, cotizacion =
     setGuardando(true);
     try {
       if (cotizacion) await actualizarCotizacion(cotizacion.id, datos);
-      else await crearCotizacion(datos);
+      else {
+        await crearCotizacion(solicitud ? { ...datos, solicitudId: solicitud.id } : datos);
+        if (solicitud) obtenerSolicitudes().catch(() => {});
+      }
       onClose();
     } catch (err) {
       setError(err.response?.data?.message || 'No se pudo guardar la cotización');
@@ -117,7 +127,7 @@ export default function ModalCotizacion({ isOpen, onClose, plantas, cotizacion =
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-3xl my-8">
         <div className="flex items-center justify-between px-6 py-4 border-b border-secondary-200">
           <h2 className="text-xl font-bold text-secondary-900 font-heading">
-            {cotizacion ? `Editar ${cotizacion.numero}` : 'Nueva cotización'}
+            {cotizacion ? `Editar ${cotizacion.numero}` : solicitud ? 'Cotizar solicitud del cliente' : 'Nueva cotización'}
           </h2>
           <button type="button" onClick={onClose} className="text-secondary-500 hover:text-secondary-600 text-2xl leading-none" aria-label="Cerrar">×</button>
         </div>

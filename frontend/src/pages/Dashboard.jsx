@@ -307,10 +307,13 @@ export default function Dashboard() {
           </div>
           
           <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
-            {/* ✅ BOTÓN CREAR PLANTA */}
-            {(esSuperAdmin || esAdmin) && (
+            {/* ✅ BOTÓN CREAR PLANTA: solo el superadmin crea plantas (el backend responde 403 al resto).
+                No existe la ruta /plantas/crear (caía en /plantas/:id con id "crear"):
+                se abre el modal de la página de plantas */}
+            {esSuperAdmin && (
               <Link
-                to="/plantas/crear"
+                to="/plantas"
+                state={{ crearPlanta: true }}
                 className="bg-gradient-primary text-white px-6 py-3 rounded-xl hover:shadow-large transition-all duration-300 transform hover:scale-105 flex items-center gap-2 font-semibold shadow-lg justify-center"
               >
                 <span className="text-lg">+</span>

@@ -76,7 +76,9 @@ const Hero = () => {
       )}
 
       <div className={`relative h-screen overflow-hidden ${isLoading ? 'hidden' : 'block'}`}>
-        {slides.map((slide, index) => (
+        {slides.map((slide, index) => {
+          const HeadingTag = index === 0 ? 'h1' : 'h2';
+          return (
           <div
             key={index}
             className={`absolute inset-0 transition-all duration-700 ease-out ${
@@ -105,12 +107,13 @@ const Hero = () => {
                   </div>
                   
                   {/* Título PRINCIPAL */}
-                  <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold mb-4 lg:mb-6 leading-tight text-white"> {/* ✅ Texto más pequeño en móvil */}
+                  {/* Solo el primer slide es <h1>: la página debe tener un único título principal */}
+                  <HeadingTag className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold mb-4 lg:mb-6 leading-tight text-white">
                     {slide.title}{' '}
                     <span className="block text-white font-heading mt-2">
                       {slide.highlighted}
                     </span>
-                  </h1>
+                  </HeadingTag>
                   
                   {/* Subtítulo */}
                   <p className="text-lg sm:text-xl lg:text-2xl mb-6 lg:mb-8 leading-relaxed text-white max-w-3xl mx-auto lg:mx-0"> {/* ✅ Texto más pequeño */}
@@ -137,11 +140,13 @@ const Hero = () => {
               </div>
             </div>
           </div>
-        ))}
+          );
+        })}
         
         {/* Controles de navegación - SOLO EN DESKTOP */}
         <button
           onClick={prevSlide}
+          aria-label="Slide anterior"
           className="hidden lg:block absolute left-4 lg:left-8 top-1/2 transform -translate-y-1/2 bg-white/20 hover:bg-white/30 text-white p-4 rounded-xl transition-all duration-300 backdrop-blur-sm z-20" 
         >
           ‹
@@ -149,6 +154,7 @@ const Hero = () => {
         
         <button
           onClick={nextSlide}
+          aria-label="Slide siguiente"
           className="hidden lg:block absolute right-4 lg:right-8 top-1/2 transform -translate-y-1/2 bg-white/20 hover:bg-white/30 text-white p-4 rounded-xl transition-all duration-300 backdrop-blur-sm z-20" 
         >
           ›
@@ -159,11 +165,18 @@ const Hero = () => {
           {slides.map((_, index) => (
             <button
               key={index}
-              className={`w-2 h-2 lg:w-3 lg:h-3 rounded-full transition-all ${
-                index === currentSlide ? 'bg-white scale-125' : 'bg-white/50 hover:bg-white/70'
-              }`} 
+              type="button"
+              aria-label={`Ir al slide ${index + 1}`}
+              aria-current={index === currentSlide ? 'true' : undefined}
+              className="p-2 -m-1 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
               onClick={() => goToSlide(index)}
-            />
+            >
+              <span
+                className={`block w-2 h-2 lg:w-3 lg:h-3 rounded-full transition-all ${
+                  index === currentSlide ? 'bg-white scale-125' : 'bg-white/50 hover:bg-white/70'
+                }`}
+              />
+            </button>
           ))}
         </div>
       </div>

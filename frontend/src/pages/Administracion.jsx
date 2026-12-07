@@ -26,7 +26,7 @@ export default function Administracion() {
               Gestiona usuarios y asigna infraestructuras del sistema
             </p>
           </div>
-          <div className="self-start sm:self-auto bg-primary-100 text-primary-800 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap">
+          <div className="self-start sm:self-auto shrink-0 bg-primary-100 text-primary-800 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap">
             {user?.rol === 'superadmin' ? 'Super Administrador' : 'Administrador'}
           </div>
         </div>

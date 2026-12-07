@@ -60,6 +60,7 @@ export default function Header({ className = '' }) {
           {/* Botón para toggle sidebar - Solo en móvil */}
           <button
     onClick={() => window.openSidebarMobile?.()} // ✅ CAMBIADO AQUÍ
+    aria-label="Abrir menú"
     className="lg:hidden p-2 rounded-lg text-secondary-600 hover:text-primary-600 hover:bg-primary-50 transition-all duration-200"
   >
     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -111,7 +112,7 @@ export default function Header({ className = '' }) {
         <div className="flex items-center gap-3 flex-shrink-0">
           {/* Notificaciones - Solo en desktop */}
           <div className="hidden md:flex items-center gap-2">
-            <button className="p-2 text-secondary-500 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition-all duration-200 relative">
+            <button aria-label="Notificaciones" className="p-2 text-secondary-500 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition-all duration-200 relative">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-5 5v-5zM10.5 3.75a6 6 0 0 1 5.5 3.366M3.75 21h13.5a1.5 1.5 0 0 0 1.5-1.5v-9a1.5 1.5 0 0 0-1.5-1.5H3.75a1.5 1.5 0 0 0-1.5 1.5v9a1.5 1.5 0 0 0 1.5 1.5z" />
               </svg>
@@ -124,6 +125,8 @@ export default function Header({ className = '' }) {
           <div className="relative" ref={dropdownRef}>
             <button
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+              aria-label="Menú de usuario"
+              aria-expanded={isDropdownOpen}
               className="flex items-center gap-2 p-2 rounded-xl hover:bg-primary-50 transition-all duration-200 group min-w-0 border border-transparent hover:border-primary-200"
             >
               {/* Avatar */}
