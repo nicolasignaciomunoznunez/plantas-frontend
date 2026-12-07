@@ -198,6 +198,14 @@ export const useAuthStore = create(
     }),
     {
       name: 'auth-storage',
+      // Guardar solo la sesión. Los estados de carga y error son de la pestaña
+      // actual: si se persistían, un isLoading:true guardado podía dejar la app
+      // esperando al recargar.
+      partialize: (state) => ({
+        user: state.user,
+        token: state.token,
+        isAuthenticated: state.isAuthenticated,
+      }),
       onRehydrateStorage: () => {
         console.log('🔄 [AUTH STORE] Iniciando rehidratación...');
         

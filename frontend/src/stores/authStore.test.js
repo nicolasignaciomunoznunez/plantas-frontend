@@ -25,6 +25,13 @@ describe('authStore', () => {
     expect(JSON.parse(localStorage.getItem('auth-storage')).state.isAuthenticated).toBe(false);
   });
 
+  it('solo persiste la sesión, no los estados de carga ni errores', () => {
+    useAuthStore.getState().login({ id: 1 }, 'tok');
+    useAuthStore.setState({ isLoading: true, error: 'x' });
+    const guardado = JSON.parse(localStorage.getItem('auth-storage')).state;
+    expect(Object.keys(guardado).sort()).toEqual(['isAuthenticated', 'token', 'user']);
+  });
+
   it('tieneRol acepta un rol o una lista', () => {
     useAuthStore.getState().login({ id: 1, rol: 'tecnico' }, 't');
     expect(useAuthStore.getState().tieneRol('tecnico')).toBe(true);
