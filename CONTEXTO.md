@@ -9,7 +9,7 @@ InfraExpert (https://infraexpert.cl) es una empresa chilena de mantención integ
 1. **Landing pública** (`/`): página comercial con servicios, proyectos, FAQ y contacto.
 2. **Plataforma de gestión** (rutas protegidas): administra plantas, incidencias, mantenimientos, reportes y usuarios, con permisos por rol.
 
-El backend es una API REST separada (no está en este repo), en `https://api.infraexpert.cl/api`.
+El backend es una API REST separada (no está en este repo), en Render (`https://plantas-backend-vkyt.onrender.com/api`); `api.infraexpert.cl` aún no apunta al backend.
 
 ## 2. Stack
 
@@ -30,8 +30,7 @@ El backend es una API REST separada (no está en este repo), en `https://api.inf
 
 ```
 frontend/
-├── index.html              # Metadatos SEO + contenido oculto para bots
-├── render-for-bots.js      # Servidor Node que entrega HTML distinto a buscadores
+├── index.html              # Metadatos SEO, Open Graph y datos estructurados (JSON-LD)
 ├── vite.config.js          # Proxy /api -> localhost:8080 en dev; elimina console.* en build
 ├── .env                    # VITE_API_URL de producción (versionado en git)
 ├── .env.development        # VITE_API_URL=/api (usa el proxy de Vite)
@@ -109,9 +108,10 @@ npm run dev       # http://localhost:5173, proxy /api -> http://localhost:8080
 npm run build     # genera dist/
 npm run preview
 npm run lint
+npm test          # Vitest + Testing Library
 ```
 
-Variables de entorno: `VITE_API_URL` (si falta, usa `https://api.infraexpert.cl/api`).
+Variables de entorno: `VITE_API_URL` (si falta, usa `https://plantas-backend-vkyt.onrender.com/api`).
 
 ## 8. Estado actual y deuda técnica (revisión 2026-12-05)
 
@@ -119,17 +119,17 @@ Resultados medidos:
 - `npm run build`: **compila**, pero en un solo bundle de JS de **670 KB** (162 KB gzip), sin carga diferida por ruta.
 - `npm run lint`: **60 problemas** (54 errores, 6 advertencias): 36 variables sin usar, 12 `no-undef`, 6 `exhaustive-deps`.
 - `npm audit --omit=dev`: **18 vulnerabilidades** (1 crítica, 14 altas). Dependencias directas afectadas: axios, postcss, react-router-dom, react-use.
-- No hay tests.
+- No había tests (agregados después: ver sección 10).
 
 Bugs detectados:
 1. **Redirección rota con HashRouter**: `api.js` (401), `ProtectedRoute.jsx` y `Profile.jsx` usan `window.location.href = '/login'` o `'/dashboard'`, que no existen con HashRouter (deben ser `/#/...` o `navigate()`).
 2. **`generarReportePDF` no está definida** en `ModalIncidencia.jsx:444`: falla al pedir el PDF al crear una incidencia.
 3. **`useCallback` sin importar** en el hook `useLayout` de `Layout.jsx`.
-4. **`render-for-bots.js` usa `require`** en un paquete con `"type": "module"`, por lo que no arranca tal cual.
+4. ~~`render-for-bots.js` usa `require` en un paquete ESM~~ (archivo eliminado, ver SEO).
 
 Riesgos para producción:
 - **Sesión**: token en localStorage (expuesto a XSS) combinado con cookies; la sesión se restaura desde localStorage sin validar con el backend.
-- **SEO**: HashRouter impide indexar rutas; `index.html` tiene un `<div>` oculto dentro de `<head>` (HTML inválido) y `render-for-bots.js` entrega contenido distinto a los buscadores (cloaking, penalizable por Google). `robots.txt` bloquea `/dashboard/`, que con HashRouter no aplica.
+- **SEO** (resuelto 2026-12-05): se quitó el contenido oculto de `index.html` y `render-for-bots.js` (cloaking). Se mantiene HashRouter: la landing vive en `/`, que es lo único que necesita indexarse. `sitemap.xml` solo lista la raíz y usa el mismo dominio que el canonical (`https://www.infraexpert.cl/`).
 - **Logs**: muchos `console.log` con datos de usuario (se eliminan en el build por `esbuild.drop`, pero siguen en desarrollo).
 - **Mantenibilidad**: componentes muy grandes (`ModalIncidencia.jsx` 37 KB, `ModalMantenimiento.jsx` 35 KB, `Profile.jsx` 31 KB); README es la plantilla de Vite.
 - **Sin ErrorBoundary**: un error de render deja la pantalla en blanco.
@@ -140,3 +140,16 @@ Riesgos para producción:
 2. **Seguridad y sesión**: arreglar redirecciones y bugs de `no-undef`, unificar la autenticación, validar sesión con el backend, actualizar dependencias vulnerables.
 3. **Build de producción**: carga diferida por ruta, ErrorBoundary, limpieza de lint, revisar SEO (BrowserRouter o prerender de la landing, quitar cloaking), README real.
 4. **Calidad**: tests básicos (login, permisos) y dividir componentes grandes.
+
+## 10. Pruebas
+
+`npm test` corre Vitest con jsdom. Los archivos `*.test.js(x)` viven junto al código que prueban; `src/test/` tiene el setup y un mock de `api`.
+
+| Área | Archivos | Qué cubre |
+|---|---|---|
+| Utilidades | `utils/roles.test.js`, `utils/cache.test.js` | Permisos por rol, TTL de la caché de sesión |
+| Servicios | `services/api.test.js`, `services/authService.test.js`, `services/services.test.js` | Token Bearer, manejo de 401, endpoints y validaciones de cada servicio |
+| Stores | `stores/stores.test.js`, `stores/authStore.test.js`, `stores/contrato.test.js` | Estado tras cada acción, errores, cachés; el test de contrato falla si un store llama un método que no existe en su servicio |
+| Componentes | `ProtectedRoute`, `ErrorBoundary`, `Sidebar`, `Login`, `ModalIncidencia`, `ModalMantenimiento` | Permisos por rol, menú por rol, login, validaciones y envío de los formularios grandes |
+
+GitHub Actions (`.github/workflows/ci.yml`) corre `npm test` y `npm run build` en cada PR.
