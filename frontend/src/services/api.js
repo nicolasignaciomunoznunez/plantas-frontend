@@ -1,7 +1,8 @@
 import axios from 'axios';
 
-// URL dinámica según entorno
-const API_URL = import.meta.env.VITE_API_URL || 'https://api.infraexpert.cl/api';
+// URL dinámica según entorno.
+// api.infraexpert.cl todavía no apunta al backend, así que el respaldo es la URL de Render.
+export const API_URL = import.meta.env.VITE_API_URL || 'https://plantas-backend-vkyt.onrender.com/api';
 
 // Solo mostrar en desarrollo
 if (import.meta.env.DEV) {
@@ -13,6 +14,35 @@ export const api = axios.create({
   withCredentials: true,
   timeout: 30000,
 });
+
+// Aviso de servidor lento: el backend (Render) puede tardar en despertar.
+// Emite 'api:slow' con la cantidad de peticiones que llevan más de SLOW_MS esperando.
+const SLOW_MS = 4000;
+let peticionesLentas = 0;
+const emitirLentas = () => {
+  window.dispatchEvent(new CustomEvent('api:slow', { detail: peticionesLentas }));
+};
+const iniciarAvisoLento = (config) => {
+  config.__timerLento = setTimeout(() => {
+    config.__esLenta = true;
+    peticionesLentas += 1;
+    emitirLentas();
+  }, SLOW_MS);
+};
+const terminarAvisoLento = (config) => {
+  if (!config) return;
+  clearTimeout(config.__timerLento);
+  if (config.__esLenta) {
+    config.__esLenta = false;
+    peticionesLentas = Math.max(0, peticionesLentas - 1);
+    emitirLentas();
+  }
+};
+
+// Despierta el backend sin esperar respuesta (no-cors: no necesita CORS ni token)
+export const despertarServidor = () => {
+  fetch(`${API_URL}/auth/verificar-autenticacion`, { mode: 'no-cors' }).catch(() => {});
+};
 
 // Obtener token de forma segura
 const obtenerToken = () => {
@@ -83,6 +113,8 @@ api.interceptors.request.use(
     if (config.data instanceof FormData) {
       delete config.headers['Content-Type'];
     }
+
+    iniciarAvisoLento(config);
     
     return config;
   },
@@ -97,6 +129,7 @@ api.interceptors.request.use(
 // Interceptor de response - VERSIÓN PRODUCCIÓN
 api.interceptors.response.use(
   (response) => {
+    terminarAvisoLento(response.config);
     // Solo logs en desarrollo
     if (import.meta.env.DEV) {
       console.log('✅ [API Response]', {
@@ -107,6 +140,7 @@ api.interceptors.response.use(
     return response;
   },
   (error) => {
+    terminarAvisoLento(error.config);
     // Solo logs detallados en desarrollo
     if (import.meta.env.DEV) {
       console.error('❌ [API Response Error]', {

@@ -6,6 +6,7 @@ const mensajeError = (error, porDefecto) => error.response?.data?.message || por
 
 export const useCotizacionesStore = create((set, get) => ({
   cotizaciones: [],
+  solicitudes: [],
   loading: false,
   error: null,
 
@@ -68,5 +69,24 @@ export const useCotizacionesStore = create((set, get) => ({
     return response;
   },
 
-  descargarPdf: (cotizacion) => cotizacionesService.descargarPdf(cotizacion)
+  descargarPdf: (cotizacion) => cotizacionesService.descargarPdf(cotizacion),
+
+  // Solicitudes de cotización (cliente: las suyas; admin: las de sus plantas)
+  obtenerSolicitudes: async () => {
+    const response = await cotizacionesService.obtenerSolicitudes();
+    set({ solicitudes: response.solicitudes || [] });
+    return response;
+  },
+
+  crearSolicitud: async (datos) => {
+    const response = await cotizacionesService.crearSolicitud(datos);
+    set((state) => ({ solicitudes: [response.solicitud, ...state.solicitudes] }));
+    return response;
+  },
+
+  descartarSolicitud: async (id, motivo) => {
+    const response = await cotizacionesService.descartarSolicitud(id, motivo);
+    set((state) => ({ solicitudes: state.solicitudes.map((s) => (s.id === id ? response.solicitud : s)) }));
+    return response;
+  }
 }));

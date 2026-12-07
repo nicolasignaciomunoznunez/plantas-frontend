@@ -61,6 +61,22 @@ export const cotizacionesService = {
     guardarArchivo(response.data, `cotizacion-${cotizacion.numero}.pdf`);
   },
 
+  // ==================== SOLICITUDES DEL CLIENTE ====================
+  obtenerSolicitudes: async (estado) => {
+    const response = await api.get(`/cotizaciones/solicitudes${estado ? `?estado=${estado}` : ''}`);
+    return response.data;
+  },
+
+  crearSolicitud: async (datos) => {
+    const response = await api.post('/cotizaciones/solicitudes', datos);
+    return response.data;
+  },
+
+  descartarSolicitud: async (id, motivo) => {
+    const response = await api.post(`/cotizaciones/solicitudes/${id}/descartar`, { motivo });
+    return response.data;
+  },
+
   // ==================== LINK PÚBLICO (sin login) ====================
   obtenerPublica: async (token) => {
     const response = await api.get(`/cotizaciones/publica/${token}`);
