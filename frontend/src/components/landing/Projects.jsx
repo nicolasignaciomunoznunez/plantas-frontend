@@ -26,7 +26,7 @@ const Projects = () => {
     },
     {
       title: "Automatización de Edificios", 
-      image: "/images/automati.png", 
+      image: "/images/automati.jpg", 
       category: "Control Inteligente",
       description: "Sistemas SCADA y PLC para automatización residencial, comercial e industrial",
       gradient: "from-purple-500 to-pink-500"
@@ -76,9 +76,12 @@ const Projects = () => {
                 <img 
                   src={project.image} 
                   alt={project.title}
+                  loading="lazy"
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                   onError={(e) => {
-                    e.target.src = '/images/placeholder-project.jpg';
+                    // Evita un bucle si el placeholder tampoco existe
+                    e.target.onerror = null;
+                    e.target.style.visibility = 'hidden';
                   }}
                 />
                 {/* Overlay con gradiente */}

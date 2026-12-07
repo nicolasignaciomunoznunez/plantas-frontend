@@ -1,5 +1,6 @@
 // components/landing/Contact.jsx
 import React, { useState } from 'react';
+import { API_URL } from '../../services/api';
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -28,9 +29,6 @@ const Contact = () => {
     setMessageType('');
     
     try {
-      // URL de tu backend - usando Vite
-      const API_URL = import.meta.env.VITE_API_URL || 'https://api.infraexpert.cl/api';
-      
       // Asegurarnos de que la URL tenga el formato correcto
       const contactEndpoint = API_URL.endsWith('/api') 
         ? `${API_URL}/contact/send`
@@ -123,7 +121,7 @@ const Contact = () => {
       icon: "📞",
       title: "Teléfono",
       content: "+56 937492604",
-      description: "Horario de atención",
+      description: "Horario de atención al pie de la página",
       action: () => handlePhoneClick('+56937492604'),
       gradient: "from-primary-400 to-primary-500"
     },
