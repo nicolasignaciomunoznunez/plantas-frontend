@@ -8,42 +8,42 @@ const Projects = () => {
       image: "/images/fusionppr.jpg",
       category: "Infraestructura Hídrica",
       description: "Sistemas completos de agua potable rural e industrial con tecnología de fusión HDPE y PPR",
-      gradient: "from-blue-500 to-cyan-600"
+      gradient: "from-primary-500 to-cyan-600"
     },
     {
       title: "Sistemas Eléctricos Integrales", 
       image: "/images/electricidad.jpg",
       category: "Energía y Electricidad",
       description: "Instalación y mantenimiento eléctrico para plantas industriales y edificios comerciales",
-      gradient: "from-amber-500 to-orange-500"
+      gradient: "from-warning-500 to-orange-500"
     },
     {
       title: "Climatización y HVAC",
       image: "/images/aireacon.jpg",
       category: "Confort Térmico",
       description: "Sistemas de aire acondicionado y calefacción con análisis termográfico predictivo",
-      gradient: "from-cyan-500 to-blue-500"
+      gradient: "from-cyan-500 to-primary-500"
     },
     {
       title: "Automatización de Edificios", 
       image: "/images/automati.jpg", 
       category: "Control Inteligente",
       description: "Sistemas SCADA y PLC para automatización residencial, comercial e industrial",
-      gradient: "from-purple-500 to-pink-500"
+      gradient: "from-purple-500 to-purple-500"
     },
     {
       title: "Seguridad en Sistemas de Gas",
       image: "/images/gas.jpg",
       category: "Infraestructura Crítica", 
       description: "Instalación y certificación de redes de gas con planes de contingencia avanzados",
-      gradient: "from-red-500 to-orange-500"
+      gradient: "from-error-500 to-orange-500"
     },
     {
       title: "Gestión de Edificios",
       image: "/images/mitigacion.jpg", // Puedes cambiar esta imagen
       category: "Infraestructura Comercial",
       description: "Mantenimiento integral de condominios y edificios corporativos multiservicio",
-      gradient: "from-gray-600 to-gray-700"
+      gradient: "from-secondary-600 to-secondary-700"
     }
   ];
 
@@ -117,10 +117,10 @@ const Projects = () => {
                 {/* Etiqueta de especialidad */}
                 <div className="flex flex-wrap gap-2 mt-4">
                   {project.category === "Infraestructura Hídrica" && (
-                    <span className="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded-lg">💧 Agua</span>
+                    <span className="text-xs bg-primary-100 text-primary-600 px-2 py-1 rounded-lg">💧 Agua</span>
                   )}
                   {project.category === "Energía y Electricidad" && (
-                    <span className="text-xs bg-amber-100 text-amber-600 px-2 py-1 rounded-lg">⚡ Electricidad</span>
+                    <span className="text-xs bg-warning-100 text-warning-700 px-2 py-1 rounded-lg">⚡ Electricidad</span>
                   )}
                   {project.category === "Confort Térmico" && (
                     <span className="text-xs bg-cyan-100 text-cyan-600 px-2 py-1 rounded-lg">❄️ Climatización</span>
@@ -129,10 +129,10 @@ const Projects = () => {
                     <span className="text-xs bg-purple-100 text-purple-600 px-2 py-1 rounded-lg">🏠 Automatización</span>
                   )}
                   {project.category === "Infraestructura Crítica" && (
-                    <span className="text-xs bg-red-100 text-red-600 px-2 py-1 rounded-lg">🔥 Gas</span>
+                    <span className="text-xs bg-error-100 text-error-600 px-2 py-1 rounded-lg">🔥 Gas</span>
                   )}
                   {project.category === "Infraestructura Comercial" && (
-                    <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-lg">🏢 Edificios</span>
+                    <span className="text-xs bg-secondary-100 text-secondary-600 px-2 py-1 rounded-lg">🏢 Edificios</span>
                   )}
                 </div>
               </div>
@@ -151,7 +151,7 @@ const Projects = () => {
             </p>
             <button
               onClick={() => document.getElementById('contacto')?.scrollIntoView({ behavior: 'smooth' })}
-              className="bg-white text-primary-600 hover:bg-gray-100 px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 shadow-lg"
+              className="bg-white text-primary-600 hover:bg-secondary-100 px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 shadow-lg"
             >
               Consultar Proyecto
             </button>

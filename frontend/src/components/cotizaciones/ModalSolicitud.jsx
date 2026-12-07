@@ -60,7 +60,7 @@ export default function ModalSolicitud({ isOpen, onClose }) {
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg my-8">
         <div className="flex items-center justify-between px-6 py-4 border-b border-secondary-200">
           <h2 className="text-xl font-bold text-secondary-900 font-heading">Solicitar cotización</h2>
-          <button type="button" onClick={onClose} className="text-secondary-400 hover:text-secondary-600 text-2xl leading-none" aria-label="Cerrar">×</button>
+          <button type="button" onClick={onClose} className="text-secondary-500 hover:text-secondary-600 text-2xl leading-none" aria-label="Cerrar">×</button>
         </div>
         <form onSubmit={enviar} className="px-6 py-5 space-y-4">
           <p className="text-sm text-secondary-600">Cuéntanos qué necesitas. Te enviaremos la cotización por correo y la podrás aprobar con un clic.</p>

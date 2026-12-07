@@ -18,7 +18,7 @@ const GRAFICO_CONFIG = {
     },
     attention: {
       bg: 'bg-warning-50 border-warning-200',
-      text: 'text-warning-600',
+      text: 'text-warning-700',
       bar: 'bg-warning-500',
       indicator: 'bg-warning-400'
     },
@@ -382,7 +382,7 @@ export default function GraficosDashboard({ datosCompletos }) {
           <div className="text-center py-8 text-secondary-500 bg-secondary-50 rounded-xl">
             <div className="text-4xl mb-3">📊</div>
             <p className="text-sm">No hay incidencias en la última semana</p>
-            <p className="text-xs text-secondary-400 mt-1">
+            <p className="text-xs text-secondary-500 mt-1">
               Las nuevas incidencias aparecerán aquí automáticamente
             </p>
           </div>
@@ -418,15 +418,15 @@ export default function GraficosDashboard({ datosCompletos }) {
                         return (
                           <div
                             key={tipo}
-                            className="w-3 sm:w-4 rounded-t transition-all duration-500 hover:opacity-80 cursor-help relative border border-gray-300 shadow-md"
+                            className="w-3 sm:w-4 rounded-t transition-all duration-500 hover:opacity-80 cursor-help relative border border-secondary-300 shadow-md"
                             style={{
                               height: calcularAlturaBarra(valor),
                               minHeight: '20px',
                               opacity: valor > 0 ? 1 : 0,
                               backgroundColor: 
                                 tipo === 'pendientes' ? '#ef4444' :
-                                tipo === 'enProgreso' ? '#3b82f6' :  
-                                '#10b981'
+                                tipo === 'enProgreso' ? '#0ea5e9' :  
+                                '#22c55e'
                             }}
                             title={`${valor} ${label}`}
                           >

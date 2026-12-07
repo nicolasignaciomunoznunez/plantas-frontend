@@ -124,14 +124,14 @@ const slides = [
                   <div className="flex flex-col sm:flex-row gap-3 lg:gap-4 justify-center lg:justify-start"> {/* ✅ Gap más pequeño */}
                     <button
                       onClick={() => scrollToSection(slide.ctaLink)} 
-                      className="bg-white text-gray-900 hover:bg-gray-100 px-6 py-3 lg:px-8 lg:py-4 rounded-xl font-semibold text-base lg:text-lg transition-all duration-300 transform hover:scale-105 shadow-lg" 
+                      className="bg-white text-secondary-900 hover:bg-secondary-100 px-6 py-3 lg:px-8 lg:py-4 rounded-xl font-semibold text-base lg:text-lg transition-all duration-300 transform hover:scale-105 shadow-lg" 
                     >
                       {slide.ctaText}
                     </button>
                     
                     <button
                       onClick={() => scrollToSection('servicios')}
-                      className="border-2 border-white text-white hover:bg-white hover:text-gray-900 px-6 py-3 lg:px-8 lg:py-4 rounded-xl font-semibold text-base lg:text-lg transition-all duration-300" 
+                      className="border-2 border-white text-white hover:bg-white hover:text-secondary-900 px-6 py-3 lg:px-8 lg:py-4 rounded-xl font-semibold text-base lg:text-lg transition-all duration-300" 
                     >
                       Conocer Más
                     </button>

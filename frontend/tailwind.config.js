@@ -1,4 +1,6 @@
 // tailwind.config.js
+import colors from 'tailwindcss/colors';
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
@@ -20,6 +22,7 @@ export default {
           700: '#0369a1',
           800: '#075985',
           900: '#0c4a6e',
+          950: '#082f49',
         },
         // Colores secundarios
         secondary: {
@@ -33,23 +36,13 @@ export default {
           700: '#334155',
           800: '#1e293b',
           900: '#0f172a',
+          950: '#020617',
         },
-        // Colores de estado
-        success: {
-          50: '#f0fdf4',
-          500: '#22c55e',
-          600: '#16a34a',
-        },
-        warning: {
-          50: '#fffbeb',
-          500: '#f59e0b',
-          600: '#d97706',
-        },
-        error: {
-          50: '#fef2f2',
-          500: '#ef4444',
-          600: '#dc2626',
-        }
+        // Colores de estado (escalas completas: verde, ámbar y rojo de Tailwind).
+        // Úsalos en vez de green/yellow/red para que toda la app comparta la misma paleta.
+        success: colors.green,
+        warning: colors.amber,
+        error: colors.red,
       },
       fontFamily: {
         'sans': ['Inter', 'system-ui', 'sans-serif'],

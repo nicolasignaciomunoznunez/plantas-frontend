@@ -153,8 +153,8 @@ export default function AsignacionPlantas() {
     return (
       <div className="flex justify-center items-center py-16">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600 font-medium">Cargando datos...</p>
+          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-primary-600 mx-auto mb-4"></div>
+          <p className="text-secondary-600 font-medium">Cargando datos...</p>
         </div>
       </div>
     );
@@ -164,25 +164,25 @@ export default function AsignacionPlantas() {
     <div className="space-y-8 animate-fade-in-up">
       {/* Header */}
       <div className="text-center space-y-4">
-        <h2 className="text-3xl lg:text-4xl font-heading font-bold text-gray-900">
+        <h2 className="text-3xl lg:text-4xl font-heading font-bold text-secondary-900">
           Asignación de Infraestructura
         </h2>
-        <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+        <p className="text-xl text-secondary-600 max-w-2xl mx-auto">
           Gestiona las asignaciones de infraestructuras entre técnicos y clientes del sistema
         </p>
       </div>
 
       {/* Filtros */}
-      <div className="bg-white rounded-2xl p-6 shadow-soft border border-gray-100">
+      <div className="bg-white rounded-2xl p-6 shadow-soft border border-secondary-100">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 md:gap-6">
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-700">
+            <label className="block text-sm font-semibold text-secondary-700">
               Tipo de Usuario
             </label>
             <select
               value={filtros.rol}
               onChange={(e) => setFiltros({...filtros, rol: e.target.value})}
-              className="w-full px-3 md:px-4 py-2 md:py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 bg-gray-50 hover:bg-white text-sm md:text-base"
+              className="w-full px-3 md:px-4 py-2 md:py-3 border border-secondary-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-300 bg-secondary-50 hover:bg-white text-sm md:text-base"
             >
               <option value="tecnico">👨‍🔧 Técnicos</option>
               <option value="cliente">👥 Clientes</option>
@@ -190,13 +190,13 @@ export default function AsignacionPlantas() {
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-700">
+            <label className="block text-sm font-semibold text-secondary-700">
               Filtrar Infraestructura
             </label>
             <select
               value={filtros.plantaId}
               onChange={(e) => setFiltros({...filtros, plantaId: e.target.value})}
-              className="w-full px-3 md:px-4 py-2 md:py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 bg-gray-50 hover:bg-white text-sm md:text-base"
+              className="w-full px-3 md:px-4 py-2 md:py-3 border border-secondary-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-300 bg-secondary-50 hover:bg-white text-sm md:text-base"
             >
               <option value="">🌿 Todas las infraestructuras</option>
               {plantas.map(planta => (
@@ -208,13 +208,13 @@ export default function AsignacionPlantas() {
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-700">
+            <label className="block text-sm font-semibold text-secondary-700">
               Vista
             </label>
             <select
               value={filtros.vista}
               onChange={(e) => setFiltros({...filtros, vista: e.target.value})}
-              className="w-full px-3 md:px-4 py-2 md:py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 bg-gray-50 hover:bg-white text-sm md:text-base"
+              className="w-full px-3 md:px-4 py-2 md:py-3 border border-secondary-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-300 bg-secondary-50 hover:bg-white text-sm md:text-base"
             >
               <option value="por-usuario">👤 Por Usuario</option>
               <option value="por-planta">🏭 Por infraestructura</option>
@@ -224,7 +224,7 @@ export default function AsignacionPlantas() {
           <div className="flex items-end">
             <button
               onClick={cargarDatos}
-              className="w-full bg-gray-600 text-white px-4 md:px-6 py-2 md:py-3 rounded-xl font-semibold shadow-lg hover:bg-gray-700 hover:scale-105 transition-all duration-300 flex items-center justify-center gap-2 text-sm md:text-base"
+              className="w-full bg-secondary-600 text-white px-4 md:px-6 py-2 md:py-3 rounded-xl font-semibold shadow-lg hover:bg-secondary-700 hover:scale-105 transition-all duration-300 flex items-center justify-center gap-2 text-sm md:text-base"
             >
               <span>🔄</span>
               Actualizar
@@ -235,10 +235,10 @@ export default function AsignacionPlantas() {
 
       {/* Estadísticas */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-2xl p-4 md:p-6 shadow-lg">
+        <div className="bg-gradient-to-br from-primary-500 to-primary-600 text-white rounded-2xl p-4 md:p-6 shadow-lg">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-blue-100 text-xs md:text-sm font-medium">Total Infraestructuras</p>
+              <p className="text-primary-100 text-xs md:text-sm font-medium">Total Infraestructuras</p>
               <p className="text-2xl md:text-3xl font-bold mt-1 md:mt-2">{plantas.length}</p>
             </div>
             <div className="text-2xl md:text-3xl">🏭</div>
@@ -257,10 +257,10 @@ export default function AsignacionPlantas() {
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-500 to-green-600 text-white rounded-2xl p-4 md:p-6 shadow-lg">
+        <div className="bg-gradient-to-br from-success-500 to-success-600 text-white rounded-2xl p-4 md:p-6 shadow-lg">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-green-100 text-xs md:text-sm font-medium">Clientes Activos</p>
+              <p className="text-success-100 text-xs md:text-sm font-medium">Clientes Activos</p>
               <p className="text-2xl md:text-3xl font-bold mt-1 md:mt-2">
                 {usuarios.filter(u => u.rol === 'cliente').length}
               </p>
@@ -299,12 +299,12 @@ export default function AsignacionPlantas() {
 function VistaPorUsuario({ usuarios, plantas, plantasCompletas, onAsignar, asignando, obtenerPlantasAsignadas, filtros }) {
   if (usuarios.length === 0) {
     return (
-      <div className="bg-white rounded-2xl p-6 md:p-12 text-center shadow-soft border border-gray-100">
+      <div className="bg-white rounded-2xl p-6 md:p-12 text-center shadow-soft border border-secondary-100">
         <div className="text-4xl md:text-6xl mb-4">👥</div>
-        <h3 className="text-lg md:text-xl font-semibold text-gray-900 mb-2">
+        <h3 className="text-lg md:text-xl font-semibold text-secondary-900 mb-2">
           No hay {filtros.rol === 'tecnico' ? 'técnicos' : 'clientes'} disponibles
         </h3>
-        <p className="text-gray-600 text-sm md:text-base">
+        <p className="text-secondary-600 text-sm md:text-base">
           No se encontraron {filtros.rol === 'tecnico' ? 'técnicos' : 'clientes'} para mostrar con los filtros actuales.
         </p>
       </div>
@@ -313,7 +313,7 @@ function VistaPorUsuario({ usuarios, plantas, plantasCompletas, onAsignar, asign
 
   return (
     <div className="space-y-6">
-      <h3 className="text-xl md:text-2xl font-heading font-bold text-gray-900">
+      <h3 className="text-xl md:text-2xl font-heading font-bold text-secondary-900">
         {filtros.rol === 'tecnico' ? '👨‍🔧 Técnicos' : '👥 Clientes'} del Sistema
       </h3>
 
@@ -342,12 +342,12 @@ function VistaPorPlanta({ plantas, plantasCompletas, usuarios, onAsignar, asigna
 
   if (plantasFiltradas.length === 0) {
     return (
-      <div className="bg-white rounded-2xl p-6 md:p-12 text-center shadow-soft border border-gray-100">
+      <div className="bg-white rounded-2xl p-6 md:p-12 text-center shadow-soft border border-secondary-100">
         <div className="text-4xl md:text-6xl mb-4">🏭</div>
-        <h3 className="text-lg md:text-xl font-semibold text-gray-900 mb-2">
+        <h3 className="text-lg md:text-xl font-semibold text-secondary-900 mb-2">
           No hay plantas disponibles
         </h3>
-        <p className="text-gray-600 text-sm md:text-base">
+        <p className="text-secondary-600 text-sm md:text-base">
           No se encontraron plantas para mostrar con los filtros actuales.
         </p>
       </div>
@@ -356,7 +356,7 @@ function VistaPorPlanta({ plantas, plantasCompletas, usuarios, onAsignar, asigna
 
   return (
     <div className="space-y-6">
-      <h3 className="text-xl md:text-2xl font-heading font-bold text-gray-900">🏭 Plantas del Sistema</h3>
+      <h3 className="text-xl md:text-2xl font-heading font-bold text-secondary-900">🏭 Plantas del Sistema</h3>
       
       <div className="grid grid-cols-1 gap-4 md:gap-6">
         {plantasFiltradas.map(planta => (
@@ -387,24 +387,24 @@ function UsuarioAsignacion({ usuario, plantas, plantasCompletas, onAsignar, asig
   );
 
   return (
-    <div className="bg-white rounded-2xl p-4 md:p-6 shadow-soft border border-gray-100 hover:shadow-lg transition-all duration-300">
+    <div className="bg-white rounded-2xl p-4 md:p-6 shadow-soft border border-secondary-100 hover:shadow-lg transition-all duration-300">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center space-x-3 md:space-x-4">
-          <div className="w-12 h-12 md:w-16 md:h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center text-white font-bold text-lg md:text-xl shadow-lg">
+          <div className="w-12 h-12 md:w-16 md:h-16 bg-gradient-to-br from-primary-500 to-primary-600 rounded-2xl flex items-center justify-center text-white font-bold text-lg md:text-xl shadow-lg">
             {usuario.nombre.charAt(0)}
           </div>
           <div className="flex-1 min-w-0">
-            <h4 className="font-heading font-semibold text-gray-900 text-base md:text-lg truncate">{usuario.nombre}</h4>
-            <p className="text-gray-600 text-xs md:text-sm truncate">{usuario.email}</p>
+            <h4 className="font-heading font-semibold text-secondary-900 text-base md:text-lg truncate">{usuario.nombre}</h4>
+            <p className="text-secondary-600 text-xs md:text-sm truncate">{usuario.email}</p>
             <div className="flex items-center space-x-2 mt-1 md:mt-2">
               <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
                 usuario.rol === 'tecnico' 
                   ? 'bg-orange-100 text-orange-800 border border-orange-200'
-                  : 'bg-green-100 text-green-800 border border-green-200'
+                  : 'bg-success-100 text-success-800 border border-success-200'
               }`}>
                 {usuario.rol === 'tecnico' ? '👨‍🔧 Técnico' : '👥 Cliente'}
               </span>
-              <span className="text-gray-500 text-xs md:text-sm font-medium">
+              <span className="text-secondary-500 text-xs md:text-sm font-medium">
                 {plantasAsignadas.length} planta(s)
               </span>
             </div>
@@ -414,7 +414,7 @@ function UsuarioAsignacion({ usuario, plantas, plantasCompletas, onAsignar, asig
         <button
           onClick={() => setMostrarPlantas(!mostrarPlantas)}
           disabled={asignando}
-          className="bg-blue-600 text-white px-4 md:px-6 py-2 md:py-3 rounded-xl font-semibold shadow-lg hover:bg-blue-700 hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:hover:scale-100 flex items-center justify-center gap-2 text-sm md:text-base w-full sm:w-auto"
+          className="bg-primary-600 text-white px-4 md:px-6 py-2 md:py-3 rounded-xl font-semibold shadow-lg hover:bg-primary-700 hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:hover:scale-100 flex items-center justify-center gap-2 text-sm md:text-base w-full sm:w-auto"
         >
           <span>{mostrarPlantas ? '▲' : '▼'}</span>
           {mostrarPlantas ? 'Ocultar' : 'Gestionar'}
@@ -423,35 +423,35 @@ function UsuarioAsignacion({ usuario, plantas, plantasCompletas, onAsignar, asig
 
       {/* Panel de asignación */}
       {mostrarPlantas && (
-        <div className="mt-4 md:mt-6 border-t border-gray-200 pt-4 md:pt-6 animate-fade-in-up">
+        <div className="mt-4 md:mt-6 border-t border-secondary-200 pt-4 md:pt-6 animate-fade-in-up">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-8">
             {/* Plantas Asignadas */}
             <div>
-              <h5 className="font-heading font-semibold text-gray-900 text-base md:text-lg mb-3 md:mb-4 flex items-center gap-2">
+              <h5 className="font-heading font-semibold text-secondary-900 text-base md:text-lg mb-3 md:mb-4 flex items-center gap-2">
                 <span>✅</span>
                 Plantas Asignadas
               </h5>
               <div className="space-y-2 md:space-y-3">
                 {plantasAsignadas.length === 0 ? (
-                  <div className="bg-gray-50 rounded-xl p-3 md:p-4 text-center">
-                    <p className="text-gray-500 text-xs md:text-sm">No hay plantas asignadas</p>
+                  <div className="bg-secondary-50 rounded-xl p-3 md:p-4 text-center">
+                    <p className="text-secondary-500 text-xs md:text-sm">No hay plantas asignadas</p>
                   </div>
                 ) : (
                   plantasAsignadas.map(planta => (
-                    <div key={planta.id} className="bg-gray-50 rounded-xl p-3 md:p-4 border border-gray-200 hover:border-gray-300 transition-all duration-300">
+                    <div key={planta.id} className="bg-secondary-50 rounded-xl p-3 md:p-4 border border-secondary-200 hover:border-secondary-300 transition-all duration-300">
                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div className="flex-1 min-w-0">
-                          <span className="font-semibold text-gray-900 block text-sm md:text-base truncate">{planta.nombre}</span>
-                          <p className="text-gray-600 text-xs md:text-sm truncate">{planta.ubicacion}</p>
+                          <span className="font-semibold text-secondary-900 block text-sm md:text-base truncate">{planta.nombre}</span>
+                          <p className="text-secondary-600 text-xs md:text-sm truncate">{planta.ubicacion}</p>
                         </div>
                         <button
                           onClick={() => onAsignar(usuario.id, planta.id, false)}
                           disabled={asignando}
-                          className="bg-red-100 text-red-700 px-3 md:px-4 py-1 md:py-2 rounded-lg font-medium hover:bg-red-200 hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:hover:scale-100 flex items-center justify-center gap-1 md:gap-2 text-xs md:text-sm w-full sm:w-auto mt-2 sm:mt-0"
+                          className="bg-error-100 text-error-700 px-3 md:px-4 py-1 md:py-2 rounded-lg font-medium hover:bg-error-200 hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:hover:scale-100 flex items-center justify-center gap-1 md:gap-2 text-xs md:text-sm w-full sm:w-auto mt-2 sm:mt-0"
                         >
                           {asignando ? (
                             <>
-                              <div className="animate-spin rounded-full h-3 w-3 md:h-4 md:w-4 border-b-2 border-red-700"></div>
+                              <div className="animate-spin rounded-full h-3 w-3 md:h-4 md:w-4 border-b-2 border-error-700"></div>
                               <span>...</span>
                             </>
                           ) : (
@@ -470,31 +470,31 @@ function UsuarioAsignacion({ usuario, plantas, plantasCompletas, onAsignar, asig
 
             {/* Asignar Nueva Planta */}
             <div>
-              <h5 className="font-heading font-semibold text-gray-900 text-base md:text-lg mb-3 md:mb-4 flex items-center gap-2">
+              <h5 className="font-heading font-semibold text-secondary-900 text-base md:text-lg mb-3 md:mb-4 flex items-center gap-2">
                 <span>⭐</span>
                 Asignar Nueva Planta
               </h5>
               <div className="space-y-2 md:space-y-3">
                 {plantasParaAsignar.length === 0 ? (
-                  <div className="bg-blue-50 rounded-xl p-3 md:p-4 text-center border border-blue-200">
-                    <p className="text-blue-700 text-xs md:text-sm">No hay plantas disponibles</p>
+                  <div className="bg-primary-50 rounded-xl p-3 md:p-4 text-center border border-primary-200">
+                    <p className="text-primary-700 text-xs md:text-sm">No hay plantas disponibles</p>
                   </div>
                 ) : (
                   plantasParaAsignar.map(planta => (
-                    <div key={planta.id} className="bg-blue-50 rounded-xl p-3 md:p-4 border border-blue-200 hover:border-blue-300 transition-all duration-300">
+                    <div key={planta.id} className="bg-primary-50 rounded-xl p-3 md:p-4 border border-primary-200 hover:border-primary-300 transition-all duration-300">
                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div className="flex-1 min-w-0">
-                          <span className="font-semibold text-gray-900 block text-sm md:text-base truncate">{planta.nombre}</span>
-                          <p className="text-gray-600 text-xs md:text-sm truncate">{planta.ubicacion}</p>
+                          <span className="font-semibold text-secondary-900 block text-sm md:text-base truncate">{planta.nombre}</span>
+                          <p className="text-secondary-600 text-xs md:text-sm truncate">{planta.ubicacion}</p>
                         </div>
                         <button
                           onClick={() => onAsignar(usuario.id, planta.id, true)}
                           disabled={asignando}
-                          className="bg-green-100 text-green-700 px-3 md:px-4 py-1 md:py-2 rounded-lg font-medium hover:bg-green-200 hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:hover:scale-100 flex items-center justify-center gap-1 md:gap-2 text-xs md:text-sm w-full sm:w-auto mt-2 sm:mt-0"
+                          className="bg-success-100 text-success-700 px-3 md:px-4 py-1 md:py-2 rounded-lg font-medium hover:bg-success-200 hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:hover:scale-100 flex items-center justify-center gap-1 md:gap-2 text-xs md:text-sm w-full sm:w-auto mt-2 sm:mt-0"
                         >
                           {asignando ? (
                             <>
-                              <div className="animate-spin rounded-full h-3 w-3 md:h-4 md:w-4 border-b-2 border-green-700"></div>
+                              <div className="animate-spin rounded-full h-3 w-3 md:h-4 md:w-4 border-b-2 border-success-700"></div>
                               <span>...</span>
                             </>
                           ) : (
@@ -525,20 +525,20 @@ function PlantaAsignacion({ planta, plantaCompleta, usuarios, onAsignar, asignan
   const clientesAsignados = plantaCompleta?.clientes || [];
 
   return (
-    <div className="bg-white rounded-2xl p-4 md:p-6 shadow-soft border border-gray-100 hover:shadow-lg transition-all duration-300">
+    <div className="bg-white rounded-2xl p-4 md:p-6 shadow-soft border border-secondary-100 hover:shadow-lg transition-all duration-300">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center space-x-3 md:space-x-4">
-          <div className="w-12 h-12 md:w-16 md:h-16 bg-gradient-to-br from-green-500 to-green-600 rounded-2xl flex items-center justify-center text-white font-bold text-lg md:text-xl shadow-lg">
+          <div className="w-12 h-12 md:w-16 md:h-16 bg-gradient-to-br from-success-500 to-success-600 rounded-2xl flex items-center justify-center text-white font-bold text-lg md:text-xl shadow-lg">
             🏭
           </div>
           <div className="flex-1 min-w-0">
-            <h4 className="font-heading font-semibold text-gray-900 text-base md:text-lg truncate">{planta.nombre}</h4>
-            <p className="text-gray-600 text-xs md:text-sm truncate">{planta.ubicacion}</p>
+            <h4 className="font-heading font-semibold text-secondary-900 text-base md:text-lg truncate">{planta.nombre}</h4>
+            <p className="text-secondary-600 text-xs md:text-sm truncate">{planta.ubicacion}</p>
             <div className="flex items-center space-x-3 md:space-x-4 mt-1 md:mt-2">
-              <span className="text-gray-500 text-xs md:text-sm font-medium">
+              <span className="text-secondary-500 text-xs md:text-sm font-medium">
                 👨‍🔧 {tecnicosAsignados.length}
               </span>
-              <span className="text-gray-500 text-xs md:text-sm font-medium">
+              <span className="text-secondary-500 text-xs md:text-sm font-medium">
                 👥 {clientesAsignados.length}
               </span>
             </div>
@@ -547,7 +547,7 @@ function PlantaAsignacion({ planta, plantaCompleta, usuarios, onAsignar, asignan
 
         <button
           onClick={() => setMostrarAsignaciones(!mostrarAsignaciones)}
-          className="bg-blue-600 text-white px-4 md:px-6 py-2 md:py-3 rounded-xl font-semibold shadow-lg hover:bg-blue-700 hover:scale-105 transition-all duration-300 flex items-center justify-center gap-2 text-sm md:text-base w-full sm:w-auto"
+          className="bg-primary-600 text-white px-4 md:px-6 py-2 md:py-3 rounded-xl font-semibold shadow-lg hover:bg-primary-700 hover:scale-105 transition-all duration-300 flex items-center justify-center gap-2 text-sm md:text-base w-full sm:w-auto"
         >
           <span>{mostrarAsignaciones ? '▲' : '▼'}</span>
           {mostrarAsignaciones ? 'Ocultar' : 'Ver Asignaciones'}
@@ -555,11 +555,11 @@ function PlantaAsignacion({ planta, plantaCompleta, usuarios, onAsignar, asignan
       </div>
 
       {mostrarAsignaciones && (
-        <div className="mt-4 md:mt-6 border-t border-gray-200 pt-4 md:pt-6 animate-fade-in-up">
+        <div className="mt-4 md:mt-6 border-t border-secondary-200 pt-4 md:pt-6 animate-fade-in-up">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-8">
             {/* Técnicos Asignados */}
             <div>
-              <h5 className="font-heading font-semibold text-gray-900 text-base md:text-lg mb-3 md:mb-4 flex items-center gap-2">
+              <h5 className="font-heading font-semibold text-secondary-900 text-base md:text-lg mb-3 md:mb-4 flex items-center gap-2">
                 <span>👨‍🔧</span>
                 Técnicos Asignados
               </h5>
@@ -573,13 +573,13 @@ function PlantaAsignacion({ planta, plantaCompleta, usuarios, onAsignar, asignan
                     <div key={tecnico.id} className="bg-orange-50 rounded-xl p-3 md:p-4 border border-orange-200">
                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div className="flex-1 min-w-0">
-                          <span className="font-semibold text-gray-900 block text-sm md:text-base truncate">{tecnico.nombre}</span>
-                          <p className="text-gray-600 text-xs md:text-sm truncate">{tecnico.email}</p>
+                          <span className="font-semibold text-secondary-900 block text-sm md:text-base truncate">{tecnico.nombre}</span>
+                          <p className="text-secondary-600 text-xs md:text-sm truncate">{tecnico.email}</p>
                         </div>
                         <button
                           onClick={() => onAsignar(tecnico.id, planta.id, false)}
                           disabled={asignando}
-                          className="bg-red-100 text-red-700 px-2 md:px-3 py-1 rounded-lg text-xs hover:bg-red-200 transition-colors disabled:opacity-50 flex items-center justify-center w-full sm:w-auto mt-2 sm:mt-0"
+                          className="bg-error-100 text-error-700 px-2 md:px-3 py-1 rounded-lg text-xs hover:bg-error-200 transition-colors disabled:opacity-50 flex items-center justify-center w-full sm:w-auto mt-2 sm:mt-0"
                         >
                           Quitar
                         </button>
@@ -592,27 +592,27 @@ function PlantaAsignacion({ planta, plantaCompleta, usuarios, onAsignar, asignan
 
             {/* Clientes Asignados */}
             <div>
-              <h5 className="font-heading font-semibold text-gray-900 text-base md:text-lg mb-3 md:mb-4 flex items-center gap-2">
+              <h5 className="font-heading font-semibold text-secondary-900 text-base md:text-lg mb-3 md:mb-4 flex items-center gap-2">
                 <span>👥</span>
                 Clientes Asignados
               </h5>
               <div className="space-y-2 md:space-y-3">
                 {clientesAsignados.length === 0 ? (
-                  <div className="bg-green-50 rounded-xl p-3 md:p-4 text-center border border-green-200">
-                    <p className="text-green-700 text-xs md:text-sm">No hay clientes asignados</p>
+                  <div className="bg-success-50 rounded-xl p-3 md:p-4 text-center border border-success-200">
+                    <p className="text-success-700 text-xs md:text-sm">No hay clientes asignados</p>
                   </div>
                 ) : (
                   clientesAsignados.map(cliente => (
-                    <div key={cliente.id} className="bg-green-50 rounded-xl p-3 md:p-4 border border-green-200">
+                    <div key={cliente.id} className="bg-success-50 rounded-xl p-3 md:p-4 border border-success-200">
                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div className="flex-1 min-w-0">
-                          <span className="font-semibold text-gray-900 block text-sm md:text-base truncate">{cliente.nombre}</span>
-                          <p className="text-gray-600 text-xs md:text-sm truncate">{cliente.email}</p>
+                          <span className="font-semibold text-secondary-900 block text-sm md:text-base truncate">{cliente.nombre}</span>
+                          <p className="text-secondary-600 text-xs md:text-sm truncate">{cliente.email}</p>
                         </div>
                         <button
                           onClick={() => onAsignar(cliente.id, planta.id, false)}
                           disabled={asignando}
-                          className="bg-red-100 text-red-700 px-2 md:px-3 py-1 rounded-lg text-xs hover:bg-red-200 transition-colors disabled:opacity-50 flex items-center justify-center w-full sm:w-auto mt-2 sm:mt-0"
+                          className="bg-error-100 text-error-700 px-2 md:px-3 py-1 rounded-lg text-xs hover:bg-error-200 transition-colors disabled:opacity-50 flex items-center justify-center w-full sm:w-auto mt-2 sm:mt-0"
                         >
                           Quitar
                         </button>

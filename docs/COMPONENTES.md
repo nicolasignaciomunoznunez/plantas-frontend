@@ -1,0 +1,33 @@
+# Componentes base y guía móvil
+
+Clases definidas en `frontend/src/index.css` (capa `components` de Tailwind). Úsalas en pantallas nuevas para que la web y la futura app móvil compartan el mismo aspecto. Los colores vienen de `frontend/tailwind.config.js` (ver sección 11 de `CONTEXTO.md`).
+
+| Clase | Para qué | Ejemplo |
+| --- | --- | --- |
+| `btn-primary` | Acción principal de la pantalla (una por vista) | `<button className="btn-primary">Guardar</button>` |
+| `btn-secondary` | Acciones secundarias (Refrescar, Exportar, Cancelar) | `<button className="btn-secondary">Cancelar</button>` |
+| `btn-danger` | Acciones destructivas (Eliminar) | `<button className="btn-danger">Eliminar</button>` |
+| `card` | Contenedor blanco con borde y sombra suave | `<div className="card p-4 sm:p-6">…</div>` |
+| `stat-card` | Tarjeta de métrica, ya con padding móvil/escritorio | `<div className="stat-card">…</div>` |
+| `page-header` | Encabezado de página: título arriba, acciones abajo en móvil y a la derecha en escritorio | `<div className="page-header">…</div>` |
+| `input` | Campos de texto y selects | `<input className="input" />` |
+| `badge` | Etiquetas de estado; combínala con colores (`bg-success-50 text-success-700`) | `<span className="badge bg-warning-50 text-warning-700">Pendiente</span>` |
+| `modal-backdrop` + `modal-panel` | Modales: hoja inferior en móvil, ventana centrada desde `sm` | ver `components/plantas/ModalPlanta.jsx` |
+
+Todos los botones `btn-*` miden al menos 44 px de alto.
+
+## Reglas para móvil
+
+- **Diseña primero para 360 a 430 px** y amplía con `sm:` (640 px) y `lg:` (1024 px). El menú lateral se vuelve cajón bajo `lg`.
+- **Métricas en 2 columnas** en móvil (`grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6`). No uses una columna para tarjetas pequeñas.
+- **El Layout ya pone el padding** (`px-3 py-4 sm:p-6`). Las páginas de la plataforma no deben agregar `min-h-screen`, fondo ni padding propio.
+- **Encabezados con acciones**: `flex flex-col sm:flex-row` y botones `w-full sm:w-auto`, para que nada se salga por la derecha.
+- **Zonas táctiles de 44 px**: en pantallas táctiles `index.css` ya fuerza 44 px en campos y 40 px en botones de solo icono. Los botones de texto pequeños usan `py-2.5 sm:py-1.5`.
+- **Campos a 16 px en móvil** (lo aplica `index.css`), para que iOS no haga zoom.
+- **Contraste**: para texto usa `text-secondary-500` o más oscuro sobre fondo blanco; para texto ámbar usa `text-warning-700`. `text-secondary-400` queda solo para iconos decorativos.
+- **Áreas seguras**: `viewport-fit=cover` está activo. Usa `env(safe-area-inset-bottom)` en barras o paneles pegados abajo (los modales ya lo hacen).
+- **No armes clases con variables** (`bg-${color}-500`): Tailwind no las genera. Usa un objeto con nombres completos.
+
+## Pensando en la app móvil
+
+Estas clases y tokens se pueden reutilizar tal cual si la app se hace con Capacitor (misma web empaquetada). Si se hace con React Native, los valores de `tailwind.config.js` (colores, radios, sombras y tipografía) son la referencia del tema, por ejemplo con NativeWind.

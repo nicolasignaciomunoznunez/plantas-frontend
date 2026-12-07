@@ -5,28 +5,28 @@ const Services = () => {
       title: "Gestión Integral de Plantas de Agua",
       description: "Control, mantenimiento y optimización de plantas de agua potable rurales e industriales. Tu expertise principal reforzado.",
       icon: "💧",
-      gradient: "from-blue-500 to-cyan-600",
+      gradient: "from-primary-500 to-cyan-600",
       category: "agua"
     },
     {
       title: "Mantenimiento Eléctrico Integral",
       description: "Desde plantas industriales hasta edificios residenciales. Instalaciones, reparaciones y optimización de sistemas eléctricos.",
       icon: "⚡",
-      gradient: "from-amber-500 to-orange-500",
+      gradient: "from-warning-500 to-orange-500",
       category: "electricidad"
     },
     {
       title: "Sistemas de Climatización",
       description: "Mantenimiento e instalación de aires acondicionados para edificios corporativos, industriales y residenciales.",
       icon: "❄️",
-      gradient: "from-cyan-400 to-blue-500",
+      gradient: "from-cyan-400 to-primary-500",
       category: "climatización"
     },
     {
       title: "Seguridad en Sistemas de Gas",
       description: "Instalación, mantenimiento y certificación de redes de gas para cocinas, calefacción y procesos industriales.",
       icon: "🔥",
-      gradient: "from-red-500 to-orange-500",
+      gradient: "from-error-500 to-orange-500",
       category: "gas"
     },
 
@@ -35,28 +35,28 @@ const Services = () => {
       title: "Mantenimiento de Edificios",
       description: "Gestión completa de infraestructura: áreas comunes, sistemas hidráulicos y eléctricos de edificios.",
       icon: "🏢",
-      gradient: "from-gray-600 to-gray-700",
+      gradient: "from-secondary-600 to-secondary-700",
       category: "edificios"
     },
     {
       title: "Automatización Residencial",
       description: "Sistemas inteligentes para hogares y edificios: control de iluminación, climatización y seguridad automatizada.",
       icon: "🏠",
-      gradient: "from-purple-500 to-pink-500",
+      gradient: "from-purple-500 to-purple-500",
       category: "automatización"
     },
     {
       title: "Eficiencia Energética Integral",
       description: "Auditorías y optimización energética para industrias, comercios y edificios residenciales.",
       icon: "💡",
-      gradient: "from-green-500 to-emerald-600",
+      gradient: "from-success-500 to-success-600",
       category: "energía"
     },
     {
       title: "Paneles Solares Multisector",
       description: "Instalación y mantenimiento de sistemas fotovoltaicos para industrias, comercios y viviendas.",
       icon: "☀️",
-      gradient: "from-yellow-500 to-amber-500",
+      gradient: "from-warning-500 to-warning-500",
       category: "solar"
     }
   ];
@@ -134,11 +134,11 @@ const Services = () => {
               {/* Categoría segmentada */}
               <div className="mt-4 pt-4 border-t border-secondary-100">
                 <span className={`text-xs font-medium uppercase tracking-wide ${
-                  service.category === "agua" ? "text-blue-600" :
-                  service.category === "electricidad" ? "text-amber-600" :
+                  service.category === "agua" ? "text-primary-600" :
+                  service.category === "electricidad" ? "text-warning-700" :
                   service.category === "climatización" ? "text-cyan-600" :
                   service.category === "gas" ? "text-orange-600" :
-                  service.category === "edificios" ? "text-gray-600" :
+                  service.category === "edificios" ? "text-secondary-600" :
                   service.category === "automatización" ? "text-purple-600" :
                   "text-secondary-500"
                 }`}>

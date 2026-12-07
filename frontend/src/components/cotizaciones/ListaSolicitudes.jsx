@@ -4,7 +4,7 @@ import { useCotizacionesStore } from '../../stores/cotizacionesStore';
 import { formatearFecha } from './formato';
 
 const ESTADOS = {
-  pendiente: { etiqueta: 'Pendiente', clase: 'bg-warning-50 text-warning-600' },
+  pendiente: { etiqueta: 'Pendiente', clase: 'bg-warning-50 text-warning-700' },
   cotizada: { etiqueta: 'Cotizada', clase: 'bg-success-50 text-success-600' },
   descartada: { etiqueta: 'Descartada', clase: 'bg-secondary-100 text-secondary-600' }
 };
