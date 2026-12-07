@@ -205,7 +205,7 @@ export default function ProfilePage() {
           <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2">No autenticado</h2>
           <p className="text-gray-600 mb-6 text-sm sm:text-base">Inicia sesión para ver tu perfil</p>
           <button 
-            onClick={() => window.location.href = '/login'}
+            onClick={() => window.location.hash = '#/login'}
             className="bg-blue-500 text-white px-6 py-3 rounded-xl hover:bg-blue-600 transition-all duration-200 font-medium shadow-md hover:shadow-lg w-full sm:w-auto"
           >
             Ir a Iniciar Sesión

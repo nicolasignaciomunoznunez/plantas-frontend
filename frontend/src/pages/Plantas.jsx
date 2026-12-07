@@ -95,7 +95,9 @@ export default function Plantas() {
   // Calcular estadísticas
   const estadisticas = {
     total: plantas.length,
-    activas: plantas.filter(p => p.estado === 'activa').length,
+    // Sin estado informado, la planta se muestra como "Operativa" (ver TarjetaPlanta),
+    // así que se cuenta como activa para que los contadores coincidan con las tarjetas.
+    activas: plantas.filter(p => !p.estado || p.estado === 'activa').length,
     mantenimiento: plantas.filter(p => p.estado === 'mantenimiento').length,
     inactivas: plantas.filter(p => p.estado === 'inactiva').length,
   };
