@@ -1,10 +1,17 @@
 import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { usePlantasStore } from '../stores/plantasStore';
+import { useAuthStore } from '../stores/authStore';
+import { esSuperAdmin } from '../utils/roles';
 import ModalPlanta from '../components/plantas/ModalPlanta';
 import ListaPlantas from '../components/plantas/ListaPlantas';
 
 export default function Plantas() {
   const { plantas, loading, error, obtenerPlantas } = usePlantasStore();
+  const { user } = useAuthStore();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const puedeCrear = esSuperAdmin(user);
   const [showModal, setShowModal] = useState(false);
   const [plantaEditando, setPlantaEditando] = useState(null);
   const [filtroBusqueda, setFiltroBusqueda] = useState('');
@@ -12,6 +19,18 @@ export default function Plantas() {
   useEffect(() => {
     obtenerPlantas();
   }, [obtenerPlantas]);
+
+  // Botón "Crear Nueva infraestructura" del dashboard: llega con state.crearPlanta
+  useEffect(() => {
+    if (location.state?.crearPlanta) {
+      if (puedeCrear) {
+        setPlantaEditando(null);
+        setShowModal(true);
+      }
+      // Limpiar el state para que recargar o volver atrás no reabra el modal
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location.state, location.pathname, navigate, puedeCrear]);
 
   const handleNuevaPlanta = () => {
     setPlantaEditando(null);
@@ -76,7 +95,9 @@ export default function Plantas() {
   // Calcular estadísticas
   const estadisticas = {
     total: plantas.length,
-    activas: plantas.filter(p => p.estado === 'activa').length,
+    // Sin estado informado, la planta se muestra como "Operativa" (ver TarjetaPlanta),
+    // así que se cuenta como activa para que los contadores coincidan con las tarjetas.
+    activas: plantas.filter(p => !p.estado || p.estado === 'activa').length,
     mantenimiento: plantas.filter(p => p.estado === 'mantenimiento').length,
     inactivas: plantas.filter(p => p.estado === 'inactiva').length,
   };
@@ -95,6 +116,7 @@ export default function Plantas() {
           </p>
         </div>
         
+        {puedeCrear && (
         <button
           onClick={handleNuevaPlanta}
           className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-6 py-3 rounded-xl font-medium shadow-sm hover:shadow-md transition-all duration-200 flex items-center gap-2 group"
@@ -104,6 +126,7 @@ export default function Plantas() {
           </svg>
           Nueva Infraestructura
         </button>
+        )}
       </div>
 
       {/* Mensaje de Error Mejorado */}
