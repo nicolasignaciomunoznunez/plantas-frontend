@@ -59,7 +59,7 @@ export default function Header({ className = '' }) {
         <div className="flex items-center gap-3 flex-shrink-0"> {/* ✅ Removido flex-1 min-w-0 */}
           {/* Botón para toggle sidebar - Solo en móvil */}
           <button
-    onClick={() => window.openSidebarMobile?.()} // ✅ CAMBIADO AQUÍ
+    onClick={() => window.openSidebarMobile?.()}
     aria-label="Abrir menú"
     className="lg:hidden p-2 rounded-lg text-secondary-600 hover:text-primary-600 hover:bg-primary-50 transition-all duration-200"
   >

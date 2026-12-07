@@ -282,7 +282,7 @@ export default function Reportes() {
       {/* Filtros Mejorados - RESPONSIVE */}
       <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-secondary-100 p-4 sm:p-6">
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
-          <h3 className="text-lg font-semibold text-secondary-900">Filtros de Búsqueda</h3>
+          <h2 className="text-lg font-semibold text-secondary-900">Filtros de Búsqueda</h2>
           
           <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm text-secondary-500">
             <span>Mostrando</span>
@@ -300,10 +300,11 @@ export default function Reportes() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-secondary-700">
+            <label htmlFor="reportes-filtro-planta" className="block text-sm font-medium text-secondary-700">
               Infraestructura
             </label>
             <select
+              id="reportes-filtro-planta"
               value={filtroPlanta}
               onChange={(e) => setFiltroPlanta(e.target.value)}
               className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-secondary-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 hover:border-secondary-400 text-sm sm:text-base"
@@ -318,10 +319,11 @@ export default function Reportes() {
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-secondary-700">
+            <label htmlFor="reportes-fecha-inicio" className="block text-sm font-medium text-secondary-700">
               Fecha Inicio
             </label>
             <input
+              id="reportes-fecha-inicio"
               type="date"
               value={fechaInicio}
               onChange={(e) => setFechaInicio(e.target.value)}
@@ -330,10 +332,11 @@ export default function Reportes() {
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-secondary-700">
+            <label htmlFor="reportes-fecha-fin" className="block text-sm font-medium text-secondary-700">
               Fecha Fin
             </label>
             <input
+              id="reportes-fecha-fin"
               type="date"
               value={fechaFin}
               onChange={(e) => setFechaFin(e.target.value)}

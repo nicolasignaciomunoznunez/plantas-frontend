@@ -146,7 +146,7 @@ const Hero = () => {
         {/* Controles de navegación - SOLO EN DESKTOP */}
         <button
           onClick={prevSlide}
-          aria-label="Slide anterior"
+          aria-label="Diapositiva anterior"
           className="hidden lg:block absolute left-4 lg:left-8 top-1/2 transform -translate-y-1/2 bg-white/20 hover:bg-white/30 text-white p-4 rounded-xl transition-all duration-300 backdrop-blur-sm z-20" 
         >
           ‹
@@ -154,7 +154,7 @@ const Hero = () => {
         
         <button
           onClick={nextSlide}
-          aria-label="Slide siguiente"
+          aria-label="Diapositiva siguiente"
           className="hidden lg:block absolute right-4 lg:right-8 top-1/2 transform -translate-y-1/2 bg-white/20 hover:bg-white/30 text-white p-4 rounded-xl transition-all duration-300 backdrop-blur-sm z-20" 
         >
           ›
@@ -166,7 +166,7 @@ const Hero = () => {
             <button
               key={index}
               type="button"
-              aria-label={`Ir al slide ${index + 1}`}
+              aria-label={`Ir a la diapositiva ${index + 1}`}
               aria-current={index === currentSlide ? 'true' : undefined}
               className="p-2 -m-1 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
               onClick={() => goToSlide(index)}

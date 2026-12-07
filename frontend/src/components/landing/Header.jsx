@@ -77,7 +77,7 @@ const Header = () => {
           </div>
 
           {/* Desktop Navigation Mejorada */}
-          <nav className="hidden lg:flex items-center space-x-1">
+          <nav aria-label="Secciones" className="hidden lg:flex items-center space-x-1">
             {navItems.map((item) => (
               <button 
                 key={item.id}
@@ -114,7 +114,7 @@ const Header = () => {
           </nav>
 
           {/* Tablet Navigation Mejorada */}
-          <nav className="hidden md:flex lg:hidden items-center space-x-2">
+          <nav aria-label="Secciones (vista compacta)" className="hidden md:flex lg:hidden items-center space-x-2">
             {navItems.slice(0, 3).map((item) => (
               <button 
                 key={item.id}

@@ -24,9 +24,9 @@ export default function FormularioMateriales({ onMaterialesChange, materialesIni
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <label className="block text-sm font-medium text-secondary-700">
+        <p className="block text-sm font-medium text-secondary-700">
           Materiales utilizados
-        </label>
+        </p>
         <button
           type="button"
           onClick={agregarMaterial}
@@ -51,6 +51,7 @@ export default function FormularioMateriales({ onMaterialesChange, materialesIni
                 <input
                   type="text"
                   placeholder="Nombre del material"
+                  aria-label={`Nombre del material ${index + 1}`}
                   value={material[campoNombre]}
                   onChange={(e) => actualizarMaterial(index, campoNombre, e.target.value)}
                   className="px-3 py-2 border border-secondary-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
@@ -59,12 +60,14 @@ export default function FormularioMateriales({ onMaterialesChange, materialesIni
                   <input
                     type="number"
                     placeholder="Cantidad"
+                    aria-label={`Cantidad del material ${index + 1}`}
                     value={material.cantidad}
                     onChange={(e) => actualizarMaterial(index, 'cantidad', parseFloat(e.target.value) || 0)}
                     className="px-3 py-2 border border-secondary-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 w-20"
                   />
                   <select
                     value={material.unidad}
+                    aria-label={`Unidad del material ${index + 1}`}
                     onChange={(e) => actualizarMaterial(index, 'unidad', e.target.value)}
                     className="px-3 py-2 border border-secondary-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
                   >
@@ -76,6 +79,7 @@ export default function FormularioMateriales({ onMaterialesChange, materialesIni
                 <input
                   type="number"
                   placeholder="Costo unitario"
+                  aria-label={`Costo unitario del material ${index + 1}`}
                   value={material.costo}
                   onChange={(e) => actualizarMaterial(index, 'costo', parseFloat(e.target.value) || 0)}
                   className="px-3 py-2 border border-secondary-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
@@ -87,6 +91,7 @@ export default function FormularioMateriales({ onMaterialesChange, materialesIni
                   <button
                     type="button"
                     onClick={() => eliminarMaterial(index)}
+                    aria-label={`Eliminar material ${index + 1}`}
                     className="text-error-600 hover:text-error-800 p-1"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

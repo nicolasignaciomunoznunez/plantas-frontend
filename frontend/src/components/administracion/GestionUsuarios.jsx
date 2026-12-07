@@ -132,10 +132,11 @@ export default function GestionUsuarios() {
       <div className="bg-white rounded-2xl p-6 shadow-soft border border-secondary-100">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-secondary-700">
+            <label htmlFor="usuarios-filtro-rol" className="block text-sm font-semibold text-secondary-700">
               Filtrar por Rol
             </label>
             <select
+              id="usuarios-filtro-rol"
               value={filtros.rol}
               onChange={(e) => setFiltros({...filtros, rol: e.target.value})}
               className="w-full px-3 md:px-4 py-2 md:py-3 border border-secondary-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-300 bg-secondary-50 hover:bg-white text-sm md:text-base"
@@ -149,10 +150,11 @@ export default function GestionUsuarios() {
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-secondary-700">
+            <label htmlFor="usuarios-busqueda" className="block text-sm font-semibold text-secondary-700">
               Buscar Usuario
             </label>
             <input
+              id="usuarios-busqueda"
               type="text"
               placeholder="🔍 Nombre o email..."
               value={filtros.busqueda}
@@ -300,6 +302,8 @@ function UsuarioItem({ usuario, onCambiarRol, actualizando, puedeEditar }) {
           {puedeEditar ? (
             <button
               onClick={() => setMostrarOpciones(!mostrarOpciones)}
+              aria-expanded={mostrarOpciones}
+              aria-haspopup="menu"
               disabled={actualizando || cambiandoRol}
               className="bg-primary-600 text-white px-4 md:px-6 py-2 md:py-3 rounded-xl font-semibold shadow-lg hover:bg-primary-700 hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:hover:scale-100 flex items-center gap-2 text-sm md:text-base w-full sm:w-auto justify-center"
             >

@@ -4,7 +4,7 @@ import { usePlantasStore } from '../../stores/plantasStore';
 import { useAuthStore } from '../../stores/authStore';
 import BadgeTipo from '../dashboard/BadgeTipo';
 import BadgeEstado from '../dashboard/BadgeEstado';
-import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { useDialogo } from '../../hooks/useDialogo';
 import { useFormularioMantenimiento } from '../../hooks/useFormularioMantenimiento';
 import { TIPOS_MANTENIMIENTO, ESTADOS_MANTENIMIENTO } from '../../domain/mantenimientos';
 import { puedeGestionarEstado } from '../../domain/trabajos';
@@ -74,8 +74,8 @@ export default function ModalMantenimiento({
     }
   }, [isOpen, obtenerPlantas]);
 
-  // Cerrar modal con ESC
-  useEscapeKey(isOpen, handleClose);
+  // Foco atrapado, Escape para cerrar y foco devuelto al cerrar
+  const dialogo = useDialogo(isOpen, handleClose);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -88,7 +88,8 @@ export default function ModalMantenimiento({
 
   return (
     <div className="modal-backdrop">
-      <div 
+      <div
+        {...dialogo.props}
         className="modal-panel max-w-4xl overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
@@ -110,7 +111,7 @@ export default function ModalMantenimiento({
               </svg>
             </div>
             <div>
-              <h2 className="text-xl font-bold text-secondary-900">
+              <h2 id={dialogo.tituloId} className="text-xl font-bold text-secondary-900">
                 {modoCompletar ? 'Completar Mantenimiento' : 
                  esEdicion ? 'Editar Mantenimiento' : 'Programar Mantenimiento'}
               </h2>
@@ -123,7 +124,7 @@ export default function ModalMantenimiento({
           <button
             onClick={handleClose}
             className="w-8 h-8 flex items-center justify-center text-secondary-500 hover:text-secondary-600 hover:bg-secondary-100 rounded-lg transition-all duration-200"
-            aria-label="Cerrar modal"
+            aria-label="Cerrar"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
