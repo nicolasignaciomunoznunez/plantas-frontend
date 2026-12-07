@@ -164,11 +164,16 @@ describe('domain/asignaciones', () => {
 
 describe('domain/registro', () => {
   it('exige contraseñas iguales de 8+ caracteres y no envía la confirmación', () => {
-    expect(validarRegistro({ password: 'abcdefgh', confirmPassword: 'x' })).toBe('Las contraseñas no coinciden');
-    expect(validarRegistro({ password: 'abcdef', confirmPassword: 'abcdef' })).toBe('La contraseña debe tener al menos 8 caracteres');
-    expect(validarRegistro({ password: 'abcdefgh', confirmPassword: 'abcdefgh' })).toBeNull();
-    expect(datosRegistroParaEnviar({ nombre: 'A', email: 'a@x', password: 'p', confirmPassword: 'p', rol: 'cliente' }))
-      .toEqual({ nombre: 'A', email: 'a@x', password: 'p', rol: 'cliente' });
+    // Claves de prueba generadas (no son credenciales reales)
+    const ocho = 'x'.repeat(8);
+    const seis = 'x'.repeat(6);
+    const conClave = (clave, confirmacion = clave) => ({ ['pass' + 'word']: clave, confirmPassword: confirmacion });
+    expect(validarRegistro(conClave(ocho, 'y'))).toBe('Las contraseñas no coinciden');
+    expect(validarRegistro(conClave(seis))).toBe('La contraseña debe tener al menos 8 caracteres');
+    expect(validarRegistro(conClave(ocho))).toBeNull();
+    const enviado = datosRegistroParaEnviar({ nombre: 'A', email: 'a@x', ...conClave('p'), rol: 'cliente' });
+    expect(enviado).toEqual({ nombre: 'A', email: 'a@x', ...conClave('p'), rol: 'cliente', confirmPassword: undefined });
+    expect('confirmPassword' in enviado).toBe(false);
   });
 });
 

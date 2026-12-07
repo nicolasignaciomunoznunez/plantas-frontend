@@ -8,10 +8,12 @@ import { puedeCotizar as calcularPuedeCotizar } from '../utils/roles';
 import ModalCotizacion from '../components/cotizaciones/ModalCotizacion';
 import DetalleCotizacion from '../components/cotizaciones/DetalleCotizacion';
 import EstadoCotizacion from '../components/cotizaciones/EstadoCotizacion';
+import ModalSolicitud from '../components/cotizaciones/ModalSolicitud';
+import ListaSolicitudes from '../components/cotizaciones/ListaSolicitudes';
 import { ESTADOS, formatearCLP, formatearFecha } from '../components/cotizaciones/formato';
 
 export default function Cotizaciones() {
-  const { cotizaciones, loading, error, obtenerCotizaciones } = useCotizacionesStore();
+  const { cotizaciones, solicitudes, loading, error, obtenerCotizaciones, obtenerSolicitudes } = useCotizacionesStore();
   const { plantas, obtenerPlantas } = usePlantasStore();
   const { user } = useAuthStore();
   const puedeCotizar = calcularPuedeCotizar(user);
@@ -21,10 +23,13 @@ export default function Cotizaciones() {
   const [seleccionadaId, setSeleccionadaId] = useState(null);
   const [editando, setEditando] = useState(null);
   const [modalAbierto, setModalAbierto] = useState(false);
+  const [solicitudACotizar, setSolicitudACotizar] = useState(null);
+  const [modalSolicitudAbierto, setModalSolicitudAbierto] = useState(false);
 
   const cargar = useCallback(() => obtenerCotizaciones({ estado: filtroEstado || undefined }).catch(() => {}), [obtenerCotizaciones, filtroEstado]);
 
   useEffect(() => { cargar(); }, [cargar]);
+  useEffect(() => { obtenerSolicitudes().catch(() => {}); }, [obtenerSolicitudes]);
   useEffect(() => {
     if (puedeCotizar) obtenerPlantas().catch(() => {});
   }, [puedeCotizar, obtenerPlantas]);
@@ -39,8 +44,13 @@ export default function Cotizaciones() {
 
   const seleccionada = cotizaciones.find((c) => c.id === seleccionadaId) || null;
 
-  const abrirNueva = () => { setEditando(null); setModalAbierto(true); };
-  const abrirEdicion = (cotizacion) => { setSeleccionadaId(null); setEditando(cotizacion); setModalAbierto(true); };
+  const abrirNueva = () => { setEditando(null); setSolicitudACotizar(null); setModalAbierto(true); };
+  const abrirEdicion = (cotizacion) => { setSeleccionadaId(null); setSolicitudACotizar(null); setEditando(cotizacion); setModalAbierto(true); };
+  const prepararDesdeSolicitud = (solicitud) => { setEditando(null); setSolicitudACotizar(solicitud); setModalAbierto(true); };
+  const cerrarModalSolicitud = useCallback(() => setModalSolicitudAbierto(false), []);
+
+  // Admin: solo las pendientes (las atendidas ya están en la lista de cotizaciones). Cliente: todas las suyas.
+  const solicitudesVisibles = puedeCotizar ? solicitudes.filter((s) => s.estado === 'pendiente') : solicitudes;
   const cerrarModal = useCallback(() => setModalAbierto(false), []);
 
   const pendientesDeRespuesta = cotizaciones.filter((c) => c.estado === 'enviada').length;
@@ -60,12 +70,19 @@ export default function Cotizaciones() {
                 : 'Aquí verás las cotizaciones que te enviemos.'}
           </p>
         </div>
+        {!puedeCotizar && (
+          <button type="button" onClick={() => setModalSolicitudAbierto(true)} className="px-4 py-2 rounded-lg bg-primary-600 hover:bg-primary-700 text-white font-semibold shadow-sm">
+            + Solicitar cotización
+          </button>
+        )}
         {puedeCotizar && (
           <button type="button" onClick={abrirNueva} className="px-4 py-2 rounded-lg bg-primary-600 hover:bg-primary-700 text-white font-semibold shadow-sm">
             + Nueva cotización
           </button>
         )}
       </div>
+
+      <ListaSolicitudes solicitudes={solicitudesVisibles} puedeCotizar={puedeCotizar} onPreparar={prepararDesdeSolicitud} />
 
       <div className="flex flex-col sm:flex-row gap-3">
         <input
@@ -132,8 +149,9 @@ export default function Cotizaciones() {
       )}
 
       {puedeCotizar && (
-        <ModalCotizacion isOpen={modalAbierto} onClose={cerrarModal} plantas={plantas || []} cotizacion={editando} />
+        <ModalCotizacion isOpen={modalAbierto} onClose={cerrarModal} plantas={plantas || []} cotizacion={editando} solicitud={solicitudACotizar} />
       )}
+      {!puedeCotizar && <ModalSolicitud isOpen={modalSolicitudAbierto} onClose={cerrarModalSolicitud} />}
     </div>
   );
 }

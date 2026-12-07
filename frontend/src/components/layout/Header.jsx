@@ -125,6 +125,8 @@ export default function Header({ className = '' }) {
           <div className="relative" ref={dropdownRef}>
             <button
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+              aria-label="Menú de usuario"
+              aria-expanded={isDropdownOpen}
               className="flex items-center gap-2 p-2 rounded-xl hover:bg-primary-50 transition-all duration-200 group min-w-0 border border-transparent hover:border-primary-200"
             >
               {/* Avatar */}

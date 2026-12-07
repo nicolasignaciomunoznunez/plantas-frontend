@@ -4,18 +4,6 @@ import React from 'react';
 const Footer = () => {
   const currentYear = new Date().getFullYear();
 
-  const handleEmailClick = () => {
-    window.location.href = 'mailto:contactoinfraexpert@gmail.com';
-  };
-
-  const handlePhoneClick = (phone) => {
-    window.location.href = `tel:${phone}`;
-  };
-
-  const handleAddressClick = () => {
-    window.open('https://maps.google.com/?q=Quinta+Normal+4830', '_blank');
-  };
-
   // ✅ BOTONERA DE REDES SOCIALES CON ICONOS REALES
   const socialMedia = [
     {
@@ -76,20 +64,21 @@ const Footer = () => {
       icon: "📍",
       label: "Ubicación",
       content: "Quinta Normal 4830",
-      action: handleAddressClick,
+      href: "https://maps.google.com/?q=Quinta+Normal+4830",
+      externo: true,
       subtitle: "Santiago, Chile"
     },
     {
       icon: "📞", 
       label: "Teléfono",
       content: "+56 937492604",
-      action: () => handlePhoneClick('+56937492604')
+      href: "tel:+56937492604"
     },
     {
       icon: "✉️",
       label: "Email", 
       content: "contactoinfraexpert@gmail.com",
-      action: handleEmailClick
+      href: "mailto:contactoinfraexpert@gmail.com"
     }
   ];
 
@@ -98,10 +87,6 @@ const Footer = () => {
     { days: "Jueves - Viernes", hours: "09:00 - 18:00" },
     { days: "Sábados - Domingos", hours: "10:00 - 14:00" }
   ];
-
-  const handleSocialClick = (url) => {
-    window.open(url, '_blank');
-  };
 
   return (
     <footer className="bg-secondary-900 text-white">
@@ -112,11 +97,11 @@ const Footer = () => {
           <div className="text-center md:text-left">
             <img 
               src="/images/infraexpertlogo.png" 
-              alt="RYV SPA - Gestión integral de infraestructura: agua, electricidad, climatización y gas" 
+              alt="InfraExpert - Gestión integral de infraestructura: agua, electricidad, climatización y gas" 
+              width="128"
+              height="128"
+              loading="lazy"
               className="h-28 lg:h-32 w-auto mx-auto md:mx-0 mb-6 transition-transform duration-300 hover:scale-105"
-              onError={(e) => {
-                e.target.src = '/images/infraexpertlogo.png';
-              }}
             />
             <p className="text-secondary-300 text-lg leading-relaxed mb-6">
               Especialistas en gestión integral de infraestructura: desde plantas de agua hasta edificios residenciales. Más de 5 años de experiencia multisector.
@@ -127,15 +112,17 @@ const Footer = () => {
               <h4 className="text-white font-semibold mb-4 text-lg">Síguenos en Redes</h4>
               <div className="flex justify-center md:justify-start space-x-3">
                 {socialMedia.map((social, index) => (
-                  <button
+                  <a
                     key={index}
-                    onClick={() => handleSocialClick(social.url)}
+                    href={social.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className={`w-12 h-12 rounded-xl bg-secondary-800 border border-secondary-700 text-white flex items-center justify-center transition-all duration-300 transform hover:scale-110 hover:shadow-lg ${social.color}`}
                     aria-label={`Síguenos en ${social.name}`}
                     title={social.name}
                   >
                     {social.icon}
-                  </button>
+                  </a>
                 ))}
               </div>
             </div>
@@ -154,23 +141,24 @@ const Footer = () => {
             <h3 className="text-2xl font-bold mb-6 text-white font-heading">Contacto</h3>
             <div className="space-y-4">
               {contactInfo.map((item, index) => (
-                <button 
+                <a 
                   key={index}
-                  onClick={item.action}
+                  href={item.href}
+                  {...(item.externo ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                   className="flex items-start w-full text-left hover:bg-secondary-800 p-4 rounded-xl transition-all duration-300 group"
                 >
                   <span className="text-primary-400 mr-4 mt-1 text-xl flex-shrink-0 group-hover:scale-110 transition-transform duration-300">
                     {item.icon}
                   </span>
-                  <div>
-                    <span className="text-secondary-300 text-lg block group-hover:text-white transition-colors font-medium">
+                  <div className="min-w-0">
+                    <span className="text-secondary-300 text-lg block group-hover:text-white transition-colors font-medium break-all">
                       {item.content}
                     </span>
                     <span className="text-primary-400 text-sm mt-1 block">
                       {item.subtitle || item.label}
                     </span>
                   </div>
-                </button>
+                </a>
               ))}
             </div>
           </div>
@@ -194,12 +182,12 @@ const Footer = () => {
                   <span className="text-primary-300 text-lg">🚨</span>
                   <span className="text-primary-300 font-semibold text-lg">Soporte 24/7</span>
                 </div>
-                <button 
-                  onClick={() => handlePhoneClick('+56965368132')}
+                <a 
+                  href="tel:+56965368132"
                   className="text-primary-300 hover:text-white font-bold text-lg transition-colors"
                 >
                   +56 965368132
-                </button>
+                </a>
               </div>
             </div>
           </div>
@@ -238,15 +226,9 @@ const Footer = () => {
               &copy; {currentYear} InfraExpert. Todos los derechos reservados.
             </p>
             
-            {/* Enlaces legales */}
-            <div className="flex space-x-6">
-              <button className="text-secondary-400 hover:text-primary-400 transition-colors duration-300 text-lg font-medium">
-                Política de Privacidad
-              </button>
-              <button className="text-secondary-400 hover:text-primary-400 transition-colors duration-300 text-lg font-medium">
-                Términos de Servicio
-              </button>
-            </div>
+            {/* Enlaces legales: se quitaron porque no tenían página de destino.
+                Volver a agregarlos como <Link> cuando existan los textos de
+                Política de Privacidad y Términos de Servicio. */}
           </div>
         </div>
       </div>
