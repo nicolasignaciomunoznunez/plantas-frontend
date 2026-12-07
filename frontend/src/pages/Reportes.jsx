@@ -380,7 +380,7 @@ export default function Reportes() {
       />
 
       {/* Debug Info - Solo en desarrollo */}
-      {process.env.NODE_ENV === 'development' && (
+      {import.meta.env.DEV && (
         <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 sm:p-4">
           <h3 className="font-medium text-blue-800 flex items-center gap-2 text-xs sm:text-sm">
             <svg className="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

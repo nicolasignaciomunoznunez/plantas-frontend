@@ -1,5 +1,5 @@
 // components/ProtectedRoute.jsx - ACTUALIZADO CON UTILIDADES
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { esSuperAdmin, tieneAlgunRol } from '../utils/roles'; // ← IMPORTAR
 
@@ -10,6 +10,7 @@ export default function ProtectedRoute({
 }) {
   const { user, isAuthenticated, isLoading } = useAuthStore();
   const location = useLocation();
+  const navigate = useNavigate();
 
   if (isLoading) {
     return (
@@ -44,7 +45,7 @@ export default function ProtectedRoute({
             <strong>Permiso requerido:</strong> {roles.join(', ')}
           </div>
           <button 
-            onClick={() => window.location.hash = '#/dashboard'}
+            onClick={() => navigate('/dashboard')}
             className="bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-600 transition-colors font-medium"
           >
             Volver al Dashboard

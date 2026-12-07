@@ -12,7 +12,6 @@ export const authService = {
       password,
     });
 
-    console.log('📥 [AUTH SERVICE] Respuesta login:', response.data);
 
     // ✅ ACTUALIZAR CACHE AL LOGIN
     if (response.data.success && response.data.usuario) {
@@ -29,18 +28,18 @@ export const authService = {
     
     const response = await api.post('/auth/registrar', userData);
     
-    console.log('📥 [AUTH SERVICE] Respuesta registro:', response.data);
     
     return response.data;
   },
 
   // Verificar autenticación - VERSIÓN MEJORADA CON CACHE
-  checkAuth: async () => {
+  // forzar: true ignora la caché y consulta siempre al backend (usado al iniciar la app)
+  checkAuth: async ({ forzar = false } = {}) => {
     try {
       console.log('🔍 [AUTH SERVICE] Verificando autenticación...');
       
       // ✅ PRIMERO VERIFICAR CACHE
-      const cachedUser = getAuthCache();
+      const cachedUser = forzar ? null : getAuthCache();
       if (cachedUser) {
         console.log('✅ [AUTH SERVICE] Usando cache para checkAuth');
         return { 
@@ -55,7 +54,6 @@ export const authService = {
       // ✅ RUTA CORREGIDA: sin /api duplicado
       const response = await api.get('/auth/verificar-autenticacion');
       
-      console.log('📥 [AUTH SERVICE] Respuesta del backend:', response.data);
 
       // ✅ GUARDAR EN CACHE SI ES EXITOSO
       if (response.data.success && response.data.usuario) {
@@ -82,6 +80,7 @@ export const authService = {
       
       return { 
         success: false, 
+        status: error.response?.status,
         message: error.response?.data?.message || 'Error de autenticación',
         error: error.message
       };
@@ -94,7 +93,6 @@ export const authService = {
     
     const response = await api.get('/auth/perfil');
     
-    console.log('📥 [AUTH SERVICE] Respuesta perfil:', response.data);
     
     // ✅ ACTUALIZAR CACHE CON PERFIL ACTUALIZADO
     if (response.data) {
@@ -110,7 +108,6 @@ export const authService = {
     
     const response = await api.post('/auth/olvide-contraseña', { email });
     
-    console.log('📥 [AUTH SERVICE] Respuesta recuperación:', response.data);
     
     return response.data;
   },
@@ -123,7 +120,6 @@ export const authService = {
       password,
     });
     
-    console.log('📥 [AUTH SERVICE] Respuesta restablecimiento:', response.data);
     
     return response.data;
   },
@@ -138,7 +134,6 @@ export const authService = {
       ...(email ? { email } : {}),
     });
     
-    console.log('📥 [AUTH SERVICE] Respuesta verificación email:', response.data);
     
     return response.data;
   },
@@ -155,7 +150,6 @@ export const authService = {
     
     const response = await api.put('/auth/perfil', datosPerfil);
 
-    console.log('📥 [AUTH SERVICE] Respuesta actualización:', response.data);
 
     // ✅ ACTUALIZAR CACHE CON NUEVOS DATOS
     if (response.data) {
@@ -172,7 +166,6 @@ export const authService = {
     
     const response = await api.post('/auth/cambiar-password', datosContraseña);
     
-    console.log('📥 [AUTH SERVICE] Respuesta cambio contraseña:', response.data);
     
     return response.data;
   },
@@ -183,7 +176,6 @@ export const authService = {
     
     const response = await api.get('/auth/usuarios');
     
-    console.log('📥 [AUTH SERVICE] Respuesta usuarios:', response.data);
     
     return response.data;
   },
@@ -194,7 +186,6 @@ export const authService = {
     
     const response = await api.put(`/auth/usuarios/${usuarioId}/rol`, { nuevoRol });
     
-    console.log('📥 [AUTH SERVICE] Respuesta actualización rol:', response.data);
     
     return response.data;
   },
