@@ -23,12 +23,12 @@ const server = http.createServer((req, res) => {
     <meta name="description" content="Especialistas en mantención industrial y residencial: plantas de agua, sistemas eléctricos, climatización, gas y automatización. Más de 10 años de experiencia en Chile.">
     <meta name="keywords" content="mantención plantas de agua Chile, mantenimiento eléctrico industrial, climatización edificios, sistemas gas industrial, automatización residencial, eficiencia energética Chile, paneles solares instalación">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-    <link rel="canonical" href="https://infraexpert.cl">
+    <link rel="canonical" href="https://www.infraexpert.cl/">
     
     <!-- Open Graph -->
     <meta property="og:title" content="InfraExpert - Mantención Integral Industrial y Residencial">
     <meta property="og:description" content="Expertos en plantas de agua, electricidad, climatización, gas y automatización para Chile">
-    <meta property="og:url" content="https://infraexpert.cl">
+    <meta property="og:url" content="https://www.infraexpert.cl/">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="es_CL">
     

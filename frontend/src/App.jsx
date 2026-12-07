@@ -2,6 +2,9 @@ import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useAuthStore } from './stores/authStore';
 import { authService } from './services/authService';
+import { despertarServidor } from './services/api';
+import AvisoServidorLento from './components/common/AvisoServidorLento';
+import NotFound from './pages/NotFound';
 import Layout from './components/layout/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Login';
@@ -32,6 +35,12 @@ function App() {
   const [authChecked, setAuthChecked] = useState(false);
 
   console.log('🔄 [APP] Render - authChecked:', authChecked, 'isAuthenticated:', isAuthenticated, 'isLoading:', isLoading);
+
+  // Despierta el backend apenas carga la app (incluida la landing),
+  // para que el login no espere el arranque en frío del servidor.
+  useEffect(() => {
+    despertarServidor();
+  }, []);
 
   useEffect(() => {
     console.log('🔄 [APP] useEffect montado - verificando autenticación inicial');
@@ -156,11 +165,10 @@ function App() {
           } />
         </Route>
 
-        {/* ✅ REDIRECCIÓN GLOBAL */}
-        <Route path="*" element={
-          <Navigate to={isAuthenticated ? "/dashboard" : "/"} replace />
-        } />
+        {/* Ruta desconocida: página 404 con enlace de vuelta */}
+        <Route path="*" element={<NotFound isAuthenticated={isAuthenticated} />} />
       </Routes>
+      <AvisoServidorLento />
     </HashRouter>
   );
 }

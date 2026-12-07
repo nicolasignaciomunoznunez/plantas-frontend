@@ -44,7 +44,7 @@ export default function ProtectedRoute({
             <strong>Permiso requerido:</strong> {roles.join(', ')}
           </div>
           <button 
-            onClick={() => window.location.href = '/dashboard'}
+            onClick={() => window.location.hash = '#/dashboard'}
             className="bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-600 transition-colors font-medium"
           >
             Volver al Dashboard
