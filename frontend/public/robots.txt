@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://infraexpert.cl/sitemap.xml
+Sitemap: https://www.infraexpert.cl/sitemap.xml

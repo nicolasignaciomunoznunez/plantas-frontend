@@ -24,9 +24,9 @@ export default function GestionUsuarios() {
       const response = await authService.obtenerUsuarios();
       
       if (response.success) {
-        // Filtrar el usuario actual de la lista
-        const usuariosFiltrados = response.usuarios.filter(u => u.id !== user.id);
-        setUsuarios(usuariosFiltrados);
+        // Se guardan todos: las estadísticas cuentan al usuario actual,
+        // pero la lista editable lo excluye (no puede cambiar su propio rol).
+        setUsuarios(response.usuarios || []);
       }
     } catch (error) {
       console.error('Error cargando usuarios:', error);
@@ -57,8 +57,9 @@ export default function GestionUsuarios() {
     }
   };
 
-  // Filtrar usuarios
+  // Filtrar usuarios (sin el usuario actual)
   const usuariosFiltrados = usuarios.filter(usuario => {
+    if (usuario.id === user?.id) return false;
     const coincideRol = !filtros.rol || usuario.rol === filtros.rol;
     const coincideBusqueda = !filtros.busqueda || 
       usuario.nombre.toLowerCase().includes(filtros.busqueda.toLowerCase()) ||
@@ -190,7 +191,9 @@ export default function GestionUsuarios() {
               No se encontraron usuarios
             </h3>
             <p className="text-gray-600 text-sm md:text-base">
-              No hay usuarios que coincidan con los filtros aplicados
+              {usuarios.some(u => u.id !== user?.id)
+                ? 'No hay usuarios que coincidan con los filtros aplicados'
+                : 'Por ahora solo existe tu cuenta. Los nuevos usuarios aparecerán aquí cuando se registren.'}
             </p>
           </div>
         ) : (
