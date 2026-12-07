@@ -9,7 +9,7 @@ InfraExpert (https://infraexpert.cl) es una empresa chilena de mantención integ
 1. **Landing pública** (`/`): página comercial con servicios, proyectos, FAQ y contacto.
 2. **Plataforma de gestión** (rutas protegidas): administra plantas, incidencias, mantenimientos, reportes y usuarios, con permisos por rol.
 
-El backend es una API REST separada (no está en este repo), en `https://api.infraexpert.cl/api`.
+El backend es una API REST separada (no está en este repo), en Render (`https://plantas-backend-vkyt.onrender.com/api`); `api.infraexpert.cl` aún no apunta al backend.
 
 ## 2. Stack
 
@@ -129,7 +129,7 @@ Bugs detectados:
 
 Riesgos para producción:
 - **Sesión**: token en localStorage (expuesto a XSS) combinado con cookies; la sesión se restaura desde localStorage sin validar con el backend.
-- **SEO** (resuelto 2026-12-05): se quitó el contenido oculto de `index.html` y `render-for-bots.js` (cloaking). Se mantiene HashRouter: la landing vive en `/`, que es lo único que necesita indexarse. `sitemap.xml` solo lista la raíz y usa el mismo dominio que el canonical (`https://infraexpert.cl/`).
+- **SEO** (resuelto 2026-12-05): se quitó el contenido oculto de `index.html` y `render-for-bots.js` (cloaking). Se mantiene HashRouter: la landing vive en `/`, que es lo único que necesita indexarse. `sitemap.xml` solo lista la raíz y usa el mismo dominio que el canonical (`https://www.infraexpert.cl/`).
 - **Logs**: muchos `console.log` con datos de usuario (se eliminan en el build por `esbuild.drop`, pero siguen en desarrollo).
 - **Mantenibilidad**: componentes muy grandes (`ModalIncidencia.jsx` 37 KB, `ModalMantenimiento.jsx` 35 KB, `Profile.jsx` 31 KB); README es la plantilla de Vite.
 - **Sin ErrorBoundary**: un error de render deja la pantalla en blanco.
