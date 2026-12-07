@@ -9,7 +9,7 @@ InfraExpert (https://infraexpert.cl) es una empresa chilena de mantención integ
 1. **Landing pública** (`/`): página comercial con servicios, proyectos, FAQ y contacto.
 2. **Plataforma de gestión** (rutas protegidas): administra plantas, incidencias, mantenimientos, reportes y usuarios, con permisos por rol.
 
-El backend es una API REST separada (no está en este repo), en `https://api.infraexpert.cl/api`.
+El backend es una API REST separada (no está en este repo), en Render (`https://plantas-backend-vkyt.onrender.com/api`); `api.infraexpert.cl` aún no apunta al backend.
 
 ## 2. Stack
 
@@ -130,7 +130,7 @@ npm run lint
 npm test          # Vitest + Testing Library
 ```
 
-Variables de entorno: `VITE_API_URL` (si falta, usa `https://api.infraexpert.cl/api`).
+Variables de entorno: `VITE_API_URL` (si falta, usa `https://plantas-backend-vkyt.onrender.com/api`).
 
 ## 8. Estado actual y deuda técnica (revisión 2026-12-05)
 
@@ -148,7 +148,7 @@ Bugs detectados:
 
 Riesgos para producción:
 - **Sesión**: token en localStorage (expuesto a XSS) combinado con cookies; la sesión se restaura desde localStorage sin validar con el backend.
-- **SEO** (resuelto 2026-12-05): se quitó el contenido oculto de `index.html` y `render-for-bots.js` (cloaking). Se mantiene HashRouter: la landing vive en `/`, que es lo único que necesita indexarse. `sitemap.xml` solo lista la raíz y usa el mismo dominio que el canonical (`https://infraexpert.cl/`).
+- **SEO** (resuelto 2026-12-05): se quitó el contenido oculto de `index.html` y `render-for-bots.js` (cloaking). Se mantiene HashRouter: la landing vive en `/`, que es lo único que necesita indexarse. `sitemap.xml` solo lista la raíz y usa el mismo dominio que el canonical (`https://www.infraexpert.cl/`).
 - **Logs**: muchos `console.log` con datos de usuario (se eliminan en el build por `esbuild.drop`, pero siguen en desarrollo).
 - **Mantenibilidad** (2026-12-05): se dividieron los 7 archivos más grandes en `domain/`, `hooks/` y componentes pequeños, con el mismo HTML renderizado: `ModalIncidencia` (37 → 15 KB), `ModalMantenimiento` (35 → 17 KB), `Profile` (31 → 2 KB), `Incidencias` (28 → 4 KB), `AsignacionPlantas` (28 → 2 KB), `Register` (24 → 1 KB) y `Mantenimiento` (24 → 4 KB). Los más grandes que quedan son `GraficosDashboard.jsx` y `PlantaDetalle.jsx` (20 KB). README es la plantilla de Vite.
 - **Lint y dependencias** (2026-12-05): `npm run lint` sin errores ni advertencias; `npm audit` sin vulnerabilidades.
