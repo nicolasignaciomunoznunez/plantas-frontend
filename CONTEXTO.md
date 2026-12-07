@@ -111,7 +111,7 @@ npm run lint
 npm test          # Vitest + Testing Library
 ```
 
-Variables de entorno: `VITE_API_URL` (si falta, usa `https://api.infraexpert.cl/api`).
+Variables de entorno: `VITE_API_URL` (si falta, usa `https://plantas-backend-vkyt.onrender.com/api`).
 
 ## 8. Estado actual y deuda técnica (revisión 2026-12-05)
 
