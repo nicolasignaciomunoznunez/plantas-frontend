@@ -1,34 +1,36 @@
-// Campo de texto de los formularios de acceso, con etiqueta e icono a la derecha
-const ICONOS = {
-  usuario: <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />,
-  email: (
-    <>
-      <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
-      <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
-    </>
-  ),
-  candado: <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
-};
+import { useState } from 'react';
 
-export default function CampoAuth({ id, etiqueta, icono, placeholder, ...inputProps }) {
+// Campo de los formularios de acceso. Las contraseñas tienen botón Mostrar/Ocultar.
+// `accion` va a la derecha de la etiqueta (por ejemplo, "¿La olvidaste?").
+export default function CampoAuth({ id, etiqueta, accion, type = 'text', ...inputProps }) {
+  const [visible, setVisible] = useState(false);
+  const esClave = type === 'password';
+
   return (
-    <div className="space-y-2">
-      <label htmlFor={id} className="block text-sm font-medium text-secondary-700">
-        {etiqueta}
-      </label>
+    <div>
+      <div className="mb-1.5 flex items-baseline justify-between gap-2">
+        <label htmlFor={id} className="text-[13px] font-semibold text-secondary-700">{etiqueta}</label>
+        {accion}
+      </div>
       <div className="relative">
         <input
           id={id}
           name={id}
+          type={esClave && visible ? 'text' : type}
           {...inputProps}
-          className="block w-full px-4 py-3 border border-secondary-300 rounded-xl placeholder-secondary-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 bg-white"
-          placeholder={placeholder}
+          className={`input ${esClave ? 'pr-20' : ''}`}
         />
-        <div className="absolute inset-y-0 right-0 pr-3 flex items-center">
-          <svg className="h-5 w-5 text-secondary-500" fill="currentColor" viewBox="0 0 20 20">
-            {ICONOS[icono]}
-          </svg>
-        </div>
+        {esClave && (
+          <button
+            type="button"
+            onClick={() => setVisible((v) => !v)}
+            aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+            aria-pressed={visible}
+            className="absolute inset-y-0 right-0 px-3 text-[13px] font-semibold text-primary-700 hover:text-primary-800"
+          >
+            {visible ? 'Ocultar' : 'Mostrar'}
+          </button>
+        )}
       </div>
     </div>
   );

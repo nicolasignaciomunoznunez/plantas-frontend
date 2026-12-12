@@ -1,11 +1,10 @@
 import TarjetaEstadistica from '../ui/TarjetaEstadistica';
 
 // Resumen de mantenimientos. Pulsar una tarjeta filtra la lista por ese estado.
-export default function TarjetasMetricasMantenimiento({ metricas, onMetricaClick }) {
+export default function TarjetasMetricasMantenimiento({ metricas, atrasados = 0, onMetricaClick }) {
   const proximos = metricas?.proximosVencimientos || 0;
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-      <TarjetaEstadistica titulo="Total" valor={metricas?.total || 0} nota="Programados" />
       <TarjetaEstadistica
         titulo="Pendientes"
         valor={metricas?.pendientes || 0}
@@ -19,10 +18,15 @@ export default function TarjetasMetricasMantenimiento({ metricas, onMetricaClick
         onClick={onMetricaClick && (() => onMetricaClick('enProgreso'))}
       />
       <TarjetaEstadistica
-        titulo="Próximos a vencer"
+        titulo="Atrasados"
+        valor={atrasados}
+        colorValor={atrasados > 0 ? 'text-warning-700' : undefined}
+        nota={atrasados > 0 ? 'Pasó su fecha programada' : 'Todo al día'}
+      />
+      <TarjetaEstadistica
+        titulo="Próximos 7 días"
         valor={proximos}
-        colorValor={proximos > 0 ? 'text-warning-700' : undefined}
-        nota="En los próximos 7 días"
+        nota="Programados esta semana"
         onClick={onMetricaClick && (() => onMetricaClick('proximosVencimientos'))}
       />
     </div>

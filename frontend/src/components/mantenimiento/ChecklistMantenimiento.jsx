@@ -100,7 +100,7 @@ export default function ChecklistMantenimiento({ mantenimientoId, readonly = fal
   return (
     <div className="space-y-4">
       {/* Barra de progreso mejorada */}
-      <div className="bg-white rounded-xl border border-secondary-100 p-4 shadow-sm">
+      <div>
         <div className="flex justify-between items-center mb-3">
           <h3 className="font-semibold text-secondary-900 text-sm">Progreso del Checklist</h3>
           <span className="text-sm font-medium text-secondary-700">
@@ -134,12 +134,12 @@ export default function ChecklistMantenimiento({ mantenimientoId, readonly = fal
             onChange={(e) => setNuevoItem(e.target.value)}
             placeholder="Agregar nueva tarea al checklist..."
             aria-label="Nueva tarea del checklist"
-            className="flex-1 px-4 py-3 border border-secondary-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 hover:border-secondary-400"
+            className="input flex-1"
           />
           <button
             type="submit"
             disabled={!nuevoItem.trim()}
-            className="px-4 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-xl font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            className="btn-primary"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -157,10 +157,8 @@ export default function ChecklistMantenimiento({ mantenimientoId, readonly = fal
           return (
             <div 
               key={item.id} 
-              className={`flex items-center justify-between p-4 bg-white border rounded-xl transition-all duration-200 ${
-                item.completado 
-                  ? 'border-success-200 bg-success-50' 
-                  : 'border-secondary-200 hover:border-secondary-300 hover:shadow-sm'
+              className={`flex items-center justify-between px-3 py-2.5 border rounded-lg ${
+                item.completado ? 'border-success-200 bg-success-50' : 'border-secondary-200 bg-white'
               } ${estaActualizando ? 'opacity-50' : ''}`}
             >
               <div className="flex items-center gap-3 flex-1">
@@ -221,7 +219,7 @@ export default function ChecklistMantenimiento({ mantenimientoId, readonly = fal
 
       {/* Empty state mejorado */}
       {checklist.length === 0 && !loading && (
-        <div className="text-center py-8 bg-white rounded-xl border border-secondary-100">
+        <div className="text-center py-8">
           <div className="w-12 h-12 bg-secondary-100 rounded-xl flex items-center justify-center mx-auto mb-3">
             <svg className="w-6 h-6 text-secondary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />

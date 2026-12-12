@@ -8,7 +8,6 @@ export default function VistaPorPlanta({ plantas, plantasCompletas, onAsignar, a
   if (plantasFiltradas.length === 0) {
     return (
       <div className="card p-6 md:p-12 text-center">
-        <div className="text-4xl md:text-6xl mb-4">🏭</div>
         <h3 className="text-lg md:text-xl font-semibold text-secondary-900 mb-2">
           No hay plantas disponibles
         </h3>
@@ -21,7 +20,7 @@ export default function VistaPorPlanta({ plantas, plantasCompletas, onAsignar, a
 
   return (
     <div className="space-y-6">
-      <h3 className="text-xl md:text-2xl font-heading font-bold text-secondary-900">🏭 Plantas del Sistema</h3>
+      <h3 className="text-base font-semibold text-secondary-900 font-sans">Plantas del Sistema</h3>
       
       <div className="grid grid-cols-1 gap-4 md:gap-6">
         {plantasFiltradas.map(planta => (

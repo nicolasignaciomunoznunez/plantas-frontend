@@ -8,29 +8,19 @@ export default function PlantaAsignacion({ planta, plantaCompleta, onAsignar, as
   const clientesAsignados = plantaCompleta?.clientes || [];
 
   return (
-    <div className="card p-4 md:p-6 transition-all">
+    <div className="rounded-lg border border-secondary-200 p-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center space-x-3 md:space-x-4">
-          <div className="w-12 h-12 md:w-16 md:h-16 bg-gradient-to-br from-success-500 to-success-600 rounded-2xl flex items-center justify-center text-white font-bold text-lg md:text-xl shadow-lg">
-            🏭
-          </div>
           <div className="flex-1 min-w-0">
-            <h4 className="font-heading font-semibold text-secondary-900 text-base md:text-lg truncate">{planta.nombre}</h4>
+            <h4 className="font-sans font-semibold text-secondary-900 text-sm truncate">{planta.nombre}</h4>
             <p className="text-secondary-600 text-xs md:text-sm truncate">{planta.ubicacion}</p>
-            <div className="flex items-center space-x-3 md:space-x-4 mt-1 md:mt-2">
-              <span className="text-secondary-500 text-xs md:text-sm font-medium">
-                👨‍🔧 {tecnicosAsignados.length}
-              </span>
-              <span className="text-secondary-500 text-xs md:text-sm font-medium">
-                👥 {clientesAsignados.length}
-              </span>
-            </div>
+            <p className="mt-1 text-[13px] text-secondary-500">{tecnicosAsignados.length} {tecnicosAsignados.length === 1 ? 'técnico' : 'técnicos'} · {clientesAsignados.length} {clientesAsignados.length === 1 ? 'cliente' : 'clientes'}</p>
           </div>
         </div>
 
         <button
           onClick={() => setMostrarAsignaciones(!mostrarAsignaciones)}
-          className="bg-primary-600 text-white px-4 md:px-6 py-2 md:py-3 rounded-xl font-semibold shadow-lg hover:bg-primary-700 hover:scale-105 transition-all duration-300 flex items-center justify-center gap-2 text-sm md:text-base w-full sm:w-auto"
+          className="btn-secondary w-full sm:w-auto"
         >
           <span>{mostrarAsignaciones ? '▲' : '▼'}</span>
           {mostrarAsignaciones ? 'Ocultar' : 'Ver Asignaciones'}
@@ -38,12 +28,11 @@ export default function PlantaAsignacion({ planta, plantaCompleta, onAsignar, as
       </div>
 
       {mostrarAsignaciones && (
-        <div className="mt-4 md:mt-6 border-t border-secondary-200 pt-4 md:pt-6 animate-fade-in-up">
+        <div className="mt-4 md:mt-6 border-t border-secondary-200 pt-4 md:pt-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-8">
             {/* Técnicos Asignados */}
             <div>
               <h5 className="font-heading font-semibold text-secondary-900 text-base md:text-lg mb-3 md:mb-4 flex items-center gap-2">
-                <span>👨‍🔧</span>
                 Técnicos Asignados
               </h5>
               <div className="space-y-2 md:space-y-3">
@@ -76,7 +65,6 @@ export default function PlantaAsignacion({ planta, plantaCompleta, onAsignar, as
             {/* Clientes Asignados */}
             <div>
               <h5 className="font-heading font-semibold text-secondary-900 text-base md:text-lg mb-3 md:mb-4 flex items-center gap-2">
-                <span>👥</span>
                 Clientes Asignados
               </h5>
               <div className="space-y-2 md:space-y-3">

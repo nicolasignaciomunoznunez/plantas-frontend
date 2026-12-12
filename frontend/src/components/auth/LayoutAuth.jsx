@@ -1,58 +1,51 @@
-// Estructura de las pantallas de acceso: panel de marca a la izquierda (escritorio),
-// logo arriba en móvil y el contenido centrado.
+// Estructura de las pantallas de acceso: panel oscuro de marca a la izquierda (escritorio),
+// igual que el menú del panel, y el formulario a la derecha. En móvil, solo la marca arriba.
 
-const manejarErrorLogo = (e) => {
-  e.target.src = '/images/infraexpertlogotr.png';
-};
+const PUNTOS = [
+  'Reporta una falla desde el celular, con fotos',
+  'Sigue los mantenimientos programados y atrasados',
+  'Descarga el reporte PDF de cada trabajo',
+];
 
-export default function LayoutAuth({ subtituloMarca, puntos, subtituloMovil, children }) {
+const Marca = ({ clara = false }) => (
+  <div className="flex items-center gap-2.5">
+    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-600">
+      <svg aria-hidden="true" className="h-5 w-5 text-white" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z" />
+      </svg>
+    </span>
+    <span className={`font-heading text-lg font-bold ${clara ? 'text-white' : 'text-secondary-900'}`}>InfraExpert</span>
+  </div>
+);
+
+export default function LayoutAuth({ children }) {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-secondary-50 to-white flex">
-      {/* Panel de marca */}
-      <div className="hidden lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:items-center lg:bg-gradient-primary lg:text-white lg:p-12">
-        <div className="max-w-md text-center">
-          <div className="mb-8">
-            <img
-              src="/images/infraexpertlogotr.png"
-              alt="InfraExpert"
-              className="h-20 w-auto mx-auto mb-6"
-              onError={manejarErrorLogo}
-            />
-            <h1 className="text-3xl font-bold mb-4 font-heading">InfraExpert</h1>
-            <p className="text-primary-100 text-lg opacity-90">
-              {subtituloMarca}
-            </p>
-          </div>
-
-          <div className="space-y-4 text-primary-100">
-            {puntos.map((punto) => (
-              <div key={punto} className="flex items-center justify-center space-x-3">
-                <div className="w-2 h-2 bg-success-400 rounded-full"></div>
-                <span>{punto}</span>
-              </div>
+    <div className="flex min-h-screen bg-secondary-50">
+      <aside className="hidden lg:flex lg:w-[480px] xl:w-[560px] flex-shrink-0 flex-col bg-secondary-900 px-12 py-12 text-secondary-200">
+        <Marca clara />
+        <div className="my-auto">
+          <p className="font-heading text-3xl font-semibold leading-tight text-white">
+            Incidencias, mantenimientos y reportes de tus plantas de agua, en un solo lugar.
+          </p>
+          <ul className="mt-8 space-y-3 text-[15px]">
+            {PUNTOS.map((punto) => (
+              <li key={punto} className="flex gap-3">
+                <svg aria-hidden="true" className="mt-0.5 h-5 w-5 flex-shrink-0 text-primary-400" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                {punto}
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
-      </div>
+        <p className="text-[13px] text-secondary-400">© {new Date().getFullYear()} InfraExpert</p>
+      </aside>
 
-      {/* Contenido */}
-      <div className="flex-1 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-20 xl:px-24">
-        <div className="mx-auto w-full max-w-md">
-          {/* Logo móvil */}
-          <div className="lg:hidden text-center mb-8">
-            <img
-              src="/images/infraexpertlogotr.png"
-              alt="InfraExpert"
-              className="h-16 w-auto mx-auto mb-4"
-              onError={manejarErrorLogo}
-            />
-            <h1 className="text-2xl font-bold text-secondary-900 font-heading">InfraExpert</h1>
-            <p className="text-secondary-600 text-sm mt-2">{subtituloMovil}</p>
-          </div>
-
-          {children}
-        </div>
-      </div>
+      <main className="flex flex-1 flex-col px-5 py-8 sm:px-8">
+        <div className="lg:hidden"><Marca /></div>
+        <div className="my-auto w-full max-w-sm self-center py-8">{children}</div>
+        <p className="text-center text-xs text-secondary-500 lg:hidden">© {new Date().getFullYear()} InfraExpert</p>
+      </main>
     </div>
   );
 }

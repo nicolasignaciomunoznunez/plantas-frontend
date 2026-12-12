@@ -14,7 +14,8 @@ import {
 import { validarRegistro, datosRegistroParaEnviar } from './registro';
 import {
   calcularMetricasMantenimiento, filtrarMantenimientos, enriquecerMantenimientos,
-  hayFiltrosMantenimientoActivos, FILTROS_MANTENIMIENTO_VACIOS, diasHasta
+  hayFiltrosMantenimientoActivos, FILTROS_MANTENIMIENTO_VACIOS, diasHasta,
+  plazoMantenimiento, textoPlazo, ordenarMantenimientos, contarAtrasados
 } from './mantenimientos';
 
 const incidenciaValida = { plantId: 1, titulo: 'Bomba con fallas', descripcion: 'Se detiene cada hora', estado: 'pendiente' };
@@ -157,8 +158,8 @@ describe('domain/asignaciones', () => {
   it('no duplica técnicos y traduce errores de clientes', () => {
     expect(tecnicosConNuevo({ tecnicos: [{ id: 7 }] }, 7)).toBeNull();
     expect(tecnicosConNuevo(undefined, 7)).toEqual([7]);
-    expect(mensajeErrorAsignacionCliente('El cliente ya tiene una planta asignada')).toBe('❌ Este cliente ya tiene una planta asignada');
-    expect(mensajeErrorAsignacionCliente('Otro')).toBe('❌ Error: Otro');
+    expect(mensajeErrorAsignacionCliente('El cliente ya tiene una planta asignada')).toBe('Este cliente ya tiene una planta asignada.');
+    expect(mensajeErrorAsignacionCliente('Otro')).toBe('Otro');
   });
 });
 
@@ -224,5 +225,29 @@ describe('ordenarIncidencias', () => {
     ];
     expect(ordenarIncidencias(lista).map((i) => i.id)).toEqual([3, 4, 2, 1]);
     expect(lista[0].id).toBe(1);
+  });
+});
+
+describe('domain/mantenimientos: plazo y orden', () => {
+  const hoy = new Date(2026, 11, 12, 22, 0); // 22:00 en Chile, ya es 13 en UTC
+  it('cuenta días de calendario en hora local', () => {
+    expect(plazoMantenimiento({ estado: 'pendiente', fechaProgramada: '2026-12-12' }, hoy)).toEqual({ dias: 0, atrasado: false });
+    expect(plazoMantenimiento({ estado: 'pendiente', fechaProgramada: '2026-12-07T00:00:00.000Z' }, hoy)).toEqual({ dias: -5, atrasado: true });
+    expect(plazoMantenimiento({ estado: 'completado', fechaProgramada: '2026-12-07' }, hoy)).toBeNull();
+    expect(textoPlazo({ dias: -1 })).toBe('Atrasado 1 día');
+    expect(textoPlazo({ dias: -5 })).toBe('Atrasado 5 días');
+    expect(textoPlazo({ dias: 1 })).toBe('mañana');
+    expect(textoPlazo({ dias: 3 })).toBe('en 3 días');
+  });
+  it('ordena en curso, pendientes por fecha y terminados al final', () => {
+    const lista = [
+      { id: 1, estado: 'completado', fechaProgramada: '2026-11-01' },
+      { id: 2, estado: 'pendiente', fechaProgramada: '2026-12-20' },
+      { id: 3, estado: 'pendiente', fechaProgramada: '2026-12-01' },
+      { id: 4, estado: 'en_progreso', fechaProgramada: '2026-12-15' },
+      { id: 5, estado: 'completado', fechaProgramada: '2026-11-20' },
+    ];
+    expect(ordenarMantenimientos(lista).map((m) => m.id)).toEqual([4, 3, 2, 5, 1]);
+    expect(contarAtrasados(lista, hoy)).toBe(1);
   });
 });

@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { authService } from '../services/authService';
+import LayoutAuth from '../components/auth/LayoutAuth';
+import TarjetaAuth from '../components/auth/TarjetaAuth';
+import CampoAuth from '../components/auth/CampoAuth';
+import BotonEnviarAuth from '../components/auth/BotonEnviarAuth';
 
 const LONGITUD_MINIMA = 8;
 
@@ -39,79 +43,27 @@ export default function ResetPassword() {
     }
   };
 
-  const inputClass = 'block w-full px-4 py-3 border border-secondary-300 rounded-xl placeholder-secondary-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 bg-white';
+  const enlaceVencido = /expirado|inválido/i.test(error);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-secondary-50 to-white flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-md">
-        <div className="text-center mb-8">
-          <img src="/images/infraexpertlogotr.png" alt="InfraExpert" className="h-16 w-auto mx-auto mb-4" />
-          <h2 className="text-3xl font-bold text-secondary-900 font-heading">Nueva contraseña</h2>
-          <p className="text-secondary-600 mt-2">Elige una contraseña de al menos {LONGITUD_MINIMA} caracteres.</p>
-        </div>
-
-        <div className="bg-white rounded-2xl shadow-soft border border-secondary-100 overflow-hidden">
-          <div className="px-6 py-8 sm:px-8">
-            {error && (
-              <div className="mb-6 bg-error-50 border border-error-200 text-error-700 px-4 py-3 rounded-xl">
-                {error}
-                {/expirado|inválido/i.test(error) && (
-                  <div className="mt-2">
-                    <Link to="/olvide-contrasena" className="font-medium underline">Pedir un enlace nuevo</Link>
-                  </div>
-                )}
-              </div>
-            )}
-
-            <form className="space-y-6" onSubmit={handleSubmit}>
-              <div>
-                <label htmlFor="password" className="block text-sm font-medium text-secondary-700 mb-2">
-                  Nueva contraseña
-                </label>
-                <input
-                  id="password"
-                  type="password"
-                  autoComplete="new-password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className={inputClass}
-                  placeholder="••••••••"
-                />
-              </div>
-              <div>
-                <label htmlFor="confirmPassword" className="block text-sm font-medium text-secondary-700 mb-2">
-                  Confirmar contraseña
-                </label>
-                <input
-                  id="confirmPassword"
-                  type="password"
-                  autoComplete="new-password"
-                  required
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className={inputClass}
-                  placeholder="••••••••"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="w-full bg-primary-600 hover:bg-primary-700 text-white py-3 px-4 rounded-xl font-semibold shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isLoading ? 'Guardando...' : 'Guardar contraseña'}
-              </button>
-            </form>
-          </div>
-
-          <div className="bg-secondary-50 px-6 py-6 border-t border-secondary-200 sm:px-8 text-center">
-            <Link to="/login" className="font-medium text-primary-600 hover:text-primary-500 transition-colors">
-              Volver al inicio de sesión
-            </Link>
-          </div>
-        </div>
-      </div>
-    </div>
+    <LayoutAuth>
+      <TarjetaAuth
+        titulo="Crea una contraseña nueva"
+        subtitulo={`Usa al menos ${LONGITUD_MINIMA} caracteres.`}
+        error={error && (
+          <>
+            {error}
+            {enlaceVencido && <> <Link to="/olvide-contrasena" className="font-semibold underline">Pide un enlace nuevo</Link>.</>}
+          </>
+        )}
+        pie={<Link to="/login" className="font-semibold text-primary-700 hover:text-primary-800">← Volver a iniciar sesión</Link>}
+      >
+        <form className="space-y-5" onSubmit={handleSubmit}>
+          <CampoAuth id="password" etiqueta="Contraseña nueva" type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+          <CampoAuth id="confirmPassword" etiqueta="Repite la contraseña" type="password" autoComplete="new-password" required value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
+          <BotonEnviarAuth cargando={isLoading} texto="Guardar contraseña" textoCargando="Guardando..." />
+        </form>
+      </TarjetaAuth>
+    </LayoutAuth>
   );
 }

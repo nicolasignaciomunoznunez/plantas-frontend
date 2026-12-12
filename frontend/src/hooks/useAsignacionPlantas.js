@@ -11,7 +11,7 @@ import {
 
 /**
  * Datos y acciones de la asignación de plantas a técnicos y clientes.
- * `avisar(mensaje)` muestra el resultado al usuario (en la web, un alert).
+ * `avisar({ tipo, texto })` muestra el resultado al usuario ('exito' o 'error').
  */
 export function useAsignacionPlantas({ avisar }) {
   const { user } = useAuthStore();
@@ -72,30 +72,30 @@ export function useAsignacionPlantas({ avisar }) {
         if (usuario.rol === 'tecnico') {
           const nuevosTecnicos = tecnicosConNuevo(plantasCompletas[plantaId], usuarioId);
           if (!nuevosTecnicos) {
-            avisar('⚠️ Este técnico ya está asignado a esta planta');
+            avisar({ tipo: 'error', texto: 'Este técnico ya está asignado a esta planta.' });
             return;
           }
           await plantasService.asignarMultiplesTecnicos(plantaId, nuevosTecnicos);
         } else if (usuario.rol === 'cliente') {
           const response = await plantasService.asignarPlantaUsuario({ usuarioId, plantaId, accion: 'asignar' });
           if (!response.success) {
-            avisar(mensajeErrorAsignacionCliente(response.message));
+            avisar({ tipo: 'error', texto: mensajeErrorAsignacionCliente(response.message) });
             return;
           }
         }
       } else {
         const response = await plantasService.asignarPlantaUsuario({ usuarioId, plantaId, accion: 'desasignar' });
         if (!response.success) {
-          avisar(`❌ Error al desasignar: ${response.message}`);
+          avisar({ tipo: 'error', texto: `No se pudo quitar la asignación: ${response.message}` });
           return;
         }
       }
 
       await cargarDatos();
-      avisar('✅ Operación completada correctamente');
+      avisar({ tipo: 'exito', texto: 'Asignación actualizada.' });
     } catch (error) {
-      console.error('Error asignando planta:', error);
-      avisar('❌ Error del servidor al procesar la solicitud');
+      if (import.meta.env.DEV) console.error('Error asignando planta:', error);
+      avisar({ tipo: 'error', texto: 'El servidor no pudo procesar la asignación. Intenta de nuevo.' });
     } finally {
       setAsignando(false);
     }

@@ -43,7 +43,7 @@ export function tecnicosConNuevo(plantaCompleta, tecnicoId) {
 
 /** Traduce el mensaje del backend al asignar un cliente a un aviso para el usuario. */
 export function mensajeErrorAsignacionCliente(message) {
-  if (message.includes('ya tiene una planta asignada')) return '❌ Este cliente ya tiene una planta asignada';
-  if (message.includes('ya está asignado')) return '⚠️ Este cliente ya está en esta planta';
-  return `❌ Error: ${message}`;
+  if (message.includes('ya tiene una planta asignada')) return 'Este cliente ya tiene una planta asignada.';
+  if (message.includes('ya está asignado')) return 'Este cliente ya está en esta planta.';
+  return message || 'No se pudo asignar la planta.';
 }

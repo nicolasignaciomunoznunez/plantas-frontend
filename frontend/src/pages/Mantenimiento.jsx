@@ -1,11 +1,13 @@
+import { useMemo, useState } from 'react';
 import { useGestionMantenimientos } from '../hooks/useGestionMantenimientos';
-import { mantenimientosParaExportar } from '../domain/mantenimientos';
+import { mantenimientosParaExportar, ordenarMantenimientos, contarAtrasados } from '../domain/mantenimientos';
 import { descargarCSV, fechaParaArchivo } from '../utils/descargarArchivo';
 import { filasACSV } from '../domain/csv';
 import TarjetasMetricasMantenimiento from '../components/mantenimiento/TarjetasMetricasMantenimiento';
 import ModalMantenimiento from '../components/mantenimiento/ModalMantenimiento';
-import ListaMantenimientosPrincipal from '../components/mantenimiento/ListaMantenimientosPrincipal';
-import MantenimientoSkeleton from '../components/mantenimiento/MantenimientoSkeleton';
+import TablaMantenimientos from '../components/mantenimiento/TablaMantenimientos';
+import ModalChecklist from '../components/mantenimiento/ModalChecklist';
+import EsqueletoLista from '../components/ui/EsqueletoLista';
 import EncabezadoMantenimiento from '../components/mantenimiento/EncabezadoMantenimiento';
 import ErrorMantenimientos from '../components/mantenimiento/ErrorMantenimientos';
 import FiltrosMantenimiento from '../components/mantenimiento/FiltrosMantenimiento';
@@ -13,14 +15,17 @@ import SinMantenimientos from '../components/mantenimiento/SinMantenimientos';
 
 export default function Mantenimiento() {
   const g = useGestionMantenimientos();
-  const { mantenimientos, mantenimientosFiltrados, mantenimientosEnriquecidos, loading, user } = g;
+  const { mantenimientos, mantenimientosFiltrados, mantenimientosEnriquecidos, loading } = g;
+  const [checklistDe, setChecklistDe] = useState(null);
+  const ordenados = useMemo(() => ordenarMantenimientos(mantenimientosEnriquecidos), [mantenimientosEnriquecidos]);
+  const atrasados = useMemo(() => contarAtrasados(mantenimientos), [mantenimientos]);
 
   const exportar = () => {
     descargarCSV(filasACSV(mantenimientosParaExportar(mantenimientosEnriquecidos)), `mantenimientos-${fechaParaArchivo()}.csv`);
   };
 
   if (loading && mantenimientos.length === 0) {
-    return <MantenimientoSkeleton />;
+    return <EsqueletoLista etiqueta="Cargando mantenimientos" />;
   }
 
   return (
@@ -36,38 +41,41 @@ export default function Mantenimiento() {
 
       {g.error && <ErrorMantenimientos error={g.error} onReintentar={g.refrescar} />}
 
-      <TarjetasMetricasMantenimiento metricas={g.metricas} onMetricaClick={g.filtrarPorMetrica} />
+      <TarjetasMetricasMantenimiento metricas={g.metricas} atrasados={atrasados} onMetricaClick={g.filtrarPorMetrica} />
 
-      <FiltrosMantenimiento
-        filtros={g.filtros}
-        onCambiarFiltro={g.cambiarFiltro}
-        onLimpiar={g.limpiarFiltros}
-        plantas={g.plantas}
-        hayFiltrosActivos={g.hayFiltrosActivos}
-        mostrados={mantenimientosFiltrados.length}
-        total={mantenimientos.length}
-      />
-
-      {mantenimientosFiltrados.length > 0 ? (
-        <div className="card overflow-hidden">
-          <ListaMantenimientosPrincipal
-            mantenimientos={mantenimientosEnriquecidos}
-            onEditarMantenimiento={g.abrirEdicion}
-            onIniciarMantenimiento={g.iniciar}
-            onCompletarMantenimiento={g.abrirEdicion}
-            loading={loading}
-            puedeGestionar={g.puedeGestionar}
-          />
-        </div>
-      ) : (
-        <SinMantenimientos
-          sinMantenimientos={mantenimientos.length === 0}
-          hayFiltrosActivos={g.hayFiltrosActivos}
-          puedeGestionar={g.puedeGestionar}
+      <section className="card overflow-hidden" aria-label="Lista de mantenimientos">
+        <FiltrosMantenimiento
+          filtros={g.filtros}
+          metricas={g.metricas}
+          onCambiarFiltro={g.cambiarFiltro}
           onLimpiar={g.limpiarFiltros}
-          onNuevo={g.abrirNuevo}
+          plantas={g.plantas}
+          hayFiltrosActivos={g.hayFiltrosActivos}
+          mostrados={mantenimientosFiltrados.length}
+          total={mantenimientos.length}
         />
-      )}
+
+        {ordenados.length > 0 ? (
+          <TablaMantenimientos
+            mantenimientos={ordenados}
+            puedeGestionar={g.puedeGestionar}
+            onIniciar={g.iniciar}
+            onCompletar={g.abrirEdicion}
+            onEditar={g.abrirEdicion}
+            onChecklist={setChecklistDe}
+          />
+        ) : (
+          <SinMantenimientos
+            sinMantenimientos={mantenimientos.length === 0}
+            hayFiltrosActivos={g.hayFiltrosActivos}
+            puedeGestionar={g.puedeGestionar}
+            onLimpiar={g.limpiarFiltros}
+            onNuevo={g.abrirNuevo}
+          />
+        )}
+      </section>
+
+      <ModalChecklist mantenimiento={checklistDe} onCerrar={() => setChecklistDe(null)} />
 
       <ModalMantenimiento
         isOpen={g.modalAbierto}
@@ -77,17 +85,6 @@ export default function Mantenimiento() {
         onMantenimientoGuardado={g.alGuardar}
       />
 
-      {/* Información de depuración (solo en desarrollo) */}
-      {import.meta.env.DEV && (
-        <div className="bg-primary-50 border border-primary-200 rounded-xl p-4">
-          <h3 className="font-medium text-primary-800 text-sm mb-2">Debug Info:</h3>
-          <div className="text-xs text-primary-700 space-y-1">
-            <p>Mantenimientos: {mantenimientos.length} | Filtrados: {mantenimientosFiltrados.length}</p>
-            <p>Infraestructuras: {g.plantas.length} | Usuario: {user?.nombre} ({user?.rol})</p>
-            <p>Filtros activos: {JSON.stringify(g.filtros)}</p>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

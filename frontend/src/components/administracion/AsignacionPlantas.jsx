@@ -1,14 +1,14 @@
-// components/administracion/AsignacionPlantas.jsx
+import { useState } from 'react';
 import { useAsignacionPlantas } from '../../hooks/useAsignacionPlantas';
 import FiltrosAsignacion from './asignacion/FiltrosAsignacion';
 import EstadisticasAsignacion from './asignacion/EstadisticasAsignacion';
 import VistaPorUsuario from './asignacion/VistaPorUsuario';
 import VistaPorPlanta from './asignacion/VistaPorPlanta';
-
-const avisar = (mensaje) => alert(mensaje);
+import Alerta from '../ui/Alerta';
 
 export default function AsignacionPlantas() {
-  const a = useAsignacionPlantas({ avisar });
+  const [aviso, setAviso] = useState(null);
+  const a = useAsignacionPlantas({ avisar: setAviso });
 
   if (a.loading) {
     return (
@@ -22,16 +22,15 @@ export default function AsignacionPlantas() {
   }
 
   return (
-    <div className="space-y-8 animate-fade-in-up">
-      {/* Header */}
-      <div className="text-center space-y-4">
-        <h2 className="text-3xl lg:text-4xl font-heading font-bold text-secondary-900">
-          Asignación de Infraestructura
-        </h2>
-        <p className="text-xl text-secondary-600 max-w-2xl mx-auto">
-          Gestiona las asignaciones de infraestructuras entre técnicos y clientes del sistema
-        </p>
-      </div>
+    <div className="space-y-5">
+      {aviso && (
+        <Alerta
+          tipo={aviso.tipo}
+          titulo={aviso.tipo === 'exito' ? 'Listo' : 'No se pudo completar'}
+          detalle={aviso.texto}
+          onCerrar={() => setAviso(null)}
+        />
+      )}
 
       <FiltrosAsignacion
         filtros={a.filtros}

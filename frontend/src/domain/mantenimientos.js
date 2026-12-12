@@ -192,3 +192,47 @@ export const mantenimientosParaExportar = (mantenimientos) => mantenimientos.map
   'Fecha Completado': m.fechaCompletado || 'N/A',
   'Días Restantes': m.diasRestantes || 'N/A'
 }));
+
+const inicioDelDia = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+
+/**
+ * Plazo de un mantenimiento no terminado, contando días de calendario en hora local:
+ * { dias, atrasado }. `dias` es negativo si la fecha ya pasó. null si está completado
+ * o no tiene fecha.
+ */
+export function plazoMantenimiento(mantenimiento, hoy = new Date()) {
+  if (!mantenimiento?.fechaProgramada || ['completado', 'cancelado'].includes(mantenimiento.estado)) return null;
+  const f = typeof mantenimiento.fechaProgramada === 'string'
+    ? parsearFechaLocal(mantenimiento.fechaProgramada)
+    : new Date(mantenimiento.fechaProgramada);
+  if (Number.isNaN(f.getTime())) return null;
+  const dias = Math.round((inicioDelDia(f) - inicioDelDia(hoy)) / MS_POR_DIA);
+  return { dias, atrasado: dias < 0 };
+}
+
+/** Texto del plazo: "Atrasado 5 días", "hoy", "mañana", "en 3 días". */
+export function textoPlazo(plazo) {
+  if (!plazo) return '';
+  const { dias } = plazo;
+  if (dias < 0) return `Atrasado ${-dias === 1 ? '1 día' : `${-dias} días`}`;
+  if (dias === 0) return 'hoy';
+  if (dias === 1) return 'mañana';
+  return `en ${dias} días`;
+}
+
+const ORDEN_ESTADO = { en_progreso: 0, pendiente: 1, completado: 2, cancelado: 3 };
+
+/** En curso primero, luego pendientes por fecha (los atrasados arriba) y al final los terminados, del más reciente al más antiguo. */
+export function ordenarMantenimientos(mantenimientos) {
+  const ms = (m) => (m.fechaProgramada ? new Date(m.fechaProgramada).getTime() : Infinity);
+  return [...mantenimientos].sort((a, b) => {
+    const oa = ORDEN_ESTADO[a.estado] ?? 9;
+    const ob = ORDEN_ESTADO[b.estado] ?? 9;
+    if (oa !== ob) return oa - ob;
+    return oa >= 2 ? ms(b) - ms(a) : ms(a) - ms(b);
+  });
+}
+
+/** Cuántos mantenimientos no terminados ya pasaron su fecha. */
+export const contarAtrasados = (mantenimientos, hoy = new Date()) =>
+  mantenimientos.filter((m) => plazoMantenimiento(m, hoy)?.atrasado).length;
