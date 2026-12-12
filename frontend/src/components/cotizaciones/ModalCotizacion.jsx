@@ -121,7 +121,7 @@ export default function ModalCotizacion({ isOpen, onClose, plantas, cotizacion =
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 p-4 overflow-y-auto" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-50 !m-0 flex items-start justify-center bg-black/50 p-4 overflow-y-auto" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div {...dialogo.props} className="bg-white rounded-2xl shadow-xl w-full max-w-3xl my-8">
         <div className="flex items-center justify-between px-6 py-4 border-b border-secondary-200">
           <h2 id={dialogo.tituloId} className="text-xl font-bold text-secondary-900 font-heading">

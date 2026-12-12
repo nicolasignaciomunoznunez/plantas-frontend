@@ -1,7 +1,12 @@
 import { useState, useEffect } from 'react';
 import { usePlantasStore } from '../../stores/plantasStore';
 import { useAuthStore } from '../../stores/authStore';
-import { useDialogo } from '../../hooks/useDialogo';
+import { clsx } from 'clsx';
+import Modal, { PieModal } from '../ui/Modal';
+import Campo from '../ui/Campo';
+import Spinner from '../ui/Spinner';
+
+const ID_FORM = 'formulario-planta';
 
 export default function ModalPlanta({ isOpen, onClose, planta }) {
   const { crearPlanta, actualizarPlanta, loading } = usePlantasStore();
@@ -46,8 +51,9 @@ export default function ModalPlanta({ isOpen, onClose, planta }) {
       newErrors.ubicacion = 'La ubicación debe tener al menos 5 caracteres';
     }
     
+    // clienteId no se muestra: se completa con el usuario actual
     if (!formData.clienteId) {
-      newErrors.clienteId = 'Cliente ID es requerido';
+      newErrors.submit = 'No se pudo identificar tu usuario. Vuelve a iniciar sesión.';
     }
 
     setErrors(newErrors);
@@ -69,7 +75,7 @@ export default function ModalPlanta({ isOpen, onClose, planta }) {
       }
       onClose();
     } catch (error) {
-      console.error('Error al guardar infraestructura:', error);
+      setErrors({ submit: error?.response?.data?.message || 'No se pudo guardar la infraestructura.' });
     }
   };
 
@@ -88,203 +94,55 @@ export default function ModalPlanta({ isOpen, onClose, planta }) {
     }
   };
 
-  const handleClose = () => {
-    onClose();
-  };
-
-  const dialogo = useDialogo(isOpen, handleClose);
-
-  if (!isOpen) return null;
-
   const esEdicion = !!planta;
 
   return (
-    <div className="modal-backdrop">
-      <div
-        {...dialogo.props}
-        className="modal-panel max-w-md"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="flex justify-between items-center p-6 border-b border-secondary-100">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-primary-100 rounded-xl flex items-center justify-center">
-              <svg className="w-5 h-5 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-              </svg>
-            </div>
-            <div>
-              <h2 id={dialogo.tituloId} className="text-xl font-bold text-secondary-900">
-                {esEdicion ? 'Editar infraestructura' : 'Nueva Infraestructura'}
-              </h2>
-              <p className="text-sm text-secondary-500">
-                {esEdicion ? 'Actualiza la información de la infraestructura' : 'Agrega una nueva infraestructura al sistema'}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={handleClose}
-            aria-label="Cerrar"
-            className="w-8 h-8 flex items-center justify-center text-secondary-500 hover:text-secondary-600 hover:bg-secondary-100 rounded-lg transition-all duration-200"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
+    <Modal
+      abierto={isOpen}
+      onCerrar={onClose}
+      titulo={esEdicion ? 'Editar infraestructura' : 'Nueva infraestructura'}
+      subtitulo={esEdicion ? null : 'Agrega una planta o instalación para asignarle incidencias y mantenimientos.'}
+      antetitulo={esEdicion ? `#${planta.id}` : null}
+      ancho="sm"
+      pie={
+        <PieModal onCancelar={onClose} deshabilitado={loading}>
+          <button type="submit" form={ID_FORM} disabled={loading} className="btn-primary">
+            {loading ? <><Spinner /> Guardando...</> : esEdicion ? 'Guardar cambios' : 'Crear infraestructura'}
           </button>
-        </div>
-
-        {/* Formulario */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-6">
-          {/* Campo Nombre */}
-          <div className="space-y-2">
-            <label htmlFor="nombre" className="block text-sm font-medium text-secondary-700">
-              Nombre de la infraestructura *
-            </label>
-            <input
-              type="text"
-              id="nombre"
-              name="nombre"
-              required
-              value={formData.nombre}
-              onChange={handleChange}
-              className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 ${
-                errors.nombre 
-                  ? 'border-error-300 bg-error-50' 
-                  : 'border-secondary-300 hover:border-secondary-400'
-              }`}
-              placeholder="Ej: Planta Principal Norte"
-            />
-            {errors.nombre && (
-              <p className="text-sm text-error-600 flex items-center gap-1">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                {errors.nombre}
-              </p>
-            )}
-            <p className="text-xs text-secondary-500">
-              Mínimo 3 caracteres. Usa un nombre descriptivo para la infraestructura.
-            </p>
+        </PieModal>
+      }
+    >
+      <form id={ID_FORM} onSubmit={handleSubmit} className="space-y-5">
+        {errors.submit && (
+          <div role="alert" className="rounded-lg border border-error-200 bg-error-50 p-3 text-sm text-error-700">
+            {errors.submit}
           </div>
-
-          {/* Campo Ubicación */}
-          <div className="space-y-2">
-            <label htmlFor="ubicacion" className="block text-sm font-medium text-secondary-700">
-              Ubicación *
-            </label>
-            <input
-              type="text"
-              id="ubicacion"
-              name="ubicacion"
-              required
-              value={formData.ubicacion}
-              onChange={handleChange}
-              className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 ${
-                errors.ubicacion 
-                  ? 'border-error-300 bg-error-50' 
-                  : 'border-secondary-300 hover:border-secondary-400'
-              }`}
-              placeholder="Ej: Av. Principal 123, Ciudad, Región"
-            />
-            {errors.ubicacion && (
-              <p className="text-sm text-error-600 flex items-center gap-1">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                {errors.ubicacion}
-              </p>
-            )}
-            <p className="text-xs text-secondary-500">
-              Mínimo 5 caracteres. Incluye dirección completa para fácil ubicación.
-            </p>
-          </div>
-
-          {/* Campo Cliente ID */}
-          <div className="space-y-2">
-            <label htmlFor="clienteId" className="block text-sm font-medium text-secondary-700">
-              Cliente ID *
-            </label>
-            <input
-              type="text"
-              id="clienteId"
-              name="clienteId"
-              required
-              value={formData.clienteId}
-              onChange={handleChange}
-              className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 bg-secondary-50 ${
-                errors.clienteId 
-                  ? 'border-error-300 bg-error-50' 
-                  : 'border-secondary-300'
-              }`}
-              placeholder="ID del cliente"
-            />
-            <div className="flex items-center gap-2 text-xs text-secondary-500">
-              <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <span>Este campo se completa automáticamente con tu ID de usuario</span>
-            </div>
-            {errors.clienteId && (
-              <p className="text-sm text-error-600 flex items-center gap-1">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                {errors.clienteId}
-              </p>
-            )}
-          </div>
-
-          {/* Información del usuario */}
-          <div className="bg-secondary-50 rounded-xl p-4 border border-secondary-200">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 bg-gradient-to-br from-primary-500 to-primary-600 rounded-lg flex items-center justify-center">
-                <span className="text-white text-xs font-semibold">
-                  {user?.nombre?.charAt(0)?.toUpperCase() || 'U'}
-                </span>
-              </div>
-              <div className="text-sm">
-                <p className="text-secondary-900 font-medium">{user?.nombre || 'Usuario'}</p>
-                <p className="text-secondary-500 capitalize">{user?.rol || 'sin rol'}</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Botones de acción */}
-          <div className="flex justify-end space-x-3 pt-4 border-t border-secondary-100">
-            <button
-              type="button"
-              onClick={handleClose}
-              disabled={loading}
-              className="px-6 py-3 text-sm font-medium text-secondary-700 hover:text-secondary-900 bg-white hover:bg-secondary-50 border border-secondary-300 rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="px-6 py-3 text-sm font-medium text-white bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-            >
-              {loading ? (
-                <>
-                  <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                  Guardando...
-                </>
-              ) : (
-                <>
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                  {esEdicion ? 'Actualizar' : 'Crear'} Infraestructura
-                </>
-              )}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        )}
+        <Campo id="nombre" etiqueta="Nombre" error={errors.nombre} ayuda="Cómo la reconoce el equipo. Mínimo 3 caracteres.">
+          <input
+            type="text"
+            id="nombre"
+            name="nombre"
+            required
+            value={formData.nombre}
+            onChange={handleChange}
+            className={clsx('input', errors.nombre && 'input-error')}
+            placeholder="Ej.: Planta Principal Norte"
+          />
+        </Campo>
+        <Campo id="ubicacion" etiqueta="Ubicación" error={errors.ubicacion} ayuda="Dirección y comuna, para que el técnico llegue sin dudas.">
+          <input
+            type="text"
+            id="ubicacion"
+            name="ubicacion"
+            required
+            value={formData.ubicacion}
+            onChange={handleChange}
+            className={clsx('input', errors.ubicacion && 'input-error')}
+            placeholder="Ej.: Av. Principal 123, Coquimbo"
+          />
+        </Campo>
+      </form>
+    </Modal>
   );
 }

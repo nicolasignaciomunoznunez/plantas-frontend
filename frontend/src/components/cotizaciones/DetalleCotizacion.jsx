@@ -6,6 +6,8 @@ import { useCotizacionesStore } from '../../stores/cotizacionesStore';
 import EstadoCotizacion from './EstadoCotizacion';
 import TablaItems from './TablaItems';
 import { useDialogo } from '../../hooks/useDialogo';
+import { useConfirmacion } from '../../hooks/useConfirmacion';
+import DialogoConfirmacion from '../ui/DialogoConfirmacion';
 import { formatearFecha } from './formato';
 
 const botonBase = 'px-4 py-2 rounded-lg font-semibold text-sm disabled:opacity-50';
@@ -17,6 +19,7 @@ export default function DetalleCotizacion({ cotizacion, puedeCotizar, onCerrar, 
   const [motivo, setMotivo] = useState('');
   // Foco atrapado, Escape para cerrar y foco devuelto al cerrar
   const dialogo = useDialogo(Boolean(cotizacion), onCerrar);
+  const { confirmar, dialogo: confirmacion } = useConfirmacion();
 
   if (!cotizacion) return null;
   const { estado } = cotizacion;
@@ -35,10 +38,11 @@ export default function DetalleCotizacion({ cotizacion, puedeCotizar, onCerrar, 
   };
 
   const enviar = () => ejecutar(() => enviarCotizacion(cotizacion.id), 'Cotización enviada');
-  const aprobar = () => {
-    if (!window.confirm(puedeCotizar
-      ? '¿Registrar la aprobación del cliente? Se creará el trabajo pendiente.'
-      : `¿Aprobar la cotización ${cotizacion.numero}?`)) return;
+  const aprobar = async () => {
+    const ok = await confirmar(puedeCotizar
+      ? { titulo: '¿Registrar la aprobación del cliente?', mensaje: 'Se creará el trabajo pendiente.', accion: 'Registrar aprobación' }
+      : { titulo: `¿Aprobar la cotización ${cotizacion.numero}?`, accion: 'Aprobar cotización' });
+    if (!ok) return;
     ejecutar(() => aprobarCotizacion(cotizacion.id), 'Cotización aprobada');
   };
   const rechazar = async () => {
@@ -46,7 +50,8 @@ export default function DetalleCotizacion({ cotizacion, puedeCotizar, onCerrar, 
     setRechazando(false);
   };
   const eliminar = async () => {
-    if (!window.confirm(`¿Eliminar la cotización ${cotizacion.numero}?`)) return;
+    const ok = await confirmar({ titulo: `¿Eliminar la cotización ${cotizacion.numero}?`, mensaje: 'Esta acción no se puede deshacer.', accion: 'Eliminar cotización', peligro: true });
+    if (!ok) return;
     const r = await ejecutar(() => eliminarCotizacion(cotizacion.id), 'Cotización eliminada');
     if (r) onCerrar();
   };
@@ -55,7 +60,7 @@ export default function DetalleCotizacion({ cotizacion, puedeCotizar, onCerrar, 
   const responde = estado === 'enviada';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 p-4 overflow-y-auto" onMouseDown={(e) => e.target === e.currentTarget && onCerrar()}>
+    <div className="fixed inset-0 z-50 !m-0 flex items-start justify-center bg-black/50 p-4 overflow-y-auto" onMouseDown={(e) => e.target === e.currentTarget && onCerrar()}>
       <div {...dialogo.props} className="bg-white rounded-2xl shadow-xl w-full max-w-3xl my-8">
         <div className="flex items-start justify-between px-6 py-4 border-b border-secondary-200">
           <div>
@@ -145,6 +150,7 @@ export default function DetalleCotizacion({ cotizacion, puedeCotizar, onCerrar, 
           )}
         </div>
       </div>
+      <DialogoConfirmacion {...confirmacion} />
     </div>
   );
 }

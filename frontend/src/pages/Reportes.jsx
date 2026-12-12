@@ -6,6 +6,8 @@ import { usePlantasStore } from '../stores/plantasStore';
 import { useAuthStore } from '../stores/authStore';
 import ModalReporte from '../components/reportes/ModalReporte';
 import ListaReportes from '../components/reportes/ListaReportes';
+import { useConfirmacion } from '../hooks/useConfirmacion';
+import DialogoConfirmacion from '../components/ui/DialogoConfirmacion';
 
 export default function Reportes() {
   const { 
@@ -39,6 +41,8 @@ export default function Reportes() {
     cargarDatos();
   }, [obtenerReportes, obtenerPlantas]);
 
+  const { confirmar, dialogo } = useConfirmacion();
+
   // Handlers optimizados con useCallback
   const handleGenerarReporte = useCallback(() => {
     setShowModal(true);
@@ -57,9 +61,13 @@ export default function Reportes() {
   }, [descargarReporte]);
 
   const handleEliminarReporte = useCallback(async (reporteId) => {
-    if (!window.confirm('¿Estás seguro de que quieres eliminar este reporte?')) {
-      return;
-    }
+    const ok = await confirmar({
+      titulo: '¿Eliminar este reporte?',
+      mensaje: 'El PDF dejará de estar disponible para descargar. Esta acción no se puede deshacer.',
+      accion: 'Eliminar reporte',
+      peligro: true,
+    });
+    if (!ok) return;
     
     try {
       await eliminarReporte(reporteId);
@@ -68,7 +76,7 @@ export default function Reportes() {
       console.error('Error al eliminar reporte:', error);
       alert('Error al eliminar el reporte: ' + error.message);
     }
-  }, [eliminarReporte, obtenerReportes]);
+  }, [eliminarReporte, obtenerReportes, confirmar]);
 
   // Refresh manual
   const handleRefresh = useCallback(async () => {
@@ -338,6 +346,7 @@ export default function Reportes() {
           </div>
         </div>
       )}
+      <DialogoConfirmacion {...dialogo} />
     </div>
   );
 }

@@ -42,23 +42,24 @@ export default function SubidaFotos({
     notificar(nuevasFotos);
   };
 
+  const momento = tipo === 'antes' ? 'antes' : 'después';
+
   return (
-    <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <label htmlFor={inputId} className="block text-sm font-medium text-secondary-700">
-          Fotos {tipo === 'antes' ? 'antes' : 'después'} del {etiqueta}
-        </label>
-        <span className="text-xs text-secondary-500">
-          {fotos.length} / 10 fotos
-        </span>
+    <div>
+      <div className="mb-1.5 flex items-baseline justify-between gap-2">
+        <p className="text-[13px] font-semibold text-secondary-700">
+          <label htmlFor={inputId}>Fotos {momento} del {etiqueta}</label>
+          <span className="ml-1 font-normal text-secondary-500">(opcional)</span>
+        </p>
+        {fotos.length > 0 && <span className="text-xs text-secondary-500">{fotos.length} de 10</span>}
       </div>
 
-      {/* Área de subida */}
+      {/* Área de subida: en móvil abre la cámara o la galería */}
       <div
-        className="border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-all duration-200 hover:border-primary-400 hover:bg-primary-50 border-secondary-300 bg-secondary-50"
+        className="flex min-h-[48px] cursor-pointer items-center gap-3 rounded-lg border border-dashed border-secondary-400 px-3.5 py-3 text-sm text-secondary-600 transition-colors hover:border-primary-500 hover:bg-primary-50"
         role="button"
         tabIndex={0}
-        aria-label={`Subir fotos ${tipo === 'antes' ? 'antes' : 'después'} del ${etiqueta}`}
+        aria-label={`Subir fotos ${momento} del ${etiqueta}`}
         onClick={abrirSelector}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
@@ -67,17 +68,14 @@ export default function SubidaFotos({
           }
         }}
       >
-        <svg className="mx-auto h-12 w-12 text-secondary-500" stroke="currentColor" fill="none" viewBox="0 0 48 48">
-          <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+        <svg aria-hidden="true" className="h-5 w-5 flex-shrink-0 text-secondary-500" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M4 8h3l2-3h6l2 3h3v11H4z" />
+          <circle cx="12" cy="13" r="3.5" />
         </svg>
-        <div className="mt-2">
-          <p className="text-sm font-medium text-secondary-900">
-            Haz clic para subir fotos
-          </p>
-          <p className="text-xs text-secondary-500">
-            PNG, JPG, WEBP hasta 10MB cada una
-          </p>
-        </div>
+        <span className="flex-1">
+          <span className="font-semibold text-primary-700">Tomar o elegir fotos</span>
+        </span>
+        <span className="hidden text-xs text-secondary-500 sm:inline">PNG, JPG o WEBP · hasta 10 MB c/u</span>
       </div>
 
       <input
@@ -92,28 +90,25 @@ export default function SubidaFotos({
 
       {/* Vista previa de fotos */}
       {fotos.length > 0 && (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        <ul className="mt-3 flex flex-wrap gap-2">
           {fotos.map((foto, index) => (
-            <div key={index} className="relative group">
+            <li key={index} className="relative">
               <img
                 src={foto.preview}
                 alt={`Vista previa de ${foto.nombre || `la foto ${index + 1}`}`}
-                className="w-full h-24 object-cover rounded-lg border border-secondary-200"
+                className="h-16 w-16 rounded-md border border-secondary-200 object-cover"
               />
               <button
                 type="button"
                 onClick={() => eliminarFoto(index)}
                 aria-label={`Eliminar foto ${foto.nombre || index + 1}`}
-                className="absolute -top-2 -right-2 bg-error-500 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-200"
+                className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-secondary-900 text-white shadow"
               >
                 <span aria-hidden="true">×</span>
               </button>
-              <div className="text-xs text-secondary-500 truncate mt-1">
-                {foto.nombre}
-              </div>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   );

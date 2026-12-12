@@ -1,15 +1,24 @@
 import { usePlantasStore } from '../../stores/plantasStore';
 import TarjetaPlanta from './TarjetaPlanta';
+import { useConfirmacion } from '../../hooks/useConfirmacion';
+import DialogoConfirmacion from '../ui/DialogoConfirmacion';
 
 export default function ListaPlantas({ plantas, onEditarPlanta, loading }) {
   const { eliminarPlanta } = usePlantasStore();
+  const { confirmar, dialogo } = useConfirmacion();
 
-  const handleEliminar = async (id) => {
-    if (window.confirm('¿Estás seguro de que quieres eliminar esta infraestructura?')) {
+  const handleEliminar = async (planta) => {
+    const ok = await confirmar({
+      titulo: `¿Eliminar ${planta.nombre}?`,
+      mensaje: 'Se quitará del sistema junto con su asignación. Esta acción no se puede deshacer.',
+      accion: 'Eliminar infraestructura',
+      peligro: true,
+    });
+    if (ok) {
       try {
-        await eliminarPlanta(id);
+        await eliminarPlanta(planta.id);
       } catch (error) {
-        console.error('Error eliminando infraestructura:', error);
+        if (import.meta.env.DEV) console.error('Error eliminando infraestructura:', error);
       }
     }
   };
@@ -31,9 +40,10 @@ export default function ListaPlantas({ plantas, onEditarPlanta, loading }) {
           key={planta.id}
           planta={planta}
           onEditar={() => onEditarPlanta(planta)}
-          onEliminar={() => handleEliminar(planta.id)}
+          onEliminar={() => handleEliminar(planta)}
         />
       ))}
+      <DialogoConfirmacion {...dialogo} />
     </div>
   );
 }
