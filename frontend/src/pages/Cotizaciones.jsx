@@ -102,7 +102,7 @@ export default function Cotizaciones() {
 
       {error && <div className="bg-error-50 text-error-600 px-4 py-3 rounded-lg text-sm">{error}</div>}
 
-      <div className="bg-white rounded-2xl shadow-soft border border-secondary-100 overflow-hidden">
+      <div className="card overflow-hidden">
         {loading && !cotizaciones.length ? (
           <div className="p-10 text-center text-secondary-500">Cargando…</div>
         ) : !filtradas.length ? (

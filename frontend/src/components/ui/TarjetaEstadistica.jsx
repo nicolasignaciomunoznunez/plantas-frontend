@@ -1,42 +1,35 @@
-// Tarjeta de métrica con valor e icono. Si recibe onClick, se puede pulsar (por ejemplo para filtrar).
+import { clsx } from 'clsx';
+
+// Tarjeta de métrica: etiqueta, número grande y una línea de contexto.
+// Todas se ven iguales; el color va solo en el número cuando hay algo que atender
+// (colorValor, por ejemplo 'text-error-700'). Con onClick se vuelve un botón.
 export default function TarjetaEstadistica({
   titulo,
   valor,
   colorValor = 'text-secondary-900',
-  fondoIcono,
-  colorIcono,
-  icono,
   nota,
-  borde = 'border-secondary-100',
-  onClick
+  colorNota = 'text-secondary-500',
+  onClick,
+  activa = false,
 }) {
-  return (
-    <div
-      className={`bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-sm border ${borde} hover:shadow-md transition-shadow duration-200${onClick ? ' cursor-pointer' : ''}`}
-      onClick={onClick}
-      {...(onClick && {
-        role: 'button',
-        tabIndex: 0,
-        onKeyDown: (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onClick(e);
-          }
-        },
-      })}
-    >
-      <div className="flex items-center justify-between">
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-secondary-600">{titulo}</p>
-          <p className={`text-xl sm:text-2xl lg:text-3xl font-bold ${colorValor} mt-1 sm:mt-2`}>{valor}</p>
-          {nota && <p className="text-xs text-error-500 mt-1 hidden sm:block">{nota}</p>}
-        </div>
-        <div className={`w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 ${fondoIcono} rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0 ml-2`}>
-          <svg aria-hidden="true" className={`w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 ${colorIcono}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={icono} />
-          </svg>
-        </div>
-      </div>
-    </div>
+  const contenido = (
+    <>
+      <span className="block text-[13px] font-medium text-secondary-500">{titulo}</span>
+      <span className={clsx('block mt-1 text-2xl sm:text-3xl font-bold tabular-nums', colorValor)}>{valor}</span>
+      {nota && <span className={clsx('block mt-0.5 text-xs sm:text-[13px] truncate', colorNota)}>{nota}</span>}
+    </>
   );
+  const clases = clsx(
+    'stat-card block w-full text-left min-w-0',
+    activa && 'border-primary-500 ring-1 ring-primary-500'
+  );
+
+  if (onClick) {
+    return (
+      <button type="button" onClick={onClick} aria-pressed={activa} className={clsx(clases, 'hover:border-secondary-300 transition-colors')}>
+        {contenido}
+      </button>
+    );
+  }
+  return <div className={clases}>{contenido}</div>;
 }

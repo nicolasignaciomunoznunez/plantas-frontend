@@ -83,7 +83,7 @@ export default function PlantaDetalle() {
   if (!plantaSeleccionada) {
     return (
       <div className="min-h-[50vh] flex items-center justify-center">
-        <div className="bg-white rounded-2xl p-8 shadow-sm border border-secondary-100 text-center max-w-md">
+        <div className="card p-8 text-center max-w-md">
           <div className="w-16 h-16 bg-warning-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <svg className="w-8 h-8 text-warning-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -152,7 +152,7 @@ export default function PlantaDetalle() {
   return (
     <div className="space-y-6">
       {/* Header Mejorado */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 bg-white rounded-2xl p-6 shadow-sm border border-secondary-100">
+      <div className="card flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 p-6">
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-sm text-secondary-500">
             <Link 
@@ -165,7 +165,7 @@ export default function PlantaDetalle() {
             <span>Detalle de infraestructura</span>
           </div>
           <div className="flex items-center gap-4">
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-secondary-900 to-secondary-700 bg-clip-text text-transparent">
+            <h1 className="text-2xl font-bold text-secondary-900">
               {plantaSeleccionada.nombre}
             </h1>
             <div className={`px-3 py-1 rounded-full text-sm font-medium ${
@@ -173,7 +173,7 @@ export default function PlantaDetalle() {
                 ? 'bg-success-100 text-success-800 border border-success-200' 
                 : 'bg-warning-100 text-warning-800 border border-warning-200'
             }`}>
-              {estadoGeneral === 'optimal' ? '✅ Operativa' : '⚠️ Con incidencias'}
+              {estadoGeneral === 'optimal' ? 'Operativa' : 'Con incidencias'}
             </div>
           </div>
           <p className="text-secondary-600 flex items-center gap-2">
@@ -232,7 +232,7 @@ export default function PlantaDetalle() {
       {/* Información de la Planta */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Información General Mejorada */}
-        <div className="bg-white rounded-2xl shadow-sm border border-secondary-100 p-6">
+        <div className="card p-6">
           <h3 className="text-lg font-semibold text-secondary-900 mb-4 flex items-center gap-2">
             <svg className="w-5 h-5 text-secondary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -260,7 +260,7 @@ export default function PlantaDetalle() {
         </div>
 
         {/* Últimos Datos Mejorados */}
-        <div className="bg-white rounded-2xl shadow-sm border border-secondary-100 p-6 lg:col-span-2">
+        <div className="card p-6 lg:col-span-2">
           <div className="flex justify-between items-center mb-4">
             <h3 className="text-lg font-semibold text-secondary-900 flex items-center gap-2">
               <svg className="w-5 h-5 text-secondary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -332,7 +332,7 @@ export default function PlantaDetalle() {
       </div>
 
       {/* Sección de Mantenimientos Mejorada */}
-      <div className="bg-white rounded-2xl shadow-sm border border-secondary-100 p-6">
+      <div className="card p-6">
         <ListaMantenimientos 
           plantaId={plantaSeleccionada?.id} 
           soloLectura={user?.rol === 'cliente'}
@@ -340,7 +340,7 @@ export default function PlantaDetalle() {
       </div>
 
       {/* Sección de Incidencias Mejorada */}
-      <div className="bg-white rounded-2xl shadow-sm border border-secondary-100 p-6">
+      <div className="card p-6">
         <div className="flex justify-between items-center mb-6">
           <h3 className="text-lg font-semibold text-secondary-900 flex items-center gap-2">
             <svg className="w-5 h-5 text-secondary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">

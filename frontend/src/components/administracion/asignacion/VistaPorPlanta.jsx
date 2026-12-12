@@ -7,7 +7,7 @@ export default function VistaPorPlanta({ plantas, plantasCompletas, onAsignar, a
 
   if (plantasFiltradas.length === 0) {
     return (
-      <div className="bg-white rounded-2xl p-6 md:p-12 text-center shadow-soft border border-secondary-100">
+      <div className="card p-6 md:p-12 text-center">
         <div className="text-4xl md:text-6xl mb-4">🏭</div>
         <h3 className="text-lg md:text-xl font-semibold text-secondary-900 mb-2">
           No hay plantas disponibles

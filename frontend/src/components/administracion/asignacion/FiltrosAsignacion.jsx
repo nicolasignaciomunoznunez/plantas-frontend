@@ -1,7 +1,7 @@
 // Filtros: tipo de usuario, infraestructura, vista y botón para recargar
 export default function FiltrosAsignacion({ filtros, onCambiarFiltros, plantas, onActualizar }) {
   return (
-    <div className="bg-white rounded-2xl p-6 shadow-soft border border-secondary-100">
+    <div className="card p-6">
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 md:gap-6">
         <div className="space-y-2">
           <label htmlFor="asignacion-filtro-tipo" className="block text-sm font-semibold text-secondary-700">

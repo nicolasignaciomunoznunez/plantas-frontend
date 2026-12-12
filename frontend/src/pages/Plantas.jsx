@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import EncabezadoPagina from '../components/ui/EncabezadoPagina';
+import TarjetaEstadistica from '../components/ui/TarjetaEstadistica';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { usePlantasStore } from '../stores/plantasStore';
 import { useAuthStore } from '../stores/authStore';
@@ -104,30 +106,13 @@ export default function Plantas() {
 
   return (
     <div className="space-y-6">
-      {/* Header Mejorado */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 bg-white rounded-2xl p-6 shadow-sm border border-secondary-100">
-        <div className="space-y-2">
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-secondary-900 to-secondary-700 bg-clip-text text-transparent">
-            Gestión de Infraestructuras
-          </h1>
-          <p className="text-secondary-500 flex items-center gap-2">
-            <span className="w-2 h-2 bg-success-400 rounded-full animate-pulse"></span>
-            {estadisticas.total} infraestructuras registradas en el sistema
-          </p>
-        </div>
-        
-        {puedeCrear && (
-        <button
-          onClick={handleNuevaPlanta}
-          className="bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white px-6 py-3 rounded-xl font-medium shadow-sm hover:shadow-md transition-all duration-200 flex items-center gap-2 group"
-        >
-          <svg className="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-          </svg>
-          Nueva Infraestructura
-        </button>
+      <EncabezadoPagina
+        titulo="Infraestructura"
+        descripcion={`${estadisticas.total} ${estadisticas.total === 1 ? 'planta registrada' : 'plantas registradas'}`}
+        acciones={puedeCrear && (
+          <button onClick={handleNuevaPlanta} className="btn-primary">+ Nueva planta</button>
         )}
-      </div>
+      />
 
       {/* Mensaje de Error Mejorado */}
       {error && (
@@ -142,9 +127,24 @@ export default function Plantas() {
         </div>
       )}
 
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <TarjetaEstadistica titulo="Total" valor={estadisticas.total} />
+        <TarjetaEstadistica titulo="Activas" valor={estadisticas.activas} />
+        <TarjetaEstadistica
+          titulo="En mantenimiento"
+          valor={estadisticas.mantenimiento}
+          colorValor={estadisticas.mantenimiento > 0 ? 'text-warning-700' : undefined}
+        />
+        <TarjetaEstadistica
+          titulo="Inactivas"
+          valor={estadisticas.inactivas}
+          colorValor={estadisticas.inactivas > 0 ? 'text-error-700' : undefined}
+        />
+      </div>
+
       {/* Barra de Búsqueda y Filtros */}
-      <div className="bg-white rounded-2xl p-6 shadow-sm border border-secondary-100">
-        <div className="flex flex-col lg:flex-row gap-4 items-start lg:items-center justify-between">
+      <div className="card p-3 sm:p-4">
+        <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
           <div className="relative flex-1 max-w-2xl">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <svg className="h-5 w-5 text-secondary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -157,7 +157,7 @@ export default function Plantas() {
               aria-label="Buscar infraestructuras"
               value={filtroBusqueda}
               onChange={(e) => setFiltroBusqueda(e.target.value)}
-              className="block w-full pl-10 pr-4 py-3 border border-secondary-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-secondary-50/50 transition-colors"
+              className="input pl-10"
             />
           </div>
           
@@ -171,67 +171,8 @@ export default function Plantas() {
         </div>
       </div>
 
-      {/* Tarjetas de Estadísticas */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-        <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-secondary-100 hover:shadow-md transition-shadow duration-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-secondary-600">Total Infraestructuras</p>
-              <p className="text-3xl font-bold text-secondary-900 mt-2">{estadisticas.total}</p>
-            </div>
-            <div className="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center">
-              <svg className="w-6 h-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-              </svg>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-secondary-100 hover:shadow-md transition-shadow duration-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-secondary-600">Activas</p>
-              <p className="text-3xl font-bold text-success-600 mt-2">{estadisticas.activas}</p>
-            </div>
-            <div className="w-12 h-12 bg-success-100 rounded-xl flex items-center justify-center">
-              <svg className="w-6 h-6 text-success-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-secondary-100 hover:shadow-md transition-shadow duration-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-secondary-600">En Mantenimiento</p>
-              <p className="text-3xl font-bold text-warning-700 mt-2">{estadisticas.mantenimiento}</p>
-            </div>
-            <div className="w-12 h-12 bg-warning-100 rounded-xl flex items-center justify-center">
-              <svg className="w-6 h-6 text-warning-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-secondary-100 hover:shadow-md transition-shadow duration-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-secondary-600">Inactivas</p>
-              <p className="text-3xl font-bold text-error-600 mt-2">{estadisticas.inactivas}</p>
-            </div>
-            <div className="w-12 h-12 bg-error-100 rounded-xl flex items-center justify-center">
-              <svg className="w-6 h-6 text-error-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* Lista de Plantas */}
-      <div className="bg-white rounded-2xl shadow-sm border border-secondary-100 overflow-hidden">
+      <div>
         <ListaPlantas 
           plantas={plantasFiltradas}
           onEditarPlanta={handleEditarPlanta}

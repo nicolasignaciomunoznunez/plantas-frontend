@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { validarIncidencia, crearFormularioIncidencia } from './incidencias';
+import { validarIncidencia, crearFormularioIncidencia, ordenarIncidencias } from './incidencias';
 import { validarMantenimiento, crearFormularioMantenimiento, parsearFechaLocal } from './mantenimientos';
 import { totalMateriales, crearMaterialVacio, puedeGestionarEstado, validarResumenTrabajo } from './trabajos';
 
@@ -211,5 +211,18 @@ describe('domain/mantenimientos: lista', () => {
     const [m1, m2] = enriquecerMantenimientos(LISTA.slice(0, 2), [PLANTAS[0]], hoy);
     expect(m1).toMatchObject({ plantaNombre: 'Norte', plantaUbicacion: 'A', diasRestantes: 3 });
     expect(m2).toMatchObject({ plantaNombre: 'Planta no encontrada', diasRestantes: null });
+  });
+});
+
+describe('ordenarIncidencias', () => {
+  it('pone las abiertas primero, por prioridad y luego la más reciente', () => {
+    const lista = [
+      { id: 1, estado: 'resuelto', prioridad: 'critica', fechaReporte: '2026-12-10' },
+      { id: 2, estado: 'pendiente', prioridad: 'media', fechaReporte: '2026-12-10' },
+      { id: 3, estado: 'en_progreso', prioridad: 'critica', fechaReporte: '2026-12-01' },
+      { id: 4, estado: 'pendiente', prioridad: 'media', fechaReporte: '2026-12-11' },
+    ];
+    expect(ordenarIncidencias(lista).map((i) => i.id)).toEqual([3, 4, 2, 1]);
+    expect(lista[0].id).toBe(1);
   });
 });

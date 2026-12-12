@@ -40,7 +40,7 @@ export default function TarjetaPlanta({ planta, onEditar, onEliminar }) {
   const estado = getEstadoPlanta();
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-secondary-100 hover:shadow-md transition-all duration-300 hover:border-primary-200 group">
+    <div className="card transition-all hover:border-primary-200 group">
       <div className="p-6">
         {/* Header con título y acciones */}
         <div className="flex justify-between items-start mb-4">

@@ -475,55 +475,51 @@ export default function GraficosDashboard({ datosCompletos }) {
           titulo="Pendientes"
           valor={metricasResumen.pendientes}
           color="pendiente"
-          icono="⏳"
         />
         <TarjetaMetrica
           titulo="En Progreso"
           valor={metricasResumen.enProgreso}
           color="en_progreso"
-          icono="🔄"
         />
         <TarjetaMetrica
           titulo="Resueltas"
           valor={metricasResumen.resueltas}
           color="resuelta"
-          icono="✅"
         />
       </div>
     </div>
   );
 
   return (
-    <div className="bg-white rounded-2xl shadow-soft border border-secondary-100 p-4 sm:p-6 animate-fade-in-up">
+    <div className="card p-4 sm:p-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 sm:mb-8">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-5">
         <div className="min-w-0">
-          <h3 className="text-lg sm:text-xl font-bold text-secondary-800 font-heading truncate">
-            Métricas del Sistema
-          </h3>
-          <p className="text-secondary-600 text-sm mt-1 truncate">
+          <h2 className="text-base font-semibold text-secondary-900 font-sans truncate">
+            Rendimiento por planta
+          </h2>
+          <p className="text-secondary-500 text-sm mt-0.5 truncate">
             {tipoGrafico === 'rendimiento' ? 'Rendimiento y estado de infraestructuras' : 'Seguimiento de incidencias'}
           </p>
         </div>
         
         <div className="flex space-x-1 bg-secondary-100 rounded-lg p-1 w-full sm:w-auto">
           {[
-            { key: 'rendimiento', label: 'Gestión', icon: '📊' },
-            { key: 'incidencias', label: 'Incidencias', icon: '🚨' }
-          ].map(({ key, label, icon }) => (
+            { key: 'rendimiento', label: 'Gestión' },
+            { key: 'incidencias', label: 'Incidencias' }
+          ].map(({ key, label }) => (
             <button
               key={key}
               onClick={() => handleCambiarGrafico(key)}
+              aria-pressed={tipoGrafico === key}
               className={clsx(
-                'flex items-center space-x-2 px-3 py-2 text-sm rounded-md transition-all duration-200 font-medium min-w-0 flex-1 sm:flex-initial',
+                'flex items-center justify-center px-3 py-1.5 text-sm rounded-md transition-colors font-medium min-w-0 flex-1 sm:flex-initial',
                 tipoGrafico === key
-                  ? 'bg-white text-primary-600 shadow-sm'
+                  ? 'bg-white text-primary-700 shadow-sm'
                   : 'text-secondary-600 hover:text-secondary-800'
               )}
             >
-              <span className="text-base">{icon}</span>
-              <span className="hidden sm:inline">{label}</span>
-              <span className="sm:hidden text-xs">{label === 'Gestión' ? 'Gest.' : 'Incid.'}</span>
+              <span>{label}</span>
             </button>
           ))}
         </div>
