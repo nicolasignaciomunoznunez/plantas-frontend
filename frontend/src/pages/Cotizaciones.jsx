@@ -1,10 +1,11 @@
-// Cotizaciones: el admin las crea y envía; el cliente ve las suyas y las aprueba
+// Cotizaciones: el admin las crea y envía; el cliente ve las suyas y las aprueba;
+// el técnico ve las enviadas de sus plantas en solo lectura
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Toaster } from 'react-hot-toast';
 import { useCotizacionesStore } from '../stores/cotizacionesStore';
 import { usePlantasStore } from '../stores/plantasStore';
 import { useAuthStore } from '../stores/authStore';
-import { puedeCotizar as calcularPuedeCotizar } from '../utils/roles';
+import { puedeCotizar as calcularPuedeCotizar, veCotizacionesSoloLectura } from '../utils/roles';
 import ModalCotizacion from '../components/cotizaciones/ModalCotizacion';
 import DetalleCotizacion from '../components/cotizaciones/DetalleCotizacion';
 import EstadoCotizacion from '../components/cotizaciones/EstadoCotizacion';
@@ -17,6 +18,8 @@ export default function Cotizaciones() {
   const { plantas, obtenerPlantas } = usePlantasStore();
   const { user } = useAuthStore();
   const puedeCotizar = calcularPuedeCotizar(user);
+  const soloLectura = veCotizacionesSoloLectura(user);
+  const esCliente = !puedeCotizar && !soloLectura;
 
   const [filtroEstado, setFiltroEstado] = useState('');
   const [busqueda, setBusqueda] = useState('');
@@ -29,7 +32,10 @@ export default function Cotizaciones() {
   const cargar = useCallback(() => obtenerCotizaciones({ estado: filtroEstado || undefined }).catch(() => {}), [obtenerCotizaciones, filtroEstado]);
 
   useEffect(() => { cargar(); }, [cargar]);
-  useEffect(() => { obtenerSolicitudes().catch(() => {}); }, [obtenerSolicitudes]);
+  // El técnico no ve solicitudes (el backend le responde 403)
+  useEffect(() => {
+    if (!soloLectura) obtenerSolicitudes().catch(() => {});
+  }, [soloLectura, obtenerSolicitudes]);
   useEffect(() => {
     if (puedeCotizar) obtenerPlantas().catch(() => {});
   }, [puedeCotizar, obtenerPlantas]);
@@ -65,12 +71,14 @@ export default function Cotizaciones() {
           <p className="text-secondary-600 text-sm">
             {puedeCotizar
               ? 'Crea cotizaciones, envíalas por correo y conviértelas en trabajos cuando el cliente las apruebe.'
-              : pendientesDeRespuesta
+              : soloLectura
+                ? 'Cotizaciones enviadas a los clientes de tus plantas. Las aprobadas se convierten en incidencias o mantenimientos.'
+                : pendientesDeRespuesta
                 ? `Tienes ${pendientesDeRespuesta} cotización(es) esperando tu respuesta.`
                 : 'Aquí verás las cotizaciones que te enviemos.'}
           </p>
         </div>
-        {!puedeCotizar && (
+        {esCliente && (
           <button type="button" onClick={() => setModalSolicitudAbierto(true)} className="px-4 py-2 rounded-lg bg-primary-600 hover:bg-primary-700 text-white font-semibold shadow-sm">
             + Solicitar cotización
           </button>
@@ -82,7 +90,7 @@ export default function Cotizaciones() {
         )}
       </div>
 
-      <ListaSolicitudes solicitudes={solicitudesVisibles} puedeCotizar={puedeCotizar} onPreparar={prepararDesdeSolicitud} />
+      {!soloLectura && <ListaSolicitudes solicitudes={solicitudesVisibles} puedeCotizar={puedeCotizar} onPreparar={prepararDesdeSolicitud} />}
 
       <div className="flex flex-col sm:flex-row gap-3">
         <input
@@ -114,7 +122,7 @@ export default function Cotizaciones() {
                 <tr>
                   <th className="px-4 py-3 text-left font-semibold">Número</th>
                   <th className="px-4 py-3 text-left font-semibold">Trabajo</th>
-                  {puedeCotizar && <th className="px-4 py-3 text-left font-semibold">Cliente</th>}
+                  {!esCliente && <th className="px-4 py-3 text-left font-semibold">Cliente</th>}
                   <th className="px-4 py-3 text-left font-semibold">Planta / sitio</th>
                   <th className="px-4 py-3 text-right font-semibold">Total</th>
                   <th className="px-4 py-3 text-left font-semibold">Estado</th>
@@ -126,7 +134,7 @@ export default function Cotizaciones() {
                   <tr key={c.id} onClick={() => setSeleccionadaId(c.id)} className="hover:bg-primary-50/50 cursor-pointer">
                     <td className="px-4 py-3 font-medium text-secondary-900 whitespace-nowrap">{c.numero}</td>
                     <td className="px-4 py-3">{c.titulo}</td>
-                    {puedeCotizar && <td className="px-4 py-3">{c.clienteNombre}</td>}
+                    {!esCliente && <td className="px-4 py-3">{c.clienteNombre}</td>}
                     <td className="px-4 py-3">{c.plantaNombre}</td>
                     <td className="px-4 py-3 text-right whitespace-nowrap font-medium">{formatearCLP(c.total)}</td>
                     <td className="px-4 py-3"><EstadoCotizacion estado={c.estado} /></td>
@@ -143,6 +151,7 @@ export default function Cotizaciones() {
         <DetalleCotizacion
           cotizacion={seleccionada}
           puedeCotizar={puedeCotizar}
+          soloLectura={soloLectura}
           onCerrar={() => setSeleccionadaId(null)}
           onEditar={abrirEdicion}
         />
@@ -151,7 +160,7 @@ export default function Cotizaciones() {
       {puedeCotizar && (
         <ModalCotizacion isOpen={modalAbierto} onClose={cerrarModal} plantas={plantas || []} cotizacion={editando} solicitud={solicitudACotizar} />
       )}
-      {!puedeCotizar && <ModalSolicitud isOpen={modalSolicitudAbierto} onClose={cerrarModalSolicitud} />}
+      {esCliente && <ModalSolicitud isOpen={modalSolicitudAbierto} onClose={cerrarModalSolicitud} />}
     </div>
   );
 }

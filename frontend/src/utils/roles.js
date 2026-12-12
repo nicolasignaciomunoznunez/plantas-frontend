@@ -120,7 +120,12 @@ export const obtenerRolesAsignables = (usuarioActual) => {
 export const puedeCotizar = (usuario) => puedeAdministrar(usuario);
 
 /**
- * Ve la sección de cotizaciones: quien cotiza y los clientes (solo las suyas)
+ * Técnico: ve las cotizaciones enviadas de sus plantas, sin crear, enviar ni responder
+ */
+export const veCotizacionesSoloLectura = (usuario) => usuario?.rol === ROLES.TECNICO;
+
+/**
+ * Ve la sección de cotizaciones: quien cotiza, los técnicos (solo lectura) y los clientes (solo las suyas)
  */
 export const puedeVerCotizaciones = (usuario) =>
-  puedeCotizar(usuario) || usuario?.rol === ROLES.CLIENTE;
+  puedeCotizar(usuario) || veCotizacionesSoloLectura(usuario) || usuario?.rol === ROLES.CLIENTE;

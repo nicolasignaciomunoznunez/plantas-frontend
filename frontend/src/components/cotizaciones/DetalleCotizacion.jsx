@@ -12,7 +12,8 @@ import { formatearFecha } from './formato';
 
 const botonBase = 'px-4 py-2 rounded-lg font-semibold text-sm disabled:opacity-50';
 
-export default function DetalleCotizacion({ cotizacion, puedeCotizar, onCerrar, onEditar }) {
+// soloLectura (técnico): sin acciones salvo el PDF
+export default function DetalleCotizacion({ cotizacion, puedeCotizar, soloLectura = false, onCerrar, onEditar }) {
   const { enviarCotizacion, aprobarCotizacion, rechazarCotizacion, eliminarCotizacion, descargarPdf } = useCotizacionesStore();
   const [ocupado, setOcupado] = useState(false);
   const [rechazando, setRechazando] = useState(false);
@@ -57,7 +58,7 @@ export default function DetalleCotizacion({ cotizacion, puedeCotizar, onCerrar, 
   };
   const pdf = () => descargarPdf(cotizacion).catch(() => toast.error('No se pudo descargar el PDF'));
 
-  const responde = estado === 'enviada';
+  const responde = estado === 'enviada' && !soloLectura;
 
   return (
     <div className="fixed inset-0 z-50 !m-0 flex items-start justify-center bg-black/50 p-4 overflow-y-auto" onMouseDown={(e) => e.target === e.currentTarget && onCerrar()}>
