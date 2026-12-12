@@ -1,15 +1,57 @@
+import { clsx } from 'clsx';
 import { useAuthStore } from '../../stores/authStore';
 import { useFormularioIncidencia } from '../../hooks/useFormularioIncidencia';
 import { usePlantasPermitidas } from '../../hooks/usePlantasPermitidas';
-import { ESTADOS_INCIDENCIA } from '../../domain/incidencias';
 import { puedeGestionarEstado } from '../../domain/trabajos';
 import SubidaFotos from '../trabajos/SubidaFotos';
 import FormularioMateriales from '../trabajos/FormularioMateriales';
 import SelectorPlantaIncidencia from './SelectorPlantaIncidencia';
 import ConfirmacionIncidencia from './ConfirmacionIncidencia';
-import ErrorCampo from '../ui/ErrorCampo';
+import { ESTADO_INCIDENCIA, PRIORIDAD_INCIDENCIA, formatearFecha } from './estilosIncidencia';
+import Modal, { PieModal } from '../ui/Modal';
+import Campo from '../ui/Campo';
+import OpcionesSegmentadas from '../ui/OpcionesSegmentadas';
 import Spinner from '../ui/Spinner';
-import { useDialogo } from '../../hooks/useDialogo';
+
+const ID_FORM = 'formulario-incidencia';
+
+const OPCIONES_ESTADO = [
+  { value: 'pendiente', label: 'Pendiente' },
+  { value: 'en_progreso', label: 'En progreso' },
+  { value: 'resuelto', label: 'Resuelta' },
+];
+
+const Chip = ({ estilo }) => estilo ? (
+  <span className={clsx('inline-block rounded-md px-2 py-0.5 text-xs font-semibold', estilo.chip)}>{estilo.etiqueta}</span>
+) : null;
+
+// Lo reportado, solo para leer, al completar la incidencia
+function ResumenReportado({ incidencia }) {
+  return (
+    <aside aria-label="Lo reportado" className="space-y-4 text-sm lg:h-full lg:border-r lg:border-secondary-200 lg:bg-secondary-50 lg:px-6 lg:py-5">
+      <div>
+        <h3 className="text-base font-semibold text-secondary-900 font-sans">{incidencia.titulo}</h3>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          <Chip estilo={PRIORIDAD_INCIDENCIA[incidencia.prioridad]} />
+          <Chip estilo={ESTADO_INCIDENCIA[incidencia.estado]} />
+        </div>
+      </div>
+      {incidencia.descripcion && <p className="leading-relaxed text-secondary-600">{incidencia.descripcion}</p>}
+      <dl className="grid grid-cols-2 gap-3">
+        <div>
+          <dt className="text-xs text-secondary-500">Reportada</dt>
+          <dd className="font-medium text-secondary-900">{formatearFecha(incidencia.fechaReporte)}</dd>
+        </div>
+        {incidencia.reportadoPor && (
+          <div>
+            <dt className="text-xs text-secondary-500">Por</dt>
+            <dd className="font-medium text-secondary-900">{incidencia.reportadoPor}</dd>
+          </div>
+        )}
+      </dl>
+    </aside>
+  );
+}
 
 export default function ModalIncidencia({ isOpen, onClose, incidencia, plantaPreSeleccionada, modoCompletar = false, onIncidenciaGuardada }) {
   const { user } = useAuthStore();
@@ -47,273 +89,138 @@ export default function ModalIncidencia({ isOpen, onClose, incidencia, plantaPre
     }
   });
 
-  const dialogo = useDialogo(isOpen, handleClose);
-
   const handleSubmit = (e) => {
     e.preventDefault();
     guardar();
   };
 
-  if (!isOpen) return null;
+  const esEdicion = !!incidencia && !modoCompletar;
+  const completando = modoCompletar && !!incidencia;
+  const nombrePlanta = incidencia?.plantaNombre || (incidencia?.plantId ? `Planta ${incidencia.plantId}` : '');
 
-  const esEdicion = !!incidencia;
+  const titulo = completando ? 'Completar incidencia' : esEdicion ? 'Editar incidencia' : 'Reportar incidencia';
+  const subtitulo = completando || esEdicion ? null : 'Cuéntanos qué falla y dónde. El equipo técnico recibe el aviso.';
+  const antetitulo = incidencia ? `#${incidencia.id}${nombrePlanta ? ` · ${nombrePlanta}` : ''}` : null;
+  const textoBoton = completando ? 'Marcar como resuelta' : esEdicion ? 'Guardar cambios' : 'Reportar incidencia';
+
+  const pie = exito ? null : (
+    <PieModal
+      onCancelar={handleClose}
+      deshabilitado={loading}
+      nota={completando ? 'Después podrás descargar el reporte PDF.' : !esEdicion ? 'Se guardará como Pendiente.' : null}
+    >
+      <button type="submit" form={ID_FORM} disabled={loading || cargandoPlantas} className="btn-primary">
+        {loading ? <><Spinner /> Guardando...</> : textoBoton}
+      </button>
+    </PieModal>
+  );
+
+  const errorEnvio = errors.submit && (
+    <div role="alert" className="rounded-lg border border-error-200 bg-error-50 p-3 text-sm text-error-700">
+      No se pudo guardar la incidencia: {errors.submit}
+    </div>
+  );
 
   return (
-    <div className="modal-backdrop">
-      <div
-        {...dialogo.props}
-        className="modal-panel max-w-4xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="flex justify-between items-start sm:items-center p-4 sm:p-6 border-b border-secondary-100 sticky top-0 bg-white">
-          <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
-            <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0 ${
-              modoCompletar ? 'bg-success-100' : 'bg-error-100'
-            }`}>
-              <svg className={`w-4 h-4 sm:w-5 sm:h-5 ${
-                modoCompletar ? 'text-success-600' : 'text-error-600'
-              }`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                {modoCompletar ? (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                ) : (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                )}
-              </svg>
-            </div>
-            <div className="min-w-0">
-              <h2 id={dialogo.tituloId} className="text-lg sm:text-xl font-bold text-secondary-900 truncate">
-                {modoCompletar ? 'Completar Incidencia' : esEdicion ? 'Editar Incidencia' : 'Reportar Nueva Incidencia'}
-              </h2>
-              <p className="text-xs sm:text-sm text-secondary-500 hidden xs:block">
-                {modoCompletar ? 'Documenta el trabajo realizado y materiales usados' : 
-                 esEdicion ? 'Actualiza la información de la incidencia' : 'Completa los detalles del problema'}
-              </p>
-            </div>
+    <Modal
+      abierto={isOpen}
+      onCerrar={handleClose}
+      titulo={titulo}
+      subtitulo={subtitulo}
+      antetitulo={antetitulo}
+      ancho={completando ? 'xl' : 'md'}
+      sinRelleno={completando && !exito}
+      pie={pie}
+    >
+      {exito ? (
+        <ConfirmacionIncidencia
+          exito={exito}
+          descargandoPDF={descargandoPDF}
+          onDescargarPDF={descargarPDF}
+          onCerrar={handleClose}
+        />
+      ) : completando ? (
+        <form id={ID_FORM} onSubmit={handleSubmit} className="lg:grid lg:min-h-full lg:grid-cols-[300px_minmax(0,1fr)]">
+          <div className="border-b border-secondary-200 px-4 py-5 sm:px-6 lg:border-b-0 lg:p-0">
+            <ResumenReportado incidencia={incidencia} />
           </div>
-          <button
-            type="button"
-            onClick={handleClose}
-            aria-label="Cerrar"
-            className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center text-secondary-500 hover:text-secondary-600 hover:bg-secondary-100 rounded-lg transition-all duration-200 flex-shrink-0 ml-2"
-          >
-            <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-
-        {exito ? (
-          <ConfirmacionIncidencia
-            exito={exito}
-            descargandoPDF={descargandoPDF}
-            onDescargarPDF={descargarPDF}
-            onCerrar={handleClose}
-          />
-        ) : (
-          <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 sm:space-y-6">
-            {/* ✅ SECCIÓN FOTOS ANTES (solo para nueva incidencia) */}
-            {!modoCompletar && !esEdicion && (
-              <div className="border border-secondary-200 rounded-xl p-4 bg-secondary-50">
-                <SubidaFotos
-                  tipo="antes"
-                  onFotosChange={setFotosAntes}
-                  fotosExistentes={[]}
-                />
-              </div>
-            )}
-
-            <SelectorPlantaIncidencia
-              value={formData.plantId}
-              onChange={handleChange}
-              error={errors.plantId}
-              plantas={plantasPermitidas}
-              cargando={cargandoPlantas}
-              esCliente={user?.rol === 'cliente'}
-            />
-
-            {/* Resto del formulario (mantener igual) */}
-            {/* Campo Título */}
-            <div className="space-y-2">
-              <label htmlFor="titulo" className="block text-sm font-medium text-secondary-700">
-                Título del Problema *
-              </label>
-              <input
-                type="text"
-                id="titulo"
-                name="titulo"
-                required
-                value={formData.titulo}
-                onChange={handleChange}
-                className={`w-full px-3 sm:px-4 py-2 sm:py-3 border rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 text-sm sm:text-base ${
-                  errors.titulo 
-                    ? 'border-error-300 bg-error-50' 
-                    : 'border-secondary-300 hover:border-secondary-400'
-                }`}
-                placeholder="Ej: Bomba principal presentando fallos intermitentes"
-              />
-              <ErrorCampo mensaje={errors.titulo} />
-            </div>
-
-            {/* Campo Descripción */}
-            <div className="space-y-2">
-              <label htmlFor="descripcion" className="block text-sm font-medium text-secondary-700">
-                Descripción Detallada *
-              </label>
+          <div className="space-y-5 px-4 py-5 sm:px-6">
+            {errorEnvio}
+            <Campo id="resumenTrabajo" etiqueta="Trabajo realizado" error={errors.resumenTrabajo} ayuda="Aparece en el reporte PDF que recibe el cliente.">
               <textarea
-                id="descripcion"
-                name="descripcion"
+                id="resumenTrabajo"
+                name="resumenTrabajo"
                 required
-                rows={3}
-                value={formData.descripcion}
-                onChange={handleChange}
-                className={`w-full px-3 sm:px-4 py-2 sm:py-3 border rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 resize-none text-sm sm:text-base ${
-                  errors.descripcion 
-                    ? 'border-error-300 bg-error-50' 
-                    : 'border-secondary-300 hover:border-secondary-400'
-                }`}
-                placeholder="Describe el problema en detalle..."
+                rows={4}
+                value={resumenTrabajo}
+                onChange={(e) => setResumenTrabajo(e.target.value)}
+                className={clsx('input resize-none', errors.resumenTrabajo && 'input-error')}
+                placeholder="Qué se revisó, qué se cambió y cómo quedó funcionando"
               />
-              <ErrorCampo mensaje={errors.descripcion} />
-              <p className="text-xs text-secondary-500">
-                Mínimo 10 caracteres. Incluye todos los detalles relevantes para una atención eficiente.
-              </p>
-            </div>
+            </Campo>
+            <SubidaFotos tipo="despues" onFotosChange={setFotosDespues} fotosExistentes={[]} />
+            <FormularioMateriales onMaterialesChange={setMateriales} materialesIniciales={materiales} />
+          </div>
+        </form>
+      ) : (
+        <form id={ID_FORM} onSubmit={handleSubmit} className="space-y-5">
+          {errorEnvio}
+          <SelectorPlantaIncidencia
+            value={formData.plantId}
+            onChange={handleChange}
+            error={errors.plantId}
+            plantas={plantasPermitidas}
+            cargando={cargandoPlantas}
+            esCliente={user?.rol === 'cliente'}
+          />
 
-            {/* ✅ SECCIÓN COMPLETAR TRABAJO */}
-            {modoCompletar && (
-              <>
-                {/* Resumen del Trabajo */}
-                <div className="space-y-2">
-                  <label htmlFor="resumenTrabajo" className="block text-sm font-medium text-secondary-700">
-                    Resumen del Trabajo Realizado *
-                  </label>
-                  <textarea
-                    id="resumenTrabajo"
-                    name="resumenTrabajo"
-                    required
-                    rows={4}
-                    value={resumenTrabajo}
-                    onChange={(e) => setResumenTrabajo(e.target.value)}
-                    className={`w-full px-3 sm:px-4 py-2 sm:py-3 border rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 resize-none text-sm sm:text-base ${
-                      errors.resumenTrabajo 
-                        ? 'border-error-300 bg-error-50' 
-                        : 'border-secondary-300 hover:border-secondary-400'
-                    }`}
-                    placeholder="Describe detalladamente el trabajo realizado, pasos seguidos, soluciones implementadas..."
-                  />
-                  <ErrorCampo mensaje={errors.resumenTrabajo} />
-                </div>
+          <Campo id="titulo" etiqueta="Título" error={errors.titulo}>
+            <input
+              type="text"
+              id="titulo"
+              name="titulo"
+              required
+              value={formData.titulo}
+              onChange={handleChange}
+              className={clsx('input', errors.titulo && 'input-error')}
+              placeholder="Ej.: Bomba 1 no parte desde el tablero"
+            />
+          </Campo>
 
-                {/* Fotos Después */}
-                <div className="border border-secondary-200 rounded-xl p-4 bg-success-50">
-                  <SubidaFotos
-                    tipo="despues"
-                    onFotosChange={setFotosDespues}
-                    fotosExistentes={[]}
-                  />
-                </div>
+          <Campo
+            id="descripcion"
+            etiqueta="Descripción"
+            error={errors.descripcion}
+            ayuda="Qué pasa, desde cuándo y si afecta la operación. Mínimo 10 caracteres."
+          >
+            <textarea
+              id="descripcion"
+              name="descripcion"
+              required
+              rows={4}
+              value={formData.descripcion}
+              onChange={handleChange}
+              className={clsx('input resize-none', errors.descripcion && 'input-error')}
+              placeholder="Describe el problema"
+            />
+          </Campo>
 
-                {/* Materiales Utilizados */}
-                <div className="border border-secondary-200 rounded-xl p-4 bg-primary-50">
-                  <FormularioMateriales
-                    onMaterialesChange={setMateriales}
-                    materialesIniciales={materiales}
-                  />
-                </div>
-              </>
-            )}
+          {/* El estado solo se cambia al editar; una incidencia nueva siempre parte Pendiente */}
+          {esEdicion && puedeGestionarEstado(user) && (
+            <OpcionesSegmentadas
+              name="estado"
+              etiqueta="Estado"
+              opciones={OPCIONES_ESTADO}
+              value={formData.estado}
+              onChange={handleChange}
+            />
+          )}
 
-            {/* Campo Estado (solo para admin/tecnico) */}
-            {puedeGestionarEstado(user) && (
-              <div className="space-y-2">
-                <label htmlFor="estado" className="block text-sm font-medium text-secondary-700">
-                  Estado de la Incidencia
-                </label>
-                <div className="flex flex-col xs:flex-row xs:items-center gap-2 xs:gap-3">
-                  <select
-                    id="estado"
-                    name="estado"
-                    value={formData.estado}
-                    onChange={handleChange}
-                    className="flex-1 px-3 sm:px-4 py-2 sm:py-3 border border-secondary-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 hover:border-secondary-400 text-sm sm:text-base"
-                  >
-                    <option value="pendiente">Pendiente</option>
-                    <option value="en_progreso">En Progreso</option>
-                    <option value="resuelto">Resuelto</option>
-                  </select>
-                  <span className={`px-3 py-2 rounded-lg text-sm font-medium border text-center xs:text-left ${ESTADOS_INCIDENCIA[formData.estado]?.color || ESTADOS_INCIDENCIA.pendiente.color}`}>
-                    {ESTADOS_INCIDENCIA[formData.estado]?.label || 'Pendiente'}
-                  </span>
-                </div>
-                <p className="text-xs text-secondary-500">
-                  Solo administradores y técnicos pueden modificar el estado.
-                </p>
-              </div>
-            )}
-
-            {/* Información del usuario */}
-            <div className="bg-secondary-50 rounded-lg sm:rounded-xl p-3 sm:p-4 border border-secondary-200">
-              <div className="flex items-center gap-2 sm:gap-3">
-                <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-primary-500 to-primary-600 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <span className="text-white text-xs font-semibold">
-                    {user?.nombre?.charAt(0)?.toUpperCase() || 'U'}
-                  </span>
-                </div>
-                <div className="text-xs sm:text-sm min-w-0">
-                  <p className="text-secondary-900 font-medium truncate">{user?.nombre || 'Usuario'}</p>
-                  <p className="text-secondary-500 capitalize">{user?.rol || 'sin rol'}</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Error al guardar (respuesta del backend o de red) */}
-            {errors.submit && (
-              <div role="alert" className="bg-error-50 border border-error-200 text-error-700 text-sm rounded-lg p-3">
-                No se pudo guardar la incidencia: {errors.submit}
-              </div>
-            )}
-
-            {/* Botones de acción */}
-            <div className="flex flex-col-reverse xs:flex-row justify-end gap-2 sm:gap-3 pt-4 border-t border-secondary-100">
-              <button
-                type="button"
-                onClick={handleClose}
-                disabled={loading}
-                className="px-4 sm:px-6 py-2 sm:py-3 text-sm font-medium text-secondary-700 hover:text-secondary-900 bg-white hover:bg-secondary-50 border border-secondary-300 rounded-lg sm:rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex-1 xs:flex-none"
-              >
-                Cancelar
-              </button>
-              <button
-                type="submit"
-                disabled={loading || cargandoPlantas}
-                className={`px-4 sm:px-6 py-2 sm:py-3 text-sm font-medium text-white rounded-lg sm:rounded-xl shadow-sm hover:shadow-md transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 justify-center flex-1 xs:flex-none ${
-                  modoCompletar 
-                    ? 'bg-gradient-to-r from-success-600 to-success-700 hover:from-success-700 hover:to-success-800'
-                    : 'bg-gradient-to-r from-error-600 to-error-700 hover:from-error-700 hover:to-error-800'
-                }`}
-              >
-                {loading ? (
-                  <>
-                    <Spinner />
-                    <span>Guardando...</span>
-                  </>
-                ) : (
-                  <>
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                    </svg>
-                    <span>
-                      {modoCompletar ? 'Completar Incidencia' : 
-                       esEdicion ? 'Actualizar Incidencia' : 'Reportar Incidencia'}
-                    </span>
-                  </>
-                )}
-              </button>
-            </div>
-          </form>
-        )}
-      </div>
-    </div>
+          {!esEdicion && (
+            <SubidaFotos tipo="antes" onFotosChange={setFotosAntes} fotosExistentes={[]} />
+          )}
+        </form>
+      )}
+    </Modal>
   );
 }

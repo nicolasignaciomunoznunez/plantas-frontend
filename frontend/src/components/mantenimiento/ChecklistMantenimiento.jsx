@@ -1,6 +1,8 @@
 // components/mantenimiento/ChecklistMantenimiento.jsx
 import { useState, useEffect } from 'react';
 import { useChecklistStore } from '../../stores/checklistStore';
+import { useConfirmacion } from '../../hooks/useConfirmacion';
+import DialogoConfirmacion from '../ui/DialogoConfirmacion';
 
 export default function ChecklistMantenimiento({ mantenimientoId, readonly = false }) {
   const { 
@@ -14,6 +16,7 @@ export default function ChecklistMantenimiento({ mantenimientoId, readonly = fal
   } = useChecklistStore();
   
   const [nuevoItem, setNuevoItem] = useState('');
+  const { confirmar, dialogo } = useConfirmacion();
   const [itemActualizando, setItemActualizando] = useState(null);
 
   useEffect(() => {
@@ -48,7 +51,8 @@ export default function ChecklistMantenimiento({ mantenimientoId, readonly = fal
   };
 
   const handleEliminarItem = async (itemId) => {
-    if (!confirm('¿Estás seguro de eliminar este item del checklist?')) return;
+    const ok = await confirmar({ titulo: '¿Quitar este ítem del checklist?', accion: 'Quitar ítem', peligro: true });
+    if (!ok) return;
     
     try {
       await eliminarItemChecklist(mantenimientoId, itemId);
@@ -254,6 +258,7 @@ export default function ChecklistMantenimiento({ mantenimientoId, readonly = fal
           </div>
         </div>
       )}
+      <DialogoConfirmacion {...dialogo} />
     </div>
   );
 }

@@ -1,5 +1,4 @@
 import { useEffect, useId, useRef } from 'react';
-import { useEscapeKey } from './useEscapeKey';
 
 const SELECTOR_ENFOCABLE = [
   'a[href]',
@@ -27,13 +26,21 @@ export function elementosEnfocables(contenedor) {
  * - Escape llama a `onCerrar`.
  * - Al cerrar, devuelve el foco al elemento que lo tenía antes de abrir.
  *
+ * - Con diálogos anidados (una confirmación sobre un modal) solo responde el de arriba.
+ *
  * Devuelve las props para el panel: `<div {...dialogo.props}>` y el id para el título.
  */
+// Diálogos abiertos, el último es el que está encima
+const pila = [];
+
 export function useDialogo(activo, onCerrar) {
   const ref = useRef(null);
   const tituloId = useId();
+  const onCerrarRef = useRef(onCerrar);
 
-  useEscapeKey(activo, onCerrar);
+  useEffect(() => {
+    onCerrarRef.current = onCerrar;
+  }, [onCerrar]);
 
   useEffect(() => {
     if (!activo) return undefined;
@@ -44,7 +51,15 @@ export function useDialogo(activo, onCerrar) {
     const inicial = panel.querySelector('[data-autofocus]') || panel;
     inicial.focus({ preventScroll: true });
 
+    const marca = {};
+    pila.push(marca);
+
     const handleKeyDown = (e) => {
+      if (pila[pila.length - 1] !== marca) return;
+      if (e.key === 'Escape') {
+        onCerrarRef.current?.();
+        return;
+      }
       if (e.key !== 'Tab') return;
       const elementos = elementosEnfocables(panel);
       if (elementos.length === 0) {
@@ -69,6 +84,7 @@ export function useDialogo(activo, onCerrar) {
     document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
+      pila.splice(pila.indexOf(marca), 1);
       if (anterior && typeof anterior.focus === 'function' && document.contains(anterior)) {
         anterior.focus({ preventScroll: true });
       }

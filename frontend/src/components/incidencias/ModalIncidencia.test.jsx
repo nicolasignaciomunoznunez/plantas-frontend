@@ -105,7 +105,7 @@ describe('ModalIncidencia', () => {
   it('al completar exige un resumen de al menos 20 caracteres', async () => {
     const incidencia = { id: 5, plantId: 1, titulo: 'Fuga de agua', descripcion: 'Fuga en la sala de bombas', estado: 'en_progreso' };
     const { form } = abrir({ incidencia, modoCompletar: true });
-    await screen.findByRole('option', { name: /Planta Norte/ });
+    await screen.findByRole('heading', { name: 'Completar incidencia' });
     escribir('resumenTrabajo', 'Se cambió');
     fireEvent.submit(form);
     expect(await screen.findByText('El resumen debe tener al menos 20 caracteres')).toBeInTheDocument();

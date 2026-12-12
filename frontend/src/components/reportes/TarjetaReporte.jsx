@@ -51,10 +51,6 @@ export default function TarjetaReporte({ reporte, plantas, onDescargarReporte, o
   const handleEliminar = async () => {
     if (!onEliminarReporte || !reporte.id) return;
     
-    if (!window.confirm('¿Estás seguro de que quieres eliminar este reporte?')) {
-      return;
-    }
-    
     setEliminando(true);
     try {
         await onEliminarReporte(reporte.id);

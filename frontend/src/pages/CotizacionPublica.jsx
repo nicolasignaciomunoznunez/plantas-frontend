@@ -6,6 +6,8 @@ import { cotizacionesService } from '../services/cotizacionesService';
 import EstadoCotizacion from '../components/cotizaciones/EstadoCotizacion';
 import TablaItems from '../components/cotizaciones/TablaItems';
 import { formatearFecha } from '../components/cotizaciones/formato';
+import { useConfirmacion } from '../hooks/useConfirmacion';
+import DialogoConfirmacion from '../components/ui/DialogoConfirmacion';
 
 const boton = 'px-5 py-3 rounded-xl font-semibold disabled:opacity-50 transition-colors';
 
@@ -18,6 +20,7 @@ export default function CotizacionPublica() {
   const [ocupado, setOcupado] = useState(false);
   const [rechazando, setRechazando] = useState(false);
   const [motivo, setMotivo] = useState('');
+  const { confirmar, dialogo } = useConfirmacion();
 
   useEffect(() => {
     cotizacionesService.obtenerPublica(token)
@@ -43,8 +46,9 @@ export default function CotizacionPublica() {
     }
   };
 
-  const aprobar = () => {
-    if (!window.confirm('¿Confirmas que apruebas esta cotización?')) return;
+  const aprobar = async () => {
+    const ok = await confirmar({ titulo: '¿Apruebas esta cotización?', mensaje: 'Le avisaremos al equipo para coordinar el trabajo.', accion: 'Aprobar cotización' });
+    if (!ok) return;
     responder(() => cotizacionesService.aprobarPublica(token));
   };
   const rechazar = () => responder(() => cotizacionesService.rechazarPublica(token, motivo));
@@ -133,6 +137,7 @@ export default function CotizacionPublica() {
         </div>
         <p className="text-center text-xs text-secondary-500 mt-6">InfraExpert · infraexpert.cl</p>
       </div>
+      <DialogoConfirmacion {...dialogo} />
     </div>
   );
 }

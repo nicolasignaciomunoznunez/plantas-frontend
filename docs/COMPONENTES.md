@@ -12,7 +12,7 @@ Clases definidas en `frontend/src/index.css` (capa `components` de Tailwind). Ú
 | `page-header` | Encabezado de página sin tarjeta: título arriba, acciones abajo en móvil y a la derecha en escritorio. Úsalo a través de `EncabezadoPagina` | `<EncabezadoPagina titulo="Incidencias" acciones={…} />` |
 | `input` | Campos de texto y selects | `<input className="input" />` |
 | `badge` | Etiquetas de estado; combínala con colores (`bg-success-50 text-success-700`) | `<span className="badge bg-warning-50 text-warning-700">Pendiente</span>` |
-| `modal-backdrop` + `modal-panel` | Modales: hoja inferior en móvil, ventana centrada desde `sm` | ver `components/plantas/ModalPlanta.jsx` |
+| `modal-backdrop` + `modal-panel` | Modales: pantalla completa en móvil, ventana centrada desde `sm`. No las uses directo: usa el componente `Modal` | ver `components/ui/Modal.jsx` |
 
 Todos los botones `btn-*` miden al menos 44 px de alto.
 
@@ -24,6 +24,19 @@ Todos los botones `btn-*` miden al menos 44 px de alto.
 - **Listas en tabla en escritorio** y filas apiladas en móvil (ver `TablaIncidencias`). Pestañas por estado con su conteo.
 - **Sin emojis como iconos** y sin `hover:scale-*` ni animaciones de entrada: solo transiciones de color.
 - Los estados se distinguen también por forma o texto, no solo por color (ver `EstadoPlantas`).
+
+## Modales (rediseño 2026-12)
+
+- **Siempre con `Modal`** (`components/ui/Modal.jsx`): encabezado con título, subtítulo opcional y X; cuerpo con scroll; barra de acciones fija abajo (`PieModal`). El botón de guardar queda siempre a la vista, también con el teclado abierto en móvil.
+- **El botón de enviar va en el pie**, fuera del `<form>`: dale un `id` al formulario y usa `<button type="submit" form="id-del-form">`.
+- **El botón dice la acción** ("Reportar incidencia", "Marcar como resuelta"), no "Aceptar" ni "Guardar". A la izquierda del pie puede ir una nota corta (`nota`).
+- **Orden del formulario**: primero dónde y qué, después el detalle y al final lo opcional (fotos, materiales). Lo opcional se marca con "(opcional)"; lo obligatorio no lleva asterisco.
+- **Sin repetir información**: nada de chips al lado de un select que muestren lo mismo, ni tarjetas con el usuario actual o IDs internos.
+- **El estado solo se edita al editar**: un registro nuevo siempre parte Pendiente.
+- **Completar un trabajo** usa `ancho="xl"` y `sinRelleno`: a la izquierda lo reportado (solo lectura), a la derecha lo que se completa. En móvil se apilan.
+- **Opciones cortas (2 a 4)** con `OpcionesSegmentadas`; listas largas con `<select>`.
+- **Confirmaciones** con `useConfirmacion` + `DialogoConfirmacion`, nunca `window.confirm`. Para borrar, `peligro: true` y un botón que nombre lo que se borra ("Eliminar reporte"). El foco parte en Cancelar.
+- Si un modal vive dentro de un contenedor `space-y-*`, `modal-backdrop` ya anula el margen que eso le agrega.
 
 ## Reglas para móvil
 
@@ -47,6 +60,10 @@ Estas clases y tokens se pueden reutilizar tal cual si la app se hace con Capaci
 | --- | --- | --- |
 | `SubidaFotos` | `components/trabajos/` | Fotos antes/después. Props: `etiqueta` ('trabajo', 'mantenimiento') y `devolverArchivos` (File o objetos con vista previa) |
 | `FormularioMateriales` | `components/trabajos/` | Materiales con total. `campoNombre`: 'nombre' (incidencias) o 'material_nombre' (mantenimientos) |
+| `Modal`, `PieModal` | `components/ui/` | Armazón de todos los modales. Props de `Modal`: `abierto`, `onCerrar`, `titulo`, `subtitulo`, `antetitulo` (por ejemplo "#128 · Planta Norte"), `ancho` ('sm' a 'xl'), `pie`, `sinRelleno`. `PieModal`: `nota`, `onCancelar`, `deshabilitado` y el botón principal como hijo |
+| `Campo` | `components/ui/` | Etiqueta, control, ayuda y error de un campo. `id` debe coincidir con el del control; `opcional` agrega "(opcional)" |
+| `OpcionesSegmentadas` | `components/ui/` | 2 a 4 opciones como botones unidos (radios por dentro). `onChange` recibe el mismo evento que un `<select>` |
+| `useConfirmacion`, `DialogoConfirmacion` | `hooks/`, `components/ui/` | Reemplazo de `window.confirm`: `if (!(await confirmar({ titulo, mensaje, accion, peligro }))) return;` y `<DialogoConfirmacion {...dialogo} />` |
 | `ErrorCampo`, `Spinner` | `components/ui/` | Mensaje de error bajo un campo e indicador de carga |
 | `Alerta` | `components/ui/` | Aviso de error o éxito con botón Cerrar (`tipo`: 'error' o 'exito') |
 | `TarjetaEstadistica` | `components/ui/` | Métrica uniforme: etiqueta, número y nota, sin icono. `colorValor` solo cuando hay algo que atender (`text-error-700`, `text-warning-700`). Con `onClick` es un botón (por ejemplo para filtrar) |
@@ -54,8 +71,7 @@ Estas clases y tokens se pueden reutilizar tal cual si la app se hace con Capaci
 | `navegacion.jsx` | `components/layout/` | Secciones del menú por rol ("Operación" y "Gestión"). Lo usan el menú lateral, la barra inferior y la ruta del encabezado |
 | `BarraInferior` | `components/layout/` | Navegación en móvil (bajo 1024 px): tres secciones, botón + para reportar incidencia y "Más" |
 | `LayoutAuth`, `TarjetaAuth`, `CampoAuth`, `BotonEnviarAuth` | `components/auth/` | Pantallas de acceso: panel de marca, tarjeta con error y pie, campos con icono y botón con carga |
-| `useDialogo(activo, onCerrar)` | `hooks/` | Modales accesibles: rol de diálogo, foco atrapado, Escape y foco devuelto al cerrar. Se usa como `<div {...dialogo.props}>` y `<h2 id={dialogo.tituloId}>` |
-| `useEscapeKey(activo, fn)` | `hooks/` | Solo cerrar con Escape (lo usa `useDialogo`) |
+| `useDialogo(activo, onCerrar)` | `hooks/` | Modales accesibles: rol de diálogo, foco atrapado, Escape y foco devuelto al cerrar. Con diálogos uno sobre otro solo responde el de arriba. Ya lo usa `Modal`; úsalo directo solo en paneles propios |
 | `usePlantasPermitidas` | `hooks/` | Plantas elegibles según el rol del usuario |
 | `useFormularioIncidencia`, `useFormularioMantenimiento` | `hooks/` | Estado, validación y guardado de los formularios, sin DOM |
 | `useGestionIncidencias` | `hooks/` | Carga, filtros, estadísticas y modal de la pantalla de incidencias |
