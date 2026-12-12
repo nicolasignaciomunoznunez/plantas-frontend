@@ -129,7 +129,7 @@ export default function GestionUsuarios() {
       </div>
 
       {/* Filtros */}
-      <div className="bg-white rounded-2xl p-6 shadow-soft border border-secondary-100">
+      <div className="card p-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
           <div className="space-y-2">
             <label htmlFor="usuarios-filtro-rol" className="block text-sm font-semibold text-secondary-700">
@@ -187,7 +187,7 @@ export default function GestionUsuarios() {
         </div>
 
         {usuariosFiltrados.length === 0 ? (
-          <div className="bg-white rounded-2xl p-8 md:p-12 text-center shadow-soft border border-secondary-100">
+          <div className="card p-8 md:p-12 text-center">
             <div className="text-4xl md:text-6xl mb-4">🔍</div>
             <h3 className="text-lg md:text-xl font-semibold text-secondary-900 mb-2">
               No se encontraron usuarios
@@ -267,7 +267,7 @@ function UsuarioItem({ usuario, onCambiarRol, actualizando, puedeEditar }) {
   };
 
   return (
-    <div className="bg-white rounded-2xl p-4 md:p-6 shadow-soft border border-secondary-100 hover:shadow-lg transition-all duration-300">
+    <div className="card p-4 md:p-6 transition-all">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center space-x-3 md:space-x-4">
           <div className="w-12 h-12 md:w-16 md:h-16 bg-gradient-to-br from-primary-500 to-primary-600 rounded-2xl flex items-center justify-center text-white font-bold text-lg md:text-xl shadow-lg">

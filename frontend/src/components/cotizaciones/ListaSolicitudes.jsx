@@ -26,7 +26,7 @@ export default function ListaSolicitudes({ solicitudes, puedeCotizar, onPreparar
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-soft border border-secondary-100 overflow-hidden">
+    <div className="card overflow-hidden">
       <div className="px-5 py-3 border-b border-secondary-100">
         <h2 className="font-semibold text-secondary-900">{puedeCotizar ? 'Solicitudes de clientes' : 'Mis solicitudes'}</h2>
       </div>

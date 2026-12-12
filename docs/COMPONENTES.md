@@ -9,18 +9,27 @@ Clases definidas en `frontend/src/index.css` (capa `components` de Tailwind). Ú
 | `btn-danger` | Acciones destructivas (Eliminar) | `<button className="btn-danger">Eliminar</button>` |
 | `card` | Contenedor blanco con borde y sombra suave | `<div className="card p-4 sm:p-6">…</div>` |
 | `stat-card` | Tarjeta de métrica, ya con padding móvil/escritorio | `<div className="stat-card">…</div>` |
-| `page-header` | Encabezado de página: título arriba, acciones abajo en móvil y a la derecha en escritorio | `<div className="page-header">…</div>` |
+| `page-header` | Encabezado de página sin tarjeta: título arriba, acciones abajo en móvil y a la derecha en escritorio. Úsalo a través de `EncabezadoPagina` | `<EncabezadoPagina titulo="Incidencias" acciones={…} />` |
 | `input` | Campos de texto y selects | `<input className="input" />` |
 | `badge` | Etiquetas de estado; combínala con colores (`bg-success-50 text-success-700`) | `<span className="badge bg-warning-50 text-warning-700">Pendiente</span>` |
 | `modal-backdrop` + `modal-panel` | Modales: hoja inferior en móvil, ventana centrada desde `sm` | ver `components/plantas/ModalPlanta.jsx` |
 
 Todos los botones `btn-*` miden al menos 44 px de alto.
 
+## Estilo del panel (rediseño 2026-12)
+
+- **Menú lateral oscuro** (`secondary-900`) y encabezado blanco delgado con la ruta ("Operación / Incidencias"). La marca aparece una sola vez, en el menú.
+- **Títulos sin tarjeta**: `EncabezadoPagina` directo sobre el fondo `secondary-50`. Sin degradados en el texto.
+- **Métricas iguales en todas las pantallas** (`TarjetaEstadistica`). El color va en el número solo si hay algo que atender.
+- **Listas en tabla en escritorio** y filas apiladas en móvil (ver `TablaIncidencias`). Pestañas por estado con su conteo.
+- **Sin emojis como iconos** y sin `hover:scale-*` ni animaciones de entrada: solo transiciones de color.
+- Los estados se distinguen también por forma o texto, no solo por color (ver `EstadoPlantas`).
+
 ## Reglas para móvil
 
 - **Diseña primero para 360 a 430 px** y amplía con `sm:` (640 px) y `lg:` (1024 px). El menú lateral se vuelve cajón bajo `lg`.
 - **Métricas en 2 columnas** en móvil (`grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6`). No uses una columna para tarjetas pequeñas.
-- **El Layout ya pone el padding** (`px-3 py-4 sm:p-6`). Las páginas de la plataforma no deben agregar `min-h-screen`, fondo ni padding propio.
+- **El Layout ya pone el padding** (`px-3 py-4 sm:p-6 lg:px-8`, con espacio abajo para la barra inferior en móvil) y un ancho máximo (`max-w-7xl`). Las páginas de la plataforma no deben agregar `min-h-screen`, fondo ni padding propio.
 - **Encabezados con acciones**: `flex flex-col sm:flex-row` y botones `w-full sm:w-auto`, para que nada se salga por la derecha.
 - **Zonas táctiles de 44 px**: en pantallas táctiles `index.css` ya fuerza 44 px en campos y 40 px en botones de solo icono. Los botones de texto pequeños usan `py-2.5 sm:py-1.5`.
 - **Campos a 16 px en móvil** (lo aplica `index.css`), para que iOS no haga zoom.
@@ -40,7 +49,10 @@ Estas clases y tokens se pueden reutilizar tal cual si la app se hace con Capaci
 | `FormularioMateriales` | `components/trabajos/` | Materiales con total. `campoNombre`: 'nombre' (incidencias) o 'material_nombre' (mantenimientos) |
 | `ErrorCampo`, `Spinner` | `components/ui/` | Mensaje de error bajo un campo e indicador de carga |
 | `Alerta` | `components/ui/` | Aviso de error o éxito con botón Cerrar (`tipo`: 'error' o 'exito') |
-| `TarjetaEstadistica` | `components/ui/` | Tarjeta de métrica con icono; con `onClick` se puede pulsar para filtrar |
+| `TarjetaEstadistica` | `components/ui/` | Métrica uniforme: etiqueta, número y nota, sin icono. `colorValor` solo cuando hay algo que atender (`text-error-700`, `text-warning-700`). Con `onClick` es un botón (por ejemplo para filtrar) |
+| `EncabezadoPagina` | `components/ui/` | Título, línea de contexto y acciones de cada página. La acción principal va última |
+| `navegacion.jsx` | `components/layout/` | Secciones del menú por rol ("Operación" y "Gestión"). Lo usan el menú lateral, la barra inferior y la ruta del encabezado |
+| `BarraInferior` | `components/layout/` | Navegación en móvil (bajo 1024 px): tres secciones, botón + para reportar incidencia y "Más" |
 | `LayoutAuth`, `TarjetaAuth`, `CampoAuth`, `BotonEnviarAuth` | `components/auth/` | Pantallas de acceso: panel de marca, tarjeta con error y pie, campos con icono y botón con carga |
 | `useDialogo(activo, onCerrar)` | `hooks/` | Modales accesibles: rol de diálogo, foco atrapado, Escape y foco devuelto al cerrar. Se usa como `<div {...dialogo.props}>` y `<h2 id={dialogo.tituloId}>` |
 | `useEscapeKey(activo, fn)` | `hooks/` | Solo cerrar con Escape (lo usa `useDialogo`) |

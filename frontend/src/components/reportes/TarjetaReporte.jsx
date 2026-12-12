@@ -80,7 +80,7 @@ export default function TarjetaReporte({ reporte, plantas, onDescargarReporte, o
   const tipoConfig = tiposReporte[reporte.tipo] || tiposReporte.general;
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-secondary-100 p-4 sm:p-6 hover:shadow-md transition-all duration-300">
+    <div className="card p-4 sm:p-6 transition-all">
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 mb-4">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-3 mb-3">

@@ -49,7 +49,7 @@ export default function Mantenimiento() {
       />
 
       {mantenimientosFiltrados.length > 0 ? (
-        <div className="bg-white rounded-2xl shadow-sm border border-secondary-100 overflow-hidden">
+        <div className="card overflow-hidden">
           <ListaMantenimientosPrincipal
             mantenimientos={mantenimientosEnriquecidos}
             onEditarMantenimiento={g.abrirEdicion}

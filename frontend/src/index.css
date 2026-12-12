@@ -78,24 +78,24 @@
 
 @layer components {
   .btn {
-    @apply min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply min-h-[44px] lg:min-h-[40px] inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
     @apply btn bg-primary-600 text-white shadow-sm hover:bg-primary-700 focus-visible:ring-primary-500;
   }
   .btn-secondary {
-    @apply btn border border-secondary-200 bg-white text-secondary-700 hover:bg-secondary-50 focus-visible:ring-primary-500;
+    @apply btn border border-secondary-300 bg-white text-secondary-700 hover:bg-secondary-50 focus-visible:ring-primary-500;
   }
   .btn-danger {
     @apply btn bg-error-600 text-white shadow-sm hover:bg-error-700 focus-visible:ring-error-500;
   }
 
   .card {
-    @apply rounded-2xl border border-secondary-200 bg-white shadow-soft;
+    @apply rounded-xl border border-secondary-200 bg-white;
   }
 
   .input {
-    @apply w-full rounded-xl border border-secondary-300 bg-white px-4 py-2.5 text-sm text-secondary-800 placeholder-secondary-400 transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20;
+    @apply w-full rounded-lg border border-secondary-300 bg-white px-4 py-2.5 text-sm text-secondary-800 placeholder-secondary-400 transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20;
   }
 
   /* Modal: hoja inferior en móvil, ventana centrada desde sm */
@@ -109,12 +109,13 @@
 
   /* Tarjeta de métrica (número grande + etiqueta), pensada para grillas de 2 columnas en móvil */
   .stat-card {
-    @apply card p-4 sm:p-6;
+    @apply card p-4 sm:px-5 sm:py-4;
   }
 
-  /* Encabezado de página: título arriba y acciones a ancho completo en móvil */
+  /* Encabezado de página, sin tarjeta: título a la izquierda y acciones a la derecha
+     (debajo y a ancho completo en móvil). Ver components/ui/EncabezadoPagina.jsx */
   .page-header {
-    @apply card flex flex-col gap-4 p-4 sm:p-6 lg:flex-row lg:items-center lg:justify-between;
+    @apply flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between;
   }
 
   .badge {

@@ -135,3 +135,16 @@ export const incidenciasParaExportar = (incidencias) => incidencias.map(incidenc
   'Fecha Resolución': incidencia.fechaResolucion || 'N/A',
   'Reportado Por': incidencia.reportadoPor || 'N/A'
 }));
+
+const PESO_PRIORIDAD = { critica: 0, alta: 1, media: 2, baja: 3 };
+const PESO_ESTADO = { pendiente: 0, en_progreso: 1, resuelto: 2 };
+
+/**
+ * Orden de la lista: primero las abiertas (pendientes y en progreso) y las resueltas al
+ * final; dentro de cada grupo, de la prioridad más alta a la más baja y luego la más reciente.
+ */
+export const ordenarIncidencias = (incidencias) => [...incidencias].sort((a, b) =>
+  ((PESO_ESTADO[a.estado] ?? 0) === 2) - ((PESO_ESTADO[b.estado] ?? 0) === 2)
+  || (PESO_PRIORIDAD[a.prioridad] ?? 4) - (PESO_PRIORIDAD[b.prioridad] ?? 4)
+  || new Date(b.fechaReporte || 0) - new Date(a.fechaReporte || 0)
+);

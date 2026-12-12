@@ -1,19 +1,32 @@
+import { useEffect, useMemo } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useGestionIncidencias } from '../hooks/useGestionIncidencias';
-import { incidenciasParaExportar } from '../domain/incidencias';
+import { incidenciasParaExportar, ordenarIncidencias } from '../domain/incidencias';
 import { filasACSV } from '../domain/csv';
 import { descargarCSV, fechaParaArchivo } from '../utils/descargarArchivo';
+import EncabezadoPagina from '../components/ui/EncabezadoPagina';
 import ModalIncidencia from '../components/incidencias/ModalIncidencia';
-import ListaIncidencias from '../components/incidencias/ListaIncidencias';
+import TablaIncidencias, { ListaIncidenciasMovil } from '../components/incidencias/TablaIncidencias';
 import IncidenciasSkeleton from '../components/incidencias/IncidenciasSkeleton';
-import EncabezadoIncidencias from '../components/incidencias/EncabezadoIncidencias';
-import EstadisticasIncidencias from '../components/incidencias/EstadisticasIncidencias';
 import FiltrosIncidencias from '../components/incidencias/FiltrosIncidencias';
 import { SinResultadosIncidencias, SinIncidencias } from '../components/incidencias/EstadosVaciosIncidencias';
 import Alerta from '../components/ui/Alerta';
 
 export default function Incidencias() {
   const g = useGestionIncidencias();
-  const { incidencias, incidenciasFiltradas, loading, user } = g;
+  const { incidencias, incidenciasFiltradas, loading, abrirNueva } = g;
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // "Nueva incidencia" desde el resumen o la barra inferior abre el formulario
+  useEffect(() => {
+    if (location.state?.nuevaIncidencia) {
+      abrirNueva();
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location.state, location.pathname, abrirNueva, navigate]);
+
+  const ordenadas = useMemo(() => ordenarIncidencias(incidenciasFiltradas), [incidenciasFiltradas]);
 
   const exportar = () => {
     if (incidenciasFiltradas.length === 0) return;
@@ -25,14 +38,38 @@ export default function Incidencias() {
     return <IncidenciasSkeleton />;
   }
 
+  const propsLista = {
+    incidencias: ordenadas,
+    puedeGestionar: g.puedeGestionar,
+    onEditar: g.abrirEdicion,
+    onCompletar: g.abrirCompletar,
+    onCambiarEstado: g.cambiarEstado,
+  };
+
   return (
-    <div className="space-y-4 sm:space-y-6">
-      <EncabezadoIncidencias
-        refreshing={g.refreshing}
-        puedeExportar={incidenciasFiltradas.length > 0}
-        onRefrescar={g.refrescar}
-        onExportar={exportar}
-        onNueva={g.abrirNueva}
+    <div className="space-y-5 sm:space-y-6">
+      <EncabezadoPagina
+        titulo="Incidencias"
+        descripcion={
+          g.estadisticas.criticas > 0
+            ? `${g.estadisticas.criticas} ${g.estadisticas.criticas === 1 ? 'crítica sin resolver' : 'críticas sin resolver'}, ordenadas de la más urgente a la menos`
+            : 'Problemas reportados en tus plantas, de la más urgente a la menos'
+        }
+        acciones={
+          <>
+            <button onClick={g.refrescar} disabled={g.refreshing} className="btn-secondary" aria-label="Actualizar lista">
+              <svg aria-hidden="true" className={g.refreshing ? 'w-4 h-4 animate-spin' : 'w-4 h-4'} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.6m14.8 2A8 8 0 0 0 4.6 9M4.6 9H9m11 11v-5h-.6m0 0a8 8 0 0 1-15.3-2m15.3 2H15" />
+              </svg>
+              <span className="lg:hidden">Actualizar</span>
+            </button>
+            <button onClick={exportar} disabled={incidenciasFiltradas.length === 0} className="btn-secondary">
+              Exportar CSV
+            </button>
+            {/* En móvil se reporta desde el botón + de la barra inferior */}
+            <button onClick={abrirNueva} className="btn-primary hidden lg:inline-flex">+ Nueva incidencia</button>
+          </>
+        }
       />
 
       {g.error && (
@@ -40,38 +77,37 @@ export default function Incidencias() {
       )}
 
       {g.successMessage && (
-        <Alerta tipo="exito" titulo="¡Éxito!" detalle={g.successMessage} onCerrar={() => g.setSuccessMessage('')} />
+        <Alerta tipo="exito" titulo="Listo" detalle={g.successMessage} onCerrar={() => g.setSuccessMessage('')} />
       )}
 
-      <EstadisticasIncidencias estadisticas={g.estadisticas} onFiltrarEstado={g.setFiltroEstado} />
-
-      <FiltrosIncidencias
-        filtroBusqueda={g.filtroBusqueda}
-        filtroEstado={g.filtroEstado}
-        onCambiarBusqueda={g.setFiltroBusqueda}
-        onCambiarEstado={g.setFiltroEstado}
-        onLimpiar={g.limpiarFiltros}
-        hayFiltrosActivos={g.hayFiltrosActivos}
-        mostradas={incidenciasFiltradas.length}
-        total={incidencias.length}
-      />
-
-      <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-secondary-100 overflow-hidden">
-        <ListaIncidencias
-          incidencias={incidenciasFiltradas}
-          onEditarIncidencia={g.abrirEdicion}
-          onCompletarIncidencia={g.abrirCompletar}
-          onCambiarEstado={g.cambiarEstado}
-          loading={loading && incidencias.length > 0}
-          puedeGestionar={g.puedeGestionar}
+      <section className="card overflow-hidden" aria-label="Lista de incidencias">
+        <FiltrosIncidencias
+          estadisticas={g.estadisticas}
+          filtroEstado={g.filtroEstado}
+          filtroBusqueda={g.filtroBusqueda}
+          onCambiarEstado={g.setFiltroEstado}
+          onCambiarBusqueda={g.setFiltroBusqueda}
+          onLimpiar={g.limpiarFiltros}
+          hayFiltrosActivos={g.hayFiltrosActivos}
+          mostradas={incidenciasFiltradas.length}
+          total={incidencias.length}
         />
-      </div>
 
-      {incidenciasFiltradas.length === 0 && incidencias.length > 0 && (
-        <SinResultadosIncidencias hayFiltrosActivos={g.hayFiltrosActivos} onLimpiar={g.limpiarFiltros} />
-      )}
-
-      {incidencias.length === 0 && !loading && <SinIncidencias onNueva={g.abrirNueva} />}
+        {incidencias.length === 0 && !loading ? (
+          <SinIncidencias onNueva={abrirNueva} />
+        ) : ordenadas.length === 0 ? (
+          <SinResultadosIncidencias hayFiltrosActivos={g.hayFiltrosActivos} onLimpiar={g.limpiarFiltros} />
+        ) : (
+          <>
+            <div className="hidden lg:block">
+              <TablaIncidencias {...propsLista} />
+            </div>
+            <div className="lg:hidden">
+              <ListaIncidenciasMovil {...propsLista} />
+            </div>
+          </>
+        )}
+      </section>
 
       <ModalIncidencia
         isOpen={g.showModal}
@@ -80,19 +116,6 @@ export default function Incidencias() {
         modoCompletar={g.modoCompletar}
         onIncidenciaGuardada={g.alGuardar}
       />
-
-      {/* Información de depuración (solo en desarrollo) */}
-      {import.meta.env.DEV && (
-        <div className="bg-primary-50 border border-primary-200 rounded-xl p-3 sm:p-4">
-          <h3 className="font-medium text-primary-800 text-sm mb-2">Debug Info:</h3>
-          <div className="text-xs text-primary-700 space-y-1">
-            <p>Incidencias: {incidenciasFiltradas.length} filtradas de {incidencias.length} totales</p>
-            <p>Usuario: {user?.nombre} ({user?.rol})</p>
-            <p>Filtros: estado="{g.filtroEstado}", búsqueda="{g.filtroBusqueda}"</p>
-            <p>Puede gestionar: {g.puedeGestionar ? 'Sí' : 'No'}</p>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

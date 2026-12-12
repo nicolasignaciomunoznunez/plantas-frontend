@@ -2,7 +2,7 @@
 export default function SinSesionPerfil({ onIrALogin }) {
   return (
     <div className="min-h-[50vh] flex items-center justify-center">
-      <div className="bg-white rounded-2xl p-6 sm:p-8 text-center shadow-lg border border-secondary-100 max-w-md w-full">
+      <div className="card p-6 sm:p-8 text-center max-w-md w-full">
         <div className="text-4xl sm:text-6xl mb-4">🔒</div>
         <h2 className="text-xl sm:text-2xl font-bold text-secondary-900 mb-2">No autenticado</h2>
         <p className="text-secondary-600 mb-6 text-sm sm:text-base">Inicia sesión para ver tu perfil</p>
