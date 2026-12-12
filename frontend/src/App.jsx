@@ -59,6 +59,11 @@ function App() {
     console.log('🔄 [APP] useEffect montado - verificando autenticación inicial');
     
     const verifyInitialAuth = async () => {
+      // Token con el que arrancó la verificación. Si el usuario inicia o cierra
+      // sesión mientras el backend responde (arranque en frío de Render), la
+      // respuesta ya no aplica y no debe pisar la sesión nueva.
+      const tokenInicial = useAuthStore.getState().token;
+      const sigueVigente = () => useAuthStore.getState().token === tokenInicial;
       try {
         setLoading(true);
         
@@ -66,11 +71,12 @@ function App() {
         // localStorage puede estar vencido o revocado.
         console.log('🔐 [APP] Verificando autenticación con backend...');
         const result = await authService.checkAuth({ forzar: true });
+        if (!sigueVigente()) return;
         
         if (result.success && result.usuario) {
           console.log('✅ [APP] Usuario autenticado via backend');
           // Conservar el token guardado: login() lo reemplaza por el argumento
-          login(result.usuario, useAuthStore.getState().token);
+          login(result.usuario, tokenInicial);
         } else if (result.status === 401 || result.status === 403) {
           console.log('❌ [APP] Sesión inválida o vencida');
           logout();
@@ -82,7 +88,7 @@ function App() {
       } catch (error) {
         console.error('❌ [APP] Error en verifyInitialAuth:', error);
       } finally {
-        setLoading(false);
+        if (sigueVigente()) setLoading(false);
         setAuthChecked(true);
         console.log('✅ [APP] Verificación inicial completada');
       }
@@ -93,15 +99,9 @@ function App() {
     }
   }, [authChecked, login, logout, setLoading, syncFromCache]);
 
-  if (!authChecked || isLoading) {
-    console.log('🔄 [APP] Mostrando loading inicial...');
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-secondary-50">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mb-4"></div>
-        <p className="text-secondary-600">Verificando sesión...</p>
-      </div>
-    );
-  }
+  // No se bloquea toda la app mientras se verifica la sesión: la landing y las
+  // páginas públicas se muestran de inmediato aunque el backend esté despertando.
+  // Las rutas protegidas esperan la verificación en ProtectedRoute (isLoading).
 
   console.log('✅ [APP] Renderizando aplicación - isAuthenticated:', isAuthenticated);
 
