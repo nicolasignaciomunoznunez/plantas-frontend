@@ -19,8 +19,7 @@ export default function ProfilePage() {
   const enVista = !modoEdicion && !modoCambioContraseña;
 
   return (
-    <div className="w-full">
-      <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6">
+    <div className="space-y-5 sm:space-y-6">
         <EncabezadoPerfil
           nombre={user.nombre}
           mostrarAcciones={enVista}
@@ -51,7 +50,6 @@ export default function ProfilePage() {
             loading={perfil.loading}
           />
         )}
-      </div>
     </div>
   );
 }

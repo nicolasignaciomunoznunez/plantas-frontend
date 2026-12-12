@@ -1,7 +1,7 @@
-// Esqueleto de carga de la página de incidencias
-export default function IncidenciasSkeleton() {
+// Esqueleto de carga de una página con título y lista en tabla (incidencias, mantenimientos, reportes)
+export default function EsqueletoLista({ etiqueta = 'Cargando' }) {
   return (
-    <div className="space-y-5 animate-pulse" aria-busy="true" aria-label="Cargando incidencias">
+    <div className="space-y-5 animate-pulse" aria-busy="true" aria-label={etiqueta}>
       <div className="space-y-2">
         <div className="h-7 bg-secondary-200 rounded-lg w-40" />
         <div className="h-4 bg-secondary-200 rounded-lg w-80 max-w-full" />

@@ -86,6 +86,10 @@
   .btn-secondary {
     @apply btn border border-secondary-300 bg-white text-secondary-700 hover:bg-secondary-50 focus-visible:ring-primary-500;
   }
+  /* Botón compacto dentro de filas de tabla; en táctil mantiene 40 px */
+  .btn-sm {
+    @apply min-h-[40px] lg:min-h-[32px] px-3 py-1.5 text-[13px];
+  }
   .btn-danger {
     @apply btn bg-error-600 text-white shadow-sm hover:bg-error-700 focus-visible:ring-error-500;
   }

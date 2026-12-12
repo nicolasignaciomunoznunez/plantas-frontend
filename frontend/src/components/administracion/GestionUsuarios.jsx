@@ -1,382 +1,194 @@
-// components/administracion/GestionUsuarios.jsx
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useAuthStore } from '../../stores/authStore';
 import { authService } from '../../services/authService';
+import { useConfirmacion } from '../../hooks/useConfirmacion';
+import { esSuperAdmin, obtenerNombreRol, obtenerRolesAsignables, ROLES } from '../../utils/roles';
+import Buscador from '../ui/Buscador';
+import EstadoVacio from '../ui/EstadoVacio';
+import Alerta from '../ui/Alerta';
+import DialogoConfirmacion from '../ui/DialogoConfirmacion';
 
-export default function GestionUsuarios() {
-  const { user } = useAuthStore();
-  const [usuarios, setUsuarios] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [actualizando, setActualizando] = useState(false);
-  const [filtros, setFiltros] = useState({
-    rol: '',
-    busqueda: ''
-  });
+const iniciales = (nombre = '') => nombre.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || '?';
+const fecha = (v) => (v ? new Date(v).toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
 
-  // Cargar usuarios
-  const cargarUsuarios = useCallback(async () => {
-    try {
-      setLoading(true);
-      const response = await authService.obtenerUsuarios();
-      
-      if (response.success) {
-        // Se guardan todos: las estadísticas cuentan al usuario actual,
-        // pero la lista editable lo excluye (no puede cambiar su propio rol).
-        setUsuarios(response.usuarios || []);
-      }
-    } catch (error) {
-      console.error('Error cargando usuarios:', error);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    cargarUsuarios();
-  }, [cargarUsuarios]);
-
-  const cambiarRolUsuario = async (usuarioId, nuevoRol) => {
-    try {
-      setActualizando(true);
-      
-      const response = await authService.actualizarRolUsuario(usuarioId, nuevoRol);
-      
-      if (response.success) {
-        // Actualizar lista local
-        setUsuarios(prev => prev.map(u => 
-          u.id === usuarioId ? { ...u, rol: nuevoRol } : u
-        ));
-      }
-      
-      return response;
-    } catch (error) {
-      console.error('Error cambiando rol:', error);
-      return { success: false, message: error.message };
-    } finally {
-      setActualizando(false);
-    }
-  };
-
-  // Filtrar usuarios (sin el usuario actual)
-  const usuariosFiltrados = usuarios.filter(usuario => {
-    if (usuario.id === user?.id) return false;
-    const coincideRol = !filtros.rol || usuario.rol === filtros.rol;
-    const coincideBusqueda = !filtros.busqueda || 
-      usuario.nombre.toLowerCase().includes(filtros.busqueda.toLowerCase()) ||
-      usuario.email.toLowerCase().includes(filtros.busqueda.toLowerCase());
-    
-    return coincideRol && coincideBusqueda;
-  });
-
-  // Estadísticas
-  const estadisticas = {
-    total: usuarios.length,
-    superadmin: usuarios.filter(u => u.rol === 'superadmin').length,
-    admin: usuarios.filter(u => u.rol === 'admin').length,
-    tecnico: usuarios.filter(u => u.rol === 'tecnico').length,
-    cliente: usuarios.filter(u => u.rol === 'cliente').length
-  };
-
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center py-16">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-primary-600 mx-auto mb-4"></div>
-          <p className="text-secondary-600 font-medium">Cargando usuarios...</p>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="space-y-8 animate-fade-in-up">
-      {/* Header */}
-      <div className="text-center space-y-4">
-        <h2 className="text-3xl lg:text-4xl font-heading font-bold text-secondary-900">
-          Gestión de Usuarios
-        </h2>
-        <p className="text-xl text-secondary-600 max-w-2xl mx-auto">
-          Administra los roles y permisos de todos los usuarios del sistema
-        </p>
-      </div>
-
-      {/* Estadísticas */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 md:gap-6">
-        <div className="bg-white border border-secondary-200 rounded-2xl p-4 md:p-6 shadow-soft text-center">
-          <div className="text-2xl md:text-3xl font-bold text-secondary-800">{estadisticas.total}</div>
-          <div className="text-secondary-500 text-xs md:text-sm font-medium mt-1 md:mt-2">Total</div>
-        </div>
-        
-        <div className="bg-white border border-secondary-200 rounded-2xl p-4 md:p-6 shadow-soft text-center">
-          <div className="text-2xl md:text-3xl font-bold text-purple-600">{estadisticas.superadmin}</div>
-          <div className="text-secondary-500 text-xs md:text-sm font-medium mt-1 md:mt-2">Super Admin</div>
-        </div>
-        
-        <div className="bg-white border border-secondary-200 rounded-2xl p-4 md:p-6 shadow-soft text-center">
-          <div className="text-2xl md:text-3xl font-bold text-cyan-600">{estadisticas.admin}</div>
-          <div className="text-secondary-500 text-xs md:text-sm font-medium mt-1 md:mt-2">Administrador</div>
-        </div>
-        
-        <div className="bg-white border border-secondary-200 rounded-2xl p-4 md:p-6 shadow-soft text-center">
-          <div className="text-2xl md:text-3xl font-bold text-orange-600">{estadisticas.tecnico}</div>
-          <div className="text-secondary-500 text-xs md:text-sm font-medium mt-1 md:mt-2">Técnicos</div>
-        </div>
-        
-        <div className="bg-white border border-secondary-200 rounded-2xl p-4 md:p-6 shadow-soft text-center">
-          <div className="text-2xl md:text-3xl font-bold text-success-600">{estadisticas.cliente}</div>
-          <div className="text-secondary-500 text-xs md:text-sm font-medium mt-1 md:mt-2">Clientes</div>
-        </div>
-      </div>
-
-      {/* Filtros */}
-      <div className="card p-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-          <div className="space-y-2">
-            <label htmlFor="usuarios-filtro-rol" className="block text-sm font-semibold text-secondary-700">
-              Filtrar por Rol
-            </label>
-            <select
-              id="usuarios-filtro-rol"
-              value={filtros.rol}
-              onChange={(e) => setFiltros({...filtros, rol: e.target.value})}
-              className="w-full px-3 md:px-4 py-2 md:py-3 border border-secondary-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-300 bg-secondary-50 hover:bg-white text-sm md:text-base"
-            >
-              <option value="">🎭 Todos los roles</option>
-              <option value="superadmin">👑 Super Admin</option>
-              <option value="admin">⚡ Administrador</option>
-              <option value="tecnico">👨‍🔧 Técnico</option>
-              <option value="cliente">👥 Cliente</option>
-            </select>
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="usuarios-busqueda" className="block text-sm font-semibold text-secondary-700">
-              Buscar Usuario
-            </label>
-            <input
-              id="usuarios-busqueda"
-              type="text"
-              placeholder="🔍 Nombre o email..."
-              value={filtros.busqueda}
-              onChange={(e) => setFiltros({...filtros, busqueda: e.target.value})}
-              className="w-full px-3 md:px-4 py-2 md:py-3 border border-secondary-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-300 bg-secondary-50 hover:bg-white text-sm md:text-base"
-            />
-          </div>
-
-          <div className="flex items-end">
-            <button
-              onClick={cargarUsuarios}
-              className="w-full bg-white border border-secondary-300 text-secondary-700 px-4 md:px-6 py-2 md:py-3 rounded-xl font-semibold shadow-sm hover:bg-secondary-50 hover:scale-105 transition-all duration-300 flex items-center justify-center gap-2 text-sm md:text-base"
-            >
-              <span>🔄</span>
-              Actualizar
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Lista de Usuarios */}
-      <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
-          <h3 className="text-xl md:text-2xl font-heading font-bold text-secondary-900">
-            👥 Usuarios del Sistema ({usuariosFiltrados.length})
-          </h3>
-          <span className="text-sm text-secondary-500 bg-secondary-100 px-3 py-1 rounded-full">
-            {user.rol === 'superadmin' ? '⚡ Puedes cambiar todos los roles' : '👀 Solo modo lectura'}
-          </span>
-        </div>
-
-        {usuariosFiltrados.length === 0 ? (
-          <div className="card p-8 md:p-12 text-center">
-            <div className="text-4xl md:text-6xl mb-4">🔍</div>
-            <h3 className="text-lg md:text-xl font-semibold text-secondary-900 mb-2">
-              No se encontraron usuarios
-            </h3>
-            <p className="text-secondary-600 text-sm md:text-base">
-              {usuarios.some(u => u.id !== user?.id)
-                ? 'No hay usuarios que coincidan con los filtros aplicados'
-                : 'Por ahora solo existe tu cuenta. Los nuevos usuarios aparecerán aquí cuando se registren.'}
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 md:gap-6">
-            {usuariosFiltrados.map(usuario => (
-              <UsuarioItem
-                key={usuario.id}
-                usuario={usuario}
-                onCambiarRol={cambiarRolUsuario}
-                actualizando={actualizando}
-                puedeEditar={user.rol === 'superadmin' && usuario.rol !== 'superadmin'}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
+function EstadoCuenta({ verificado }) {
+  return verificado ? (
+    <span className="inline-block whitespace-nowrap rounded-md bg-success-50 px-2 py-0.5 text-xs font-semibold text-success-700">Activo</span>
+  ) : (
+    <span className="inline-block whitespace-nowrap rounded-md bg-warning-50 px-2 py-0.5 text-xs font-semibold text-warning-800">Sin verificar correo</span>
   );
 }
 
-// ✅ COMPONENTE USUARIO INDIVIDUAL - RESPONSIVE
-function UsuarioItem({ usuario, onCambiarRol, actualizando, puedeEditar }) {
-  const [mostrarOpciones, setMostrarOpciones] = useState(false);
-  const [cambiandoRol, setCambiandoRol] = useState(false);
+// Rol editable en la misma fila (solo superadmin, y no sobre otro superadmin)
+function SelectorRol({ usuario, editable, roles, ocupado, onCambiar }) {
+  if (!editable) return <span className="text-secondary-700">{obtenerNombreRol(usuario.rol)}</span>;
+  return (
+    <select
+      aria-label={`Rol de ${usuario.nombre}`}
+      value={usuario.rol}
+      disabled={ocupado}
+      onChange={(e) => onCambiar(usuario, e.target.value)}
+      className="input w-full lg:w-44"
+    >
+      {roles.map((rol) => <option key={rol} value={rol}>{obtenerNombreRol(rol)}</option>)}
+    </select>
+  );
+}
 
-  const handleCambiarRol = async (nuevoRol) => {
-    if (!puedeEditar) return;
-    
-    setCambiandoRol(true);
-    const resultado = await onCambiarRol(usuario.id, nuevoRol);
-    setCambiandoRol(false);
-    setMostrarOpciones(false);
-    
-    if (!resultado.success) {
-      alert(`❌ Error: ${resultado.message}`);
-    } else {
-      alert('✅ Rol actualizado correctamente');
+const Avatar = ({ nombre }) => (
+  <span aria-hidden="true" className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-secondary-200 text-xs font-bold text-secondary-700">
+    {iniciales(nombre)}
+  </span>
+);
+
+export default function GestionUsuarios() {
+  const { user } = useAuthStore();
+  const { confirmar, dialogo } = useConfirmacion();
+  const [usuarios, setUsuarios] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [cambiando, setCambiando] = useState(null);
+  const [aviso, setAviso] = useState(null);
+  const [filtroRol, setFiltroRol] = useState('');
+  const [busqueda, setBusqueda] = useState('');
+
+  const cargar = useCallback(async () => {
+    setCargando(true);
+    try {
+      const response = await authService.obtenerUsuarios();
+      if (response.success) setUsuarios(response.usuarios || []);
+    } catch (error) {
+      setAviso({ tipo: 'error', texto: error.response?.data?.message || 'No se pudieron cargar los usuarios.' });
+    } finally {
+      setCargando(false);
+    }
+  }, []);
+
+  useEffect(() => { cargar(); }, [cargar]);
+
+  const puedeEditar = esSuperAdmin(user);
+  const roles = obtenerRolesAsignables(user);
+
+  const cambiarRol = async (usuario, nuevoRol) => {
+    const ok = await confirmar({
+      titulo: `¿Cambiar el rol de ${usuario.nombre}?`,
+      mensaje: `Pasará de ${obtenerNombreRol(usuario.rol)} a ${obtenerNombreRol(nuevoRol)} y verá lo que corresponde a ese rol desde su próximo inicio de sesión.`,
+      accion: 'Cambiar rol',
+    });
+    if (!ok) return;
+    setCambiando(usuario.id);
+    try {
+      const r = await authService.actualizarRolUsuario(usuario.id, nuevoRol);
+      if (!r.success) throw new Error(r.message);
+      setUsuarios((prev) => prev.map((u) => (u.id === usuario.id ? { ...u, rol: nuevoRol } : u)));
+      setAviso({ tipo: 'exito', texto: `${usuario.nombre} ahora es ${obtenerNombreRol(nuevoRol)}.` });
+    } catch (error) {
+      setAviso({ tipo: 'error', texto: error.response?.data?.message || error.message || 'No se pudo cambiar el rol.' });
+    } finally {
+      setCambiando(null);
     }
   };
 
-  const getRolColor = (rol) => {
-    switch (rol) {
-      case 'superadmin': return 'bg-gradient-to-br from-purple-500 to-purple-600 text-white border-purple-200';
-      case 'admin': return 'bg-gradient-to-br from-cyan-500 to-cyan-600 text-white border-cyan-200';
-      case 'tecnico': return 'bg-gradient-to-br from-orange-500 to-orange-600 text-white border-orange-200';
-      case 'cliente': return 'bg-gradient-to-br from-success-500 to-success-600 text-white border-success-200';
-      default: return 'bg-gradient-to-br from-secondary-500 to-secondary-600 text-white border-secondary-200';
-    }
-  };
+  // La lista no incluye al usuario actual: no puede cambiar su propio rol
+  const otros = useMemo(() => usuarios.filter((u) => u.id !== user?.id), [usuarios, user?.id]);
+  const filtrados = useMemo(() => {
+    const texto = busqueda.trim().toLowerCase();
+    return otros.filter((u) =>
+      (!filtroRol || u.rol === filtroRol) &&
+      (!texto || u.nombre?.toLowerCase().includes(texto) || u.email?.toLowerCase().includes(texto))
+    );
+  }, [otros, filtroRol, busqueda]);
 
-  const getRolIcono = (rol) => {
-    switch (rol) {
-      case 'superadmin': return '👑';
-      case 'admin': return '⚡';
-      case 'tecnico': return '👨‍🔧';
-      case 'cliente': return '👥';
-      default: return '👤';
-    }
-  };
+  const hayFiltros = filtroRol !== '' || busqueda !== '';
 
-  const getRolNombre = (rol) => {
-    switch (rol) {
-      case 'superadmin': return 'Super Admin';
-      case 'admin': return 'Administrador';
-      case 'tecnico': return 'Técnico';
-      case 'cliente': return 'Cliente';
-      default: return rol;
-    }
-  };
+  const fila = (u) => ({ editable: puedeEditar && u.rol !== ROLES.SUPERADMIN, ocupado: cambiando === u.id });
 
   return (
-    <div className="card p-4 md:p-6 transition-all">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="flex items-center space-x-3 md:space-x-4">
-          <div className="w-12 h-12 md:w-16 md:h-16 bg-gradient-to-br from-primary-500 to-primary-600 rounded-2xl flex items-center justify-center text-white font-bold text-lg md:text-xl shadow-lg">
-            {usuario.nombre.charAt(0)}
-          </div>
-          <div className="flex-1 min-w-0">
-            <h4 className="font-heading font-semibold text-secondary-900 text-base md:text-lg truncate">
-              {usuario.nombre}
-            </h4>
-            <p className="text-secondary-600 text-xs md:text-sm truncate">{usuario.email}</p>
-            <div className="flex flex-wrap items-center gap-2 mt-2">
-              <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${getRolColor(usuario.rol)}`}>
-                {getRolIcono(usuario.rol)} {getRolNombre(usuario.rol)}
-              </span>
-              <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                usuario.estaVerificado 
-                  ? 'bg-success-100 text-success-800 border border-success-200' 
-                  : 'bg-warning-100 text-warning-800 border border-warning-200'
-              }`}>
-                {usuario.estaVerificado ? '✅ Verificado' : '⏳ Pendiente'}
-              </span>
-              {usuario.ultimoInicioSesion && (
-                <span className="text-secondary-500 text-xs">
-                  📅 {new Date(usuario.ultimoInicioSesion).toLocaleDateString()}
-                </span>
-              )}
-            </div>
-          </div>
+    <div>
+      {aviso && (
+        <div className="px-4 pt-4 sm:px-5">
+          <Alerta tipo={aviso.tipo} titulo={aviso.tipo === 'exito' ? 'Listo' : 'No se pudo completar'} detalle={aviso.texto} onCerrar={() => setAviso(null)} />
         </div>
+      )}
 
-        <div className="relative">
-          {puedeEditar ? (
-            <button
-              onClick={() => setMostrarOpciones(!mostrarOpciones)}
-              aria-expanded={mostrarOpciones}
-              aria-haspopup="menu"
-              disabled={actualizando || cambiandoRol}
-              className="bg-primary-600 text-white px-4 md:px-6 py-2 md:py-3 rounded-xl font-semibold shadow-lg hover:bg-primary-700 hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:hover:scale-100 flex items-center gap-2 text-sm md:text-base w-full sm:w-auto justify-center"
-            >
-              {cambiandoRol ? (
-                <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                  Cambiando...
-                </>
-              ) : (
-                <>
-                  <span>🔄</span>
-                  Cambiar Rol
-                </>
-              )}
-            </button>
-          ) : (
-            <span className="text-secondary-500 text-sm bg-secondary-100 px-3 py-2 rounded-lg inline-block">
-              👀 Solo lectura
-            </span>
-          )}
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3 px-4 sm:px-5 py-3 border-b border-secondary-200">
+        <Buscador className="flex-1 sm:max-w-sm" valor={busqueda} onCambiar={setBusqueda} placeholder="Buscar por nombre o correo" etiqueta="Buscar usuarios" />
+        <select aria-label="Filtrar por rol" value={filtroRol} onChange={(e) => setFiltroRol(e.target.value)} className="input sm:w-48">
+          <option value="">Todos los roles</option>
+          {Object.values(ROLES).map((rol) => <option key={rol} value={rol}>{obtenerNombreRol(rol)}</option>)}
+        </select>
+        <div className="flex items-center gap-3 text-sm text-secondary-500 sm:ml-auto">
+          <span>{filtrados.length === otros.length ? `${otros.length} usuarios` : `${filtrados.length} de ${otros.length}`}</span>
+          <button type="button" onClick={cargar} disabled={cargando} className="font-semibold text-primary-700 hover:text-primary-800 disabled:opacity-50">Actualizar</button>
+        </div>
+      </div>
 
-          {/* Menú desplegable de roles */}
-          {mostrarOpciones && puedeEditar && (
-            <>
-              {/* Overlay para cerrar al hacer click fuera */}
-              <div 
-                className="fixed inset-0 z-20"
-                onClick={() => setMostrarOpciones(false)}
-              />
-              
-              <div className="absolute right-0 top-12 md:top-14 bg-white border border-secondary-200 rounded-2xl shadow-xl z-30 min-w-48 md:min-w-56 animate-fade-in-up">
-                <div className="p-3 md:p-4">
-                  <div className="text-xs font-semibold text-secondary-500 px-2 py-1 mb-2">Cambiar rol a:</div>
-                  {['admin', 'tecnico', 'cliente'].map(rol => (
-                    <button
-                      key={rol}
-                      onClick={() => handleCambiarRol(rol)}
-                      disabled={cambiandoRol}
-                      className={`w-full text-left px-3 py-2 md:px-4 md:py-3 text-sm md:text-base hover:bg-secondary-50 rounded-xl transition-all duration-200 disabled:opacity-50 flex items-center justify-between ${
-                        usuario.rol === rol ? 'bg-primary-50 text-primary-700' : 'text-secondary-700'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <span>{getRolIcono(rol)}</span>
-                        <span>{getRolNombre(rol)}</span>
-                      </div>
-                      {usuario.rol === rol && <span className="text-primary-600 font-bold">✓</span>}
-                    </button>
-                  ))}
+      {cargando && usuarios.length === 0 ? (
+        <div className="animate-pulse divide-y divide-secondary-100" aria-busy="true" aria-label="Cargando usuarios">
+          {[0, 1, 2].map((i) => <div key={i} className="flex gap-3 px-5 py-4"><div className="h-8 w-8 rounded-full bg-secondary-200" /><div className="h-4 flex-1 rounded bg-secondary-200" /></div>)}
+        </div>
+      ) : filtrados.length === 0 ? (
+        otros.length === 0 ? (
+          <EstadoVacio titulo="Por ahora solo existe tu cuenta" texto="Los usuarios aparecerán aquí cuando se registren." />
+        ) : (
+          <EstadoVacio titulo="No hay usuarios con estos filtros" texto="Prueba con otro nombre o rol.">
+            {hayFiltros && <button onClick={() => { setBusqueda(''); setFiltroRol(''); }} className="btn-secondary">Limpiar filtros</button>}
+          </EstadoVacio>
+        )
+      ) : (
+        <>
+          <table className="hidden lg:table w-full text-sm">
+            <thead className="bg-secondary-50 text-xs text-secondary-500">
+              <tr>
+                <th scope="col" className="text-left font-semibold px-5 py-2.5">Usuario</th>
+                <th scope="col" className="w-[22%] text-left font-semibold px-3 py-2.5">Rol</th>
+                <th scope="col" className="w-[17%] text-left font-semibold px-3 py-2.5">Estado</th>
+                <th scope="col" className="w-[15%] text-left font-semibold px-3 py-2.5">Último acceso</th>
+                <th scope="col" className="w-[15%] text-left font-semibold px-5 py-2.5">Registrado</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-secondary-100">
+              {filtrados.map((u) => (
+                <tr key={u.id} className="hover:bg-secondary-50/60">
+                  <th scope="row" className="px-5 py-3 text-left font-normal">
+                    <span className="flex items-center gap-3">
+                      <Avatar nombre={u.nombre} />
+                      <span className="min-w-0">
+                        <span className="block font-medium text-secondary-900">{u.nombre}</span>
+                        <span className="block truncate text-[13px] text-secondary-500">{u.email}</span>
+                      </span>
+                    </span>
+                  </th>
+                  <td className="px-3 py-3"><SelectorRol usuario={u} roles={roles} onCambiar={cambiarRol} {...fila(u)} /></td>
+                  <td className="px-3 py-3"><EstadoCuenta verificado={u.estaVerificado} /></td>
+                  <td className="px-3 py-3 text-secondary-500">{fecha(u.ultimoInicioSesion)}</td>
+                  <td className="px-5 py-3 text-secondary-500">{fecha(u.createdAt)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <ul className="lg:hidden divide-y divide-secondary-100">
+            {filtrados.map((u) => (
+              <li key={u.id} className="px-4 py-3.5">
+                <div className="flex items-start gap-3">
+                  <Avatar nombre={u.nombre} />
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-sm font-semibold text-secondary-900 font-sans">{u.nombre}</h3>
+                    <p className="truncate text-[13px] text-secondary-500">{u.email}</p>
+                  </div>
+                  <EstadoCuenta verificado={u.estaVerificado} />
                 </div>
-              </div>
-            </>
-          )}
-        </div>
-      </div>
+                <div className="mt-2 pl-11"><SelectorRol usuario={u} roles={roles} onCambiar={cambiarRol} {...fila(u)} /></div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
 
-      {/* Información adicional */}
-      <div className="mt-4 md:mt-6 pt-4 border-t border-secondary-200">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4 text-xs md:text-sm text-secondary-600">
-          <div className="bg-secondary-50 rounded-lg p-2 md:p-3">
-            <strong className="text-secondary-700">🆔 ID:</strong> {usuario.id}
-          </div>
-          <div className="bg-secondary-50 rounded-lg p-2 md:p-3">
-            <strong className="text-secondary-700">📅 Registrado:</strong> {new Date(usuario.createdAt).toLocaleDateString()}
-          </div>
-          <div className="bg-secondary-50 rounded-lg p-2 md:p-3">
-            <strong className="text-secondary-700">🎯 Estado:</strong> 
-            <span className={usuario.estaVerificado ? 'text-success-600 font-medium' : 'text-warning-700 font-medium'}>
-              {usuario.estaVerificado ? ' Activo' : ' Pendiente'}
-            </span>
-          </div>
-        </div>
-      </div>
+      {!puedeEditar && otros.length > 0 && (
+        <p className="border-t border-secondary-200 px-5 py-3 text-[13px] text-secondary-500">Solo un super administrador puede cambiar roles.</p>
+      )}
+      <DialogoConfirmacion {...dialogo} />
     </div>
   );
 }

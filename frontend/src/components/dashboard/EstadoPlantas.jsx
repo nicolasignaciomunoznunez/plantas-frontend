@@ -1,13 +1,8 @@
 import { Link } from 'react-router-dom';
 import { clsx } from 'clsx';
 import { estadoPlanta } from '../../domain/dashboard';
+import MarcaEstado from '../ui/MarcaEstado';
 
-// Forma además de color, para que el estado se distinga sin depender del color
-const MARCA = {
-  success: 'rounded-full bg-success-600',
-  warning: 'rotate-45 rounded-[2px] bg-warning-500',
-  error: 'rounded-[2px] bg-error-600',
-};
 const TEXTO = { success: 'text-secondary-500', warning: 'text-warning-800', error: 'text-error-700' };
 
 // Lista breve de plantas con su estado y las incidencias pendientes de cada una
@@ -28,7 +23,7 @@ export default function EstadoPlantas({ plantas }) {
             return (
               <li key={planta.id}>
                 <Link to={`/plantas/${planta.id}`} className="flex items-center gap-3 px-4 sm:px-5 py-3 hover:bg-secondary-50">
-                  <span aria-hidden="true" className={clsx('w-2.5 h-2.5 flex-shrink-0', MARCA[estado.tono])} />
+                  <MarcaEstado tono={estado.tono} />
                   <span className="flex-1 min-w-0">
                     <span className="block text-sm font-semibold text-secondary-900 truncate">{planta.nombre}</span>
                     <span className={clsx('block text-[13px] truncate', TEXTO[estado.tono])}>

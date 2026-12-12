@@ -5,7 +5,6 @@ export default function VistaPorUsuario({ usuarios, plantas, onAsignar, asignand
   if (usuarios.length === 0) {
     return (
       <div className="card p-6 md:p-12 text-center">
-        <div className="text-4xl md:text-6xl mb-4">👥</div>
         <h3 className="text-lg md:text-xl font-semibold text-secondary-900 mb-2">
           No hay {filtros.rol === 'tecnico' ? 'técnicos' : 'clientes'} disponibles
         </h3>
@@ -18,8 +17,8 @@ export default function VistaPorUsuario({ usuarios, plantas, onAsignar, asignand
 
   return (
     <div className="space-y-6">
-      <h3 className="text-xl md:text-2xl font-heading font-bold text-secondary-900">
-        {filtros.rol === 'tecnico' ? '👨‍🔧 Técnicos' : '👥 Clientes'} del Sistema
+      <h3 className="text-base font-semibold text-secondary-900 font-sans">
+        {filtros.rol === 'tecnico' ? 'Técnicos' : 'Clientes'} del Sistema
       </h3>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 md:gap-6">

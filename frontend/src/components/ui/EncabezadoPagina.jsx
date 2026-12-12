@@ -11,7 +11,7 @@ export default function EncabezadoPagina({ titulo, descripcion, acciones, childr
         {descripcion && <p className="mt-1 text-sm text-secondary-500">{descripcion}</p>}
       </div>
       {acciones && (
-        <div className="flex flex-wrap gap-2 sm:flex-nowrap sm:flex-shrink-0 [&>*]:flex-1 sm:[&>*]:flex-none">
+        <div className="flex flex-wrap gap-2 sm:flex-nowrap sm:flex-shrink-0 [&>*]:flex-1 [&>*]:whitespace-nowrap sm:[&>*]:flex-none">
           {acciones}
         </div>
       )}

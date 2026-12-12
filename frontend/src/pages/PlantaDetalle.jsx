@@ -1,417 +1,310 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { usePlantasStore } from '../stores/plantasStore';
 import { useIncidenciasStore } from '../stores/incidenciasStore';
+import { useMantenimientoStore } from '../stores/mantenimientoStore';
 import { useAuthStore } from '../stores/authStore';
 import { datosPlantaService } from '../services/datosPlantaService';
+import { puedeGestionarEstado } from '../domain/trabajos';
+import { elementosQueRequierenAtencion, proximosMantenimientos } from '../domain/dashboard';
+import { ordenarMantenimientos, contarAtrasados } from '../domain/mantenimientos';
+import { ordenarIncidencias } from '../domain/incidencias';
 import ModalIncidencia from '../components/incidencias/ModalIncidencia';
-import ListaMantenimientos from '../components/mantenimiento/ListaMantenimientos';
+import TablaIncidencias, { ListaIncidenciasMovil } from '../components/incidencias/TablaIncidencias';
+import ModalMantenimiento from '../components/mantenimiento/ModalMantenimiento';
+import ModalChecklist from '../components/mantenimiento/ModalChecklist';
+import TablaMantenimientos from '../components/mantenimiento/TablaMantenimientos';
+import RequiereAtencion from '../components/dashboard/RequiereAtencion';
+import TarjetaEstadistica from '../components/ui/TarjetaEstadistica';
+import PestanasFiltro from '../components/ui/PestanasFiltro';
+import EstadoVacio from '../components/ui/EstadoVacio';
+import MarcaEstado from '../components/ui/MarcaEstado';
 
-export default function PlantaDetalle() {
-  const { id } = useParams();
-  const { plantaSeleccionada, obtenerPlanta, loading } = usePlantasStore();
-  const { incidencias, obtenerIncidenciasPlanta } = useIncidenciasStore();
-  const { user } = useAuthStore();
-  const [datosPlanta, setDatosPlanta] = useState([]);
-  const [loadingDatos, setLoadingDatos] = useState(true);
-  const [showModalIncidencia, setShowModalIncidencia] = useState(false);
-  const [errorDatos, setErrorDatos] = useState(null);
-  const [cargado, setCargado] = useState(false);
+const LECTURAS = [
+  { campo: 'nivelLocal', etiqueta: 'Nivel del estanque', unidad: '%' },
+  { campo: 'presion', etiqueta: 'Presión', unidad: 'psi' },
+  { campo: 'turbidez', etiqueta: 'Turbidez', unidad: 'NTU' },
+  { campo: 'cloro', etiqueta: 'Cloro', unidad: 'ppm' },
+  { campo: 'energia', etiqueta: 'Consumo', unidad: 'kWh' },
+];
 
-  
+const tieneValor = (v) => v !== null && v !== undefined && v !== '';
+const formatearFechaHora = (v) => (v ? new Date(v).toLocaleString('es-CL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—');
 
-  useEffect(() => {
-    if (!id || cargado) return;
-
-    const cargarTodo = async () => {
-      try {
-    
-        await obtenerPlanta(id);
-        await obtenerIncidenciasPlanta(id);
-        
-        try {
-          const response = await datosPlantaService.obtenerDatosPlanta(id, 50);
-          setDatosPlanta(response.datos || []);
-        } catch {
-          console.warn('⚠️ Datos operativos no disponibles');
-          setErrorDatos('Datos operativos temporalmente no disponibles');
-        }
-      } catch (error) {
-        console.error('Error general:', error);
-      } finally {
-        setLoadingDatos(false);
-        setCargado(true);
-      }
-    };
-
-    cargarTodo();
-  }, [id, cargado, obtenerPlanta, obtenerIncidenciasPlanta]);
-
-  if (loading) {
-    return (
-      <div className="w-full">
-        <div className="animate-pulse space-y-6">
-          {/* Header skeleton */}
-          <div className="flex justify-between items-center">
-            <div className="space-y-2">
-              <div className="h-6 bg-secondary-200 rounded w-48"></div>
-              <div className="h-4 bg-secondary-200 rounded w-64"></div>
-            </div>
-            <div className="h-10 bg-secondary-200 rounded w-40"></div>
-          </div>
-          
-          {/* Metrics skeleton */}
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className="bg-white rounded-xl p-4 shadow-sm">
-                <div className="h-4 bg-secondary-200 rounded w-1/2 mb-3"></div>
-                <div className="h-8 bg-secondary-200 rounded w-3/4"></div>
-              </div>
-            ))}
-          </div>
-          
-          {/* Content skeleton */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="bg-white rounded-xl p-6 shadow-sm h-64"></div>
-            <div className="lg:col-span-2 bg-white rounded-xl p-6 shadow-sm h-64"></div>
-          </div>
-        </div>
-      </div>
-    );
+// Estado de la planta a partir de su estado y sus incidencias abiertas
+function estadoDePlanta(planta, incidenciasAbiertas) {
+  if (planta.estado === 'inactiva') return { tono: 'neutral', etiqueta: 'Inactiva', texto: 'text-secondary-500' };
+  if (incidenciasAbiertas.some((i) => i.prioridad === 'critica')) return { tono: 'error', etiqueta: 'Crítica', texto: 'text-error-700' };
+  if (incidenciasAbiertas.length > 0 || planta.estado === 'mantenimiento') {
+    return { tono: 'warning', etiqueta: planta.estado === 'mantenimiento' ? 'En mantenimiento' : 'Requiere atención', texto: 'text-warning-800' };
   }
+  return { tono: 'success', etiqueta: 'Operativa', texto: 'text-success-700' };
+}
 
-  if (!plantaSeleccionada) {
-    return (
-      <div className="min-h-[50vh] flex items-center justify-center">
-        <div className="card p-8 text-center max-w-md">
-          <div className="w-16 h-16 bg-warning-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <svg className="w-8 h-8 text-warning-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-          </div>
-          <h2 className="text-xl font-bold text-secondary-900 mb-2">Infraestructura no encontrada</h2>
-          <p className="text-secondary-600 mb-6">La infraestructura que buscas no existe o no tienes acceso.</p>
-          <Link 
-            to="/plantas" 
-            className="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white px-6 py-3 rounded-xl font-medium transition-colors duration-200"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            Volver a la lista de Infraestructuras
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
-  // Calcular métricas actuales
-  const ultimoDato = datosPlanta[0] || {};
-  const metricas = [
-    { 
-      label: 'Nivel del Estanque', 
-      value: `${ultimoDato.nivelLocal || 0}%`, 
-      icon: '💧', 
-      color: 'blue',
-      status: ultimoDato.nivelLocal > 70 ? 'high' : ultimoDato.nivelLocal > 30 ? 'medium' : 'low'
-    },
-    { 
-      label: 'Presión', 
-      value: `${ultimoDato.presion || 0} psi`, 
-      icon: '📊', 
-      color: 'green',
-      status: 'normal'
-    },
-    { 
-      label: 'Turbidez', 
-      value: `${ultimoDato.turbidez || 0} NTU`, 
-      icon: '🌊', 
-      color: 'orange',
-      status: 'normal'
-    },
-    { 
-      label: 'Nivel de Cloro', 
-      value: `${ultimoDato.cloro || 0} ppm`, 
-      icon: '🧪', 
-      color: 'purple',
-      status: 'normal'
-    },
-    { 
-      label: 'Consumo Energético', 
-      value: `${ultimoDato.energia || 0} kWh`, 
-      icon: '⚡', 
-      color: 'yellow',
-      status: 'normal'
-    }
-  ];
-
-  // Calcular estadísticas rápidas
-  const incidenciasActivas = incidencias.filter(i => i.estado !== 'resuelto').length;
-  const estadoGeneral = incidenciasActivas === 0 ? 'optimal' : 'warning';
-
+function UltimasLecturas({ ultimo, error }) {
   return (
-    <div className="space-y-6">
-      {/* Header Mejorado */}
-      <div className="card flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 p-6">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 text-sm text-secondary-500">
-            <Link 
-              to="/plantas" 
-              className="text-primary-600 hover:text-primary-700 font-medium transition-colors duration-200"
-            >
-              ← Volver a infraestructura
-            </Link>
-            <span>/</span>
-            <span>Detalle de infraestructura</span>
-          </div>
-          <div className="flex items-center gap-4">
-            <h1 className="text-2xl font-bold text-secondary-900">
-              {plantaSeleccionada.nombre}
-            </h1>
-            <div className={`px-3 py-1 rounded-full text-sm font-medium ${
-              estadoGeneral === 'optimal' 
-                ? 'bg-success-100 text-success-800 border border-success-200' 
-                : 'bg-warning-100 text-warning-800 border border-warning-200'
-            }`}>
-              {estadoGeneral === 'optimal' ? 'Operativa' : 'Con incidencias'}
-            </div>
-          </div>
-          <p className="text-secondary-600 flex items-center gap-2">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            {plantaSeleccionada.ubicacion}
-          </p>
-        </div>
-        
-        <div className="flex gap-3">
-          <button 
-            onClick={() => setShowModalIncidencia(true)}
-            className="bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white px-6 py-3 rounded-xl font-medium shadow-sm hover:shadow-md transition-all duration-200 flex items-center gap-2"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-            Reportar Incidencia
-          </button>
-        </div>
+    <section aria-labelledby="titulo-lecturas">
+      <div className="mb-3 flex items-baseline gap-3">
+        <h2 id="titulo-lecturas" className="flex-1 text-base font-semibold text-secondary-900 font-sans">Últimas lecturas</h2>
+        {ultimo?.timestamp && <span className="text-[13px] text-secondary-500">{formatearFechaHora(ultimo.timestamp)}</span>}
       </div>
-
-      {/* Métricas Actuales Mejoradas */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-        {metricas.map((metrica, index) => (
-          <div key={index} className="bg-white rounded-xl p-4 shadow-sm border border-secondary-100 hover:shadow-md transition-shadow duration-200">
-            <div className="flex items-center justify-between mb-3">
-              <div className="text-2xl opacity-70">
-                {metrica.icon}
-              </div>
-              {metrica.status === 'high' && (
-                <div className="w-2 h-2 bg-success-500 rounded-full"></div>
-              )}
-              {metrica.status === 'medium' && (
-                <div className="w-2 h-2 bg-warning-500 rounded-full"></div>
-              )}
-              {metrica.status === 'low' && (
-                <div className="w-2 h-2 bg-error-500 rounded-full"></div>
-              )}
-            </div>
-            <div>
-              <p className="text-sm font-medium text-secondary-600 mb-1">{metrica.label}</p>
-              <p className="text-2xl font-bold text-secondary-900">{metrica.value}</p>
-            </div>
-            {ultimoDato.timestamp && (
-              <p className="text-xs text-secondary-500 mt-2">
-                {new Date(ultimoDato.timestamp).toLocaleTimeString()}
-              </p>
+      {error && <p className="mb-3 text-sm text-warning-800">{error}</p>}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {LECTURAS.map(({ campo, etiqueta, unidad }) => (
+          <div key={campo} className="card px-4 py-3">
+            <p className="text-[13px] text-secondary-600">{etiqueta}</p>
+            {/* Sin datos se dice "Sin lecturas": un 0 parece una medición real */}
+            {tieneValor(ultimo?.[campo]) ? (
+              <p className="mt-1 text-lg font-semibold text-secondary-900 tabular-nums">{ultimo[campo]} <span className="text-sm font-normal text-secondary-500">{unidad}</span></p>
+            ) : (
+              <p className="mt-1 text-sm text-secondary-500">Sin lecturas</p>
             )}
           </div>
         ))}
       </div>
+    </section>
+  );
+}
 
-      {/* Información de la Planta */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Información General Mejorada */}
-        <div className="card p-6">
-          <h3 className="text-lg font-semibold text-secondary-900 mb-4 flex items-center gap-2">
-            <svg className="w-5 h-5 text-secondary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            Información General
-          </h3>
-          <div className="space-y-4">
-            <div className="flex justify-between items-center p-3 bg-secondary-50 rounded-lg">
-              <span className="text-sm font-medium text-secondary-600">Nombre</span>
-              <span className="text-secondary-900 font-medium">{plantaSeleccionada.nombre}</span>
-            </div>
-            <div className="flex justify-between items-center p-3 bg-secondary-50 rounded-lg">
-              <span className="text-sm font-medium text-secondary-600">Ubicación</span>
-              <span className="text-secondary-900 font-medium">{plantaSeleccionada.ubicacion}</span>
-            </div>
-            <div className="flex justify-between items-center p-3 bg-secondary-50 rounded-lg">
-              <span className="text-sm font-medium text-secondary-600">Cliente</span>
-              <span className="text-secondary-900 font-medium">{plantaSeleccionada.clienteNombre || 'No asignado'}</span>
-            </div>
-            <div className="flex justify-between items-center p-3 bg-secondary-50 rounded-lg">
-              <span className="text-sm font-medium text-secondary-600">ID</span>
-              <span className="text-secondary-900 font-mono text-sm">{plantaSeleccionada.id}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Últimos Datos Mejorados */}
-        <div className="card p-6 lg:col-span-2">
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="text-lg font-semibold text-secondary-900 flex items-center gap-2">
-              <svg className="w-5 h-5 text-secondary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-              </svg>
-              Historial Reciente
-            </h3>
-            {datosPlanta.length > 0 && (
-              <span className="text-sm text-secondary-500">
-                {datosPlanta.length} registros
-              </span>
-            )}
-          </div>
-          
-          {errorDatos ? (
-            <div className="text-center py-8 bg-warning-50 rounded-xl">
-              <div className="w-12 h-12 bg-warning-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                <svg className="w-6 h-6 text-warning-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                </svg>
-              </div>
-              <p className="text-warning-800 font-medium">{errorDatos}</p>
-              <p className="text-sm text-warning-700 mt-1">El servidor de datos no está respondiendo</p>
-            </div>
-          ) : loadingDatos ? (
-            <div className="animate-pulse space-y-3">
-              {[...Array(5)].map((_, i) => (
-                <div key={i} className="h-14 bg-secondary-200 rounded-xl"></div>
-              ))}
-            </div>
-          ) : datosPlanta.length > 0 ? (
-            <div className="space-y-3 max-h-96 overflow-y-auto">
-              {datosPlanta.slice(0, 10).map((dato, index) => (
-                <div key={index} className="flex items-center justify-between p-4 bg-secondary-50 rounded-xl hover:bg-secondary-100 transition-colors duration-200">
-                  <div className="flex items-center gap-4">
-                    <div className={`w-3 h-3 rounded-full ${
-                      dato.nivelLocal > 70 ? 'bg-success-500' : 
-                      dato.nivelLocal > 30 ? 'bg-warning-500' : 'bg-error-500'
-                    }`}></div>
-                    <div>
-                      <p className="font-medium text-secondary-900">{dato.nivelLocal}% nivel</p>
-                      <p className="text-sm text-secondary-500">
-                        {new Date(dato.timestamp).toLocaleString()}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm text-secondary-600">
-                      {dato.presion} psi • {dato.turbidez} NTU
-                    </p>
-                    <p className="text-xs text-secondary-500 mt-1">
-                      Cloro: {dato.cloro} ppm
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-8 bg-secondary-50 rounded-xl">
-              <div className="w-12 h-12 bg-secondary-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                <svg className="w-6 h-6 text-secondary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                </svg>
-              </div>
-              <p className="text-secondary-600">No hay datos registrados para esta infraestructura</p>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Sección de Mantenimientos Mejorada */}
-      <div className="card p-6">
-        <ListaMantenimientos 
-          plantaId={plantaSeleccionada?.id} 
-          soloLectura={user?.rol === 'cliente'}
-        />
-      </div>
-
-      {/* Sección de Incidencias Mejorada */}
-      <div className="card p-6">
-        <div className="flex justify-between items-center mb-6">
-          <h3 className="text-lg font-semibold text-secondary-900 flex items-center gap-2">
-            <svg className="w-5 h-5 text-secondary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-            Incidencias Recientes
-          </h3>
-          <div className="flex items-center gap-3">
-            {incidenciasActivas > 0 && (
-              <span className="px-2 py-1 bg-error-100 text-error-800 text-xs font-medium rounded-full">
-                {incidenciasActivas} activa(s)
-              </span>
-            )}
-            <button 
-              onClick={() => setShowModalIncidencia(true)}
-              className="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-xl font-medium text-sm transition-colors duration-200 flex items-center gap-2"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-              </svg>
-              Reportar
-            </button>
-          </div>
-        </div>
-        
-        {incidencias.length > 0 ? (
-          <div className="space-y-3">
-            {incidencias.slice(0, 5).map((incidencia) => (
-              <div key={incidencia.id} className="flex items-center justify-between p-4 bg-secondary-50 rounded-xl hover:bg-secondary-100 transition-colors duration-200">
-                <div className="flex items-center gap-4">
-                  <div className={`w-3 h-3 rounded-full ${
-                    incidencia.estado === 'pendiente' ? 'bg-warning-500' : 
-                    incidencia.estado === 'en_progreso' ? 'bg-primary-500' : 'bg-success-500'
-                  }`}></div>
-                  <div>
-                    <p className="font-medium text-secondary-900">{incidencia.titulo}</p>
-                    <p className="text-sm text-secondary-500">
-                      {new Date(incidencia.fechaReporte).toLocaleDateString()} • 
-                      <span className="capitalize"> {incidencia.estado.replace('_', ' ')}</span>
-                    </p>
-                  </div>
-                </div>
-                <Link
-                  to="/dashboard/incidencias"
-                  className="text-primary-600 hover:text-primary-700 text-sm font-medium transition-colors duration-200"
-                >
-                  Ver detalles →
-                </Link>
-              </div>
+function TablaLecturas({ datos }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead className="bg-secondary-50 text-xs text-secondary-500">
+          <tr>
+            <th scope="col" className="text-left font-semibold px-5 py-2.5">Fecha</th>
+            {LECTURAS.map((l) => (
+              <th key={l.campo} scope="col" className="text-right font-semibold px-3 py-2.5 whitespace-nowrap">{l.etiqueta} ({l.unidad})</th>
             ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-secondary-100">
+          {datos.map((d, i) => (
+            <tr key={d.id || i}>
+              <td className="px-5 py-2.5 whitespace-nowrap text-secondary-700">{formatearFechaHora(d.timestamp)}</td>
+              {LECTURAS.map((l) => (
+                <td key={l.campo} className="px-3 py-2.5 text-right tabular-nums text-secondary-900">{tieneValor(d[l.campo]) ? d[l.campo] : '—'}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export default function PlantaDetalle() {
+  const { id } = useParams();
+  const { plantaSeleccionada: planta, obtenerPlanta, loading } = usePlantasStore();
+  const { incidencias, obtenerIncidenciasPlanta, cambiarEstadoIncidencia } = useIncidenciasStore();
+  const { mantenimientos, obtenerMantenimientosPlanta, iniciarMantenimiento } = useMantenimientoStore();
+  const { user } = useAuthStore();
+  const puedeGestionar = puedeGestionarEstado(user);
+
+  const [pestana, setPestana] = useState('resumen');
+  const [datos, setDatos] = useState([]);
+  const [errorDatos, setErrorDatos] = useState(null);
+  const [modalIncidencia, setModalIncidencia] = useState(null); // { incidencia, modoCompletar } | 'nueva'
+  const [modalMantenimiento, setModalMantenimiento] = useState(null); // { mantenimiento } | 'nuevo'
+  const [checklistDe, setChecklistDe] = useState(null);
+
+  const recargarIncidencias = useCallback(() => obtenerIncidenciasPlanta(id).catch(() => {}), [id, obtenerIncidenciasPlanta]);
+  const recargarMantenimientos = useCallback(() => obtenerMantenimientosPlanta(id).catch(() => {}), [id, obtenerMantenimientosPlanta]);
+
+  useEffect(() => {
+    if (!id) return;
+    obtenerPlanta(id).catch(() => {});
+    recargarIncidencias();
+    recargarMantenimientos();
+    datosPlantaService.obtenerDatosPlanta(id, 50)
+      .then((r) => setDatos(r.datos || []))
+      .catch(() => setErrorDatos('No se pudieron cargar las lecturas. El servidor de datos no responde.'));
+  }, [id, obtenerPlanta, recargarIncidencias, recargarMantenimientos]);
+
+  const abiertas = useMemo(() => incidencias.filter((i) => i.estado !== 'resuelto'), [incidencias]);
+  const incidenciasOrdenadas = useMemo(() => ordenarIncidencias(incidencias), [incidencias]);
+  const mantenimientosOrdenados = useMemo(() => ordenarMantenimientos(mantenimientos), [mantenimientos]);
+  const pendientes = mantenimientos.filter((m) => m.estado === 'pendiente' || m.estado === 'en_progreso');
+  const atrasados = contarAtrasados(mantenimientos);
+  const [proximo] = proximosMantenimientos(mantenimientos, new Date(), 1);
+  const atencion = useMemo(() => elementosQueRequierenAtencion({ incidencias, mantenimientos }), [incidencias, mantenimientos]);
+
+  if (loading && !planta) {
+    return (
+      <div className="space-y-5 animate-pulse" aria-busy="true" aria-label="Cargando planta">
+        <div className="h-7 bg-secondary-200 rounded-lg w-56" />
+        <div className="h-4 bg-secondary-200 rounded-lg w-80 max-w-full" />
+        <div className="card h-64" />
+      </div>
+    );
+  }
+
+  if (!planta) {
+    return (
+      <div className="card">
+        <EstadoVacio titulo="No encontramos esta infraestructura" texto="No existe o no tienes acceso a ella.">
+          <Link to="/plantas" className="btn-secondary">Volver a Infraestructura</Link>
+        </EstadoVacio>
+      </div>
+    );
+  }
+
+  const estado = estadoDePlanta(planta, abiertas);
+  const criticas = abiertas.filter((i) => i.prioridad === 'critica').length;
+  const nombre = (x) => ({ ...x, plantaNombre: x.plantaNombre || planta.nombre });
+
+  const pestanas = [
+    { valor: 'resumen', etiqueta: 'Resumen' },
+    { valor: 'incidencias', etiqueta: 'Incidencias', conteo: incidencias.length },
+    { valor: 'mantenimientos', etiqueta: 'Mantenimientos', conteo: mantenimientos.length },
+    { valor: 'lecturas', etiqueta: 'Lecturas' },
+  ];
+
+  const propsIncidencias = {
+    incidencias: incidenciasOrdenadas.map(nombre),
+    puedeGestionar,
+    onEditar: (incidencia) => setModalIncidencia({ incidencia }),
+    onCompletar: (incidencia) => setModalIncidencia({ incidencia, modoCompletar: true }),
+    onCambiarEstado: async (idIncidencia, nuevo) => {
+      await cambiarEstadoIncidencia(idIncidencia, nuevo);
+      recargarIncidencias();
+    },
+  };
+
+  return (
+    <div className="space-y-5 sm:space-y-6">
+      <div>
+        <Link to="/plantas" className="text-sm font-semibold text-primary-700 hover:text-primary-800">← Infraestructura</Link>
+        <div className="mt-2 flex flex-col gap-3 lg:flex-row lg:items-end">
+          <div className="min-w-0 flex-1">
+            <h1 className="text-2xl font-bold text-secondary-900">{planta.nombre}</h1>
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-secondary-500">
+              <span className={`inline-flex items-center gap-1.5 font-semibold ${estado.texto}`}>
+                <MarcaEstado tono={estado.tono} />{estado.etiqueta}
+              </span>
+              {planta.ubicacion && <span>· {planta.ubicacion}</span>}
+              {planta.clienteNombre && <span>· {planta.clienteNombre}</span>}
+            </p>
           </div>
-        ) : (
-          <div className="text-center py-8 bg-secondary-50 rounded-xl">
-            <div className="w-12 h-12 bg-secondary-100 rounded-full flex items-center justify-center mx-auto mb-3">
-              <svg className="w-6 h-6 text-secondary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            {puedeGestionar && (
+              <button onClick={() => setModalMantenimiento('nuevo')} className="btn-secondary w-full sm:w-auto">Programar mantenimiento</button>
+            )}
+            <button onClick={() => setModalIncidencia('nueva')} className="btn-primary w-full sm:w-auto">Reportar incidencia</button>
+          </div>
+        </div>
+      </div>
+
+      <section className="card overflow-hidden" aria-label={`Detalle de ${planta.nombre}`}>
+        <PestanasFiltro pestanas={pestanas} valor={pestana} onCambiar={setPestana} etiqueta="Secciones de la planta" />
+
+        {pestana === 'resumen' && (
+          <div className="space-y-5 p-4 sm:p-5">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              <TarjetaEstadistica
+                titulo="Incidencias abiertas"
+                valor={abiertas.length}
+                colorValor={criticas > 0 ? 'text-error-700' : undefined}
+                nota={criticas > 0 ? `${criticas} crítica${criticas > 1 ? 's' : ''}` : 'Ninguna crítica'}
+                onClick={() => setPestana('incidencias')}
+              />
+              <TarjetaEstadistica
+                titulo="Mantenimientos pendientes"
+                valor={pendientes.length}
+                colorValor={atrasados > 0 ? 'text-warning-700' : undefined}
+                nota={atrasados > 0 ? `${atrasados} atrasado${atrasados > 1 ? 's' : ''}` : 'Al día'}
+                onClick={() => setPestana('mantenimientos')}
+              />
+              <TarjetaEstadistica
+                titulo="Próximo mantenimiento"
+                valor={proximo ? proximo.fecha.toLocaleDateString('es-CL', { day: 'numeric', month: 'short' }) : '—'}
+                nota={proximo ? proximo.descripcion : 'Nada programado'}
+              />
+              <TarjetaEstadistica
+                titulo="Última lectura"
+                valor={datos[0]?.timestamp ? new Date(datos[0].timestamp).toLocaleDateString('es-CL', { day: 'numeric', month: 'short' }) : '—'}
+                nota={datos[0]?.timestamp ? new Date(datos[0].timestamp).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }) : 'Sin lecturas'}
+                onClick={() => setPestana('lecturas')}
+              />
             </div>
-            <p className="text-secondary-600">No hay incidencias reportadas</p>
-            <p className="text-sm text-secondary-500 mt-1">Todas las operaciones están normales</p>
+
+            <div className="grid gap-5 lg:grid-cols-3">
+              <div className="lg:col-span-2">
+                <RequiereAtencion elementos={atencion} />
+              </div>
+              <section className="card px-4 py-4 sm:px-5" aria-labelledby="titulo-datos">
+                <h2 id="titulo-datos" className="mb-3 text-base font-semibold text-secondary-900 font-sans">Datos de la planta</h2>
+                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2.5 text-sm">
+                  <dt className="text-secondary-500">Ubicación</dt><dd className="text-secondary-900">{planta.ubicacion || '—'}</dd>
+                  <dt className="text-secondary-500">Cliente</dt><dd className="text-secondary-900">{planta.clienteNombre || 'Sin asignar'}</dd>
+                  {planta.capacidad && (<><dt className="text-secondary-500">Capacidad</dt><dd className="text-secondary-900">{planta.capacidad}</dd></>)}
+                </dl>
+              </section>
+            </div>
+
+            <UltimasLecturas ultimo={datos[0]} error={errorDatos} />
           </div>
         )}
-      </div>
 
-      {/* Modal de Incidencias */}
+        {pestana === 'incidencias' && (
+          incidencias.length === 0 ? (
+            <EstadoVacio titulo="Sin incidencias reportadas" texto="Cuando algo falle en esta planta, aparecerá aquí.">
+              <button onClick={() => setModalIncidencia('nueva')} className="btn-primary">Reportar incidencia</button>
+            </EstadoVacio>
+          ) : (
+            <>
+              <div className="hidden lg:block"><TablaIncidencias {...propsIncidencias} /></div>
+              <div className="lg:hidden"><ListaIncidenciasMovil {...propsIncidencias} /></div>
+            </>
+          )
+        )}
+
+        {pestana === 'mantenimientos' && (
+          mantenimientos.length === 0 ? (
+            <EstadoVacio titulo="Sin mantenimientos programados" texto="Programa el primero para esta planta.">
+              {puedeGestionar && <button onClick={() => setModalMantenimiento('nuevo')} className="btn-primary">Programar mantenimiento</button>}
+            </EstadoVacio>
+          ) : (
+            <TablaMantenimientos
+              mantenimientos={mantenimientosOrdenados.map(nombre)}
+              mostrarPlanta={false}
+              puedeGestionar={puedeGestionar}
+              onIniciar={async (m) => { await iniciarMantenimiento(m.id); await recargarMantenimientos(); }}
+              onCompletar={(m) => setModalMantenimiento({ mantenimiento: m })}
+              onEditar={(m) => setModalMantenimiento({ mantenimiento: m })}
+              onChecklist={setChecklistDe}
+            />
+          )
+        )}
+
+        {pestana === 'lecturas' && (
+          datos.length === 0 ? (
+            <EstadoVacio titulo="Sin lecturas" texto={errorDatos || 'Esta planta todavía no envía datos de nivel, presión ni calidad del agua.'} />
+          ) : (
+            <TablaLecturas datos={datos.slice(0, 50)} />
+          )
+        )}
+      </section>
+
       <ModalIncidencia
-        isOpen={showModalIncidencia}
-        onClose={() => setShowModalIncidencia(false)}
-        incidencia={null}
-        plantaPreSeleccionada={plantaSeleccionada?.id}
+        isOpen={!!modalIncidencia}
+        onClose={() => setModalIncidencia(null)}
+        incidencia={modalIncidencia === 'nueva' ? null : modalIncidencia?.incidencia}
+        modoCompletar={modalIncidencia?.modoCompletar || false}
+        plantaPreSeleccionada={planta.id}
+        onIncidenciaGuardada={recargarIncidencias}
       />
+
+      <ModalMantenimiento
+        isOpen={!!modalMantenimiento}
+        onClose={() => setModalMantenimiento(null)}
+        mantenimiento={modalMantenimiento === 'nuevo' ? null : modalMantenimiento?.mantenimiento}
+        modoCompletar={modalMantenimiento?.mantenimiento?.estado === 'en_progreso'}
+        plantaPreSeleccionada={planta.id}
+        onMantenimientoGuardado={() => { setModalMantenimiento(null); recargarMantenimientos(); }}
+      />
+
+      <ModalChecklist mantenimiento={checklistDe} onCerrar={() => setChecklistDe(null)} />
     </div>
   );
 }

@@ -30,14 +30,17 @@ export default function Alerta({ tipo = 'error', titulo, detalle, onCerrar }) {
       </div>
       <div className="flex-1 min-w-0">
         <p className="font-medium text-sm sm:text-base">{titulo}</p>
-        <p className={`text-xs sm:text-sm ${estilo.detalle} truncate`}>{detalle}</p>
+        {detalle && <p className={`text-xs sm:text-sm ${estilo.detalle} truncate`}>{detalle}</p>}
       </div>
-      <button
-        onClick={onCerrar}
-        className={`${estilo.boton} font-medium text-xs sm:text-sm flex-shrink-0`}
-      >
-        Cerrar
-      </button>
+      {onCerrar && (
+        <button
+          type="button"
+          onClick={onCerrar}
+          className={`${estilo.boton} font-medium text-xs sm:text-sm flex-shrink-0`}
+        >
+          Cerrar
+        </button>
+      )}
     </div>
   );
 }

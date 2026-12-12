@@ -23,7 +23,11 @@ Todos los botones `btn-*` miden al menos 44 px de alto.
 - **Métricas iguales en todas las pantallas** (`TarjetaEstadistica`). El color va en el número solo si hay algo que atender.
 - **Listas en tabla en escritorio** y filas apiladas en móvil (ver `TablaIncidencias`). Pestañas por estado con su conteo.
 - **Sin emojis como iconos** y sin `hover:scale-*` ni animaciones de entrada: solo transiciones de color.
-- Los estados se distinguen también por forma o texto, no solo por color (ver `EstadoPlantas`).
+- Los estados se distinguen también por forma o texto, no solo por color (ver `EstadoPlantas` y `MarcaEstado`).
+- **Una tarjeta por lista**: filtros arriba (pestañas, buscador, selects y conteo), tabla abajo. Sin tarjetas grandes por registro.
+- **El detalle de una planta va en pestañas** (Resumen, Incidencias, Mantenimientos, Lecturas) con una sola acción principal.
+- **Sin datos no es cero**: si no hay lecturas se muestra "Sin lecturas" o "—", nunca 0.
+- **Pantallas de acceso** con `LayoutAuth`: panel oscuro de marca a la izquierda (arriba en móvil) y formulario alineado a la izquierda. El año del pie se calcula.
 
 ## Modales (rediseño 2026-12)
 
@@ -65,12 +69,20 @@ Estas clases y tokens se pueden reutilizar tal cual si la app se hace con Capaci
 | `OpcionesSegmentadas` | `components/ui/` | 2 a 4 opciones como botones unidos (radios por dentro). `onChange` recibe el mismo evento que un `<select>` |
 | `useConfirmacion`, `DialogoConfirmacion` | `hooks/`, `components/ui/` | Reemplazo de `window.confirm`: `if (!(await confirmar({ titulo, mensaje, accion, peligro }))) return;` y `<DialogoConfirmacion {...dialogo} />` |
 | `ErrorCampo`, `Spinner` | `components/ui/` | Mensaje de error bajo un campo e indicador de carga |
-| `Alerta` | `components/ui/` | Aviso de error o éxito con botón Cerrar (`tipo`: 'error' o 'exito') |
+| `Alerta` | `components/ui/` | Aviso de error o éxito (`tipo`: 'error' o 'exito'). El botón Cerrar aparece solo si pasas `onCerrar` |
+| `PestanasFiltro` | `components/ui/` | Pestañas de una lista (`pestanas`: `{ valor, etiqueta, conteo? }`), con `aria-pressed` |
+| `Buscador` | `components/ui/` | Campo de búsqueda con icono. Props: `valor`, `onCambiar`, `placeholder`, `etiqueta` |
+| `EstadoVacio` | `components/ui/` | Mensaje dentro de una tarjeta cuando no hay nada. Las acciones van como hijos |
+| `MarcaEstado` | `components/ui/` | Marca de estado con forma y color (`tono`: success, warning, error, neutral) |
+| `EsqueletoLista` | `components/ui/` | Carga inicial de una pantalla de lista. Prop `etiqueta` para lectores de pantalla |
+| `TablaMantenimientos` | `components/mantenimiento/` | Tabla de mantenimientos con plazo ("Atrasado 5 días") y acciones según estado. La usan Mantenimientos y el detalle de planta (`mostrarPlanta={false}`) |
+| `TablaReportes` | `components/reportes/` | Reportes con título real, planta, tipo, fecha y descarga PDF |
+| `.btn-sm` | `index.css` | Botón compacto de fila (40 px en móvil, 32 px en escritorio) |
 | `TarjetaEstadistica` | `components/ui/` | Métrica uniforme: etiqueta, número y nota, sin icono. `colorValor` solo cuando hay algo que atender (`text-error-700`, `text-warning-700`). Con `onClick` es un botón (por ejemplo para filtrar) |
 | `EncabezadoPagina` | `components/ui/` | Título, línea de contexto y acciones de cada página. La acción principal va última |
 | `navegacion.jsx` | `components/layout/` | Secciones del menú por rol ("Operación" y "Gestión"). Lo usan el menú lateral, la barra inferior y la ruta del encabezado |
 | `BarraInferior` | `components/layout/` | Navegación en móvil (bajo 1024 px): tres secciones, botón + para reportar incidencia y "Más" |
-| `LayoutAuth`, `TarjetaAuth`, `CampoAuth`, `BotonEnviarAuth` | `components/auth/` | Pantallas de acceso: panel de marca, tarjeta con error y pie, campos con icono y botón con carga |
+| `LayoutAuth`, `TarjetaAuth`, `CampoAuth`, `BotonEnviarAuth` | `components/auth/` | Pantallas de acceso: panel de marca, tarjeta con error y pie, campos (contraseña con Mostrar/Ocultar) y botón con carga |
 | `useDialogo(activo, onCerrar)` | `hooks/` | Modales accesibles: rol de diálogo, foco atrapado, Escape y foco devuelto al cerrar. Con diálogos uno sobre otro solo responde el de arriba. Ya lo usa `Modal`; úsalo directo solo en paneles propios |
 | `usePlantasPermitidas` | `hooks/` | Plantas elegibles según el rol del usuario |
 | `useFormularioIncidencia`, `useFormularioMantenimiento` | `hooks/` | Estado, validación y guardado de los formularios, sin DOM |

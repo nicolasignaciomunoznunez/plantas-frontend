@@ -7,7 +7,7 @@ import { descargarCSV, fechaParaArchivo } from '../utils/descargarArchivo';
 import EncabezadoPagina from '../components/ui/EncabezadoPagina';
 import ModalIncidencia from '../components/incidencias/ModalIncidencia';
 import TablaIncidencias, { ListaIncidenciasMovil } from '../components/incidencias/TablaIncidencias';
-import IncidenciasSkeleton from '../components/incidencias/IncidenciasSkeleton';
+import EsqueletoLista from '../components/ui/EsqueletoLista';
 import FiltrosIncidencias from '../components/incidencias/FiltrosIncidencias';
 import { SinResultadosIncidencias, SinIncidencias } from '../components/incidencias/EstadosVaciosIncidencias';
 import Alerta from '../components/ui/Alerta';
@@ -35,7 +35,7 @@ export default function Incidencias() {
   };
 
   if (loading && incidencias.length === 0) {
-    return <IncidenciasSkeleton />;
+    return <EsqueletoLista etiqueta="Cargando incidencias" />;
   }
 
   const propsLista = {
